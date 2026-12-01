@@ -9,8 +9,10 @@
  * /engage/guides and /engage/guides/* (GET, HEAD)
  *                 → capstone-site Pages. Fetch the pages.dev hostname: the apex
  *                   route is this worker, so an apex fetch would call it again.
- *                   A 404 falls through to the SPA. Redirects stay on the host
- *                   the visitor used (www stays www).
+ *                   A missing page is returned as Pages sent it, including a 404
+ *                   with the site not-found page. Do not fall through to the SPA,
+ *                   or the URL is published as HTTP 200. Redirects stay on the
+ *                   host the visitor used (www stays www).
  * /engage/assets/*, /engage/images/* → engage-frontend (nested under /engage on Render)
  * /engage/*       → engage-frontend SPA (index.html for client routes)
  *                 Do not splat every /engage/* slug — login/register stay on the app.
@@ -219,12 +221,13 @@ async function proxyRequest(request, upstreamBase, upstreamPath) {
 
 /**
  * GET/HEAD /engage/guides* from capstone-site Pages.
- * Returns null when Pages has no such page (404) so the caller can fall
- * through to the SPA. The guide ships its own inline module scripts, so this
+ * Every status is returned, including 404. Pages serves the site not-found
+ * page for a missing guide. Falling through to the SPA would publish that
+ * URL as HTTP 200. The guide ships its own inline module scripts, so this
  * response is streamed through with Pages' headers and without the Engage CSP.
  *
  * @param {Request} request
- * @returns {Promise<Response | null>}
+ * @returns {Promise<Response>}
  */
 async function fetchGuide(request) {
   const incoming = new URL(request.url);
@@ -243,11 +246,6 @@ async function fetchGuide(request) {
     redirect: 'manual',
     cache: 'no-store',
   });
-
-  if (response.status === 404) {
-    await response.body?.cancel();
-    return null;
-  }
 
   const out = new Headers(response.headers);
   out.delete('content-encoding');
@@ -383,11 +381,10 @@ export default {
       return withSecurityHeaders(await proxyRequest(request, FRONTEND_UPSTREAM, pathname));
     }
 
-    // Published guides live on capstone-site. Try Pages before the SPA shell.
-    // A 404 means there is no such page yet, so keep the existing behaviour.
+    // Published guides live on capstone-site. A missing slug is the Pages 404
+    // (the site not-found page), not the Engage SPA shell.
     if (isGuideRequest(pathname, request.method)) {
-      const guide = await fetchGuide(request);
-      if (guide) return guide;
+      return fetchGuide(request);
     }
 
     // SPA fallback — nested /engage/index.html on Render
