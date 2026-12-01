@@ -262,32 +262,81 @@ test('a Pages redirect stays on the host the visitor used', async () => {
   );
 });
 
-test('a Pages 404 falls through to the SPA shell', async () => {
+test('a known guide stays 200 and an unknown slug is a real 404', async () => {
+  const knownHtml =
+    '<link rel="canonical" href="https://capstonesoftware.co.uk/engage/guides/mtd-engagement-letters-and-fixed-fees/">' +
+    GUIDE_HTML;
+  const notFoundHtml =
+    '<title>Page not found · Capstone Software</title><p>There is no page at this address.</p>';
+
   await withUpstream(
-    () => pagesResponse({ status: 404, body: 'pages-miss' }),
+    (url) => {
+      const path = new URL(url).pathname;
+      if (path === GUIDE_PATH) {
+        return pagesResponse({
+          body: knownHtml,
+          headers: {
+            'cache-control': 'public, max-age=0, must-revalidate',
+            'content-encoding': 'gzip',
+          },
+        });
+      }
+      return pagesResponse({
+        status: 404,
+        body: notFoundHtml,
+        headers: {
+          'cache-control': 'no-store',
+          'content-encoding': 'gzip',
+        },
+      });
+    },
     async (calls) => {
-      for (const path of ['/engage/guides', '/engage/guides/', `${GUIDE_PATH}missing`]) {
+      const known = await worker.fetch(new Request(`${APEX}${GUIDE_PATH}`), {}, ctx);
+      assert.equal(known.status, 200);
+      const knownBody = await known.text();
+      assert.match(
+        knownBody,
+        /rel="canonical" href="https:\/\/capstonesoftware\.co\.uk\/engage\/guides\/mtd-engagement-letters-and-fixed-fees\/"/
+      );
+      assert.match(knownBody, /MTD engagement letters and fixed fees/);
+      assert.equal(known.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+      assert.equal(known.headers.get('content-encoding'), null);
+      assert.equal(known.headers.get('content-security-policy'), null);
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].url, `${PAGES}${GUIDE_PATH}`);
+
+      for (const path of [
+        '/engage/guides/this-does-not-exist/',
+        '/engage/guides/this-does-not-exist',
+        '/engage/guides',
+        '/engage/guides/',
+        `${GUIDE_PATH}missing`,
+      ]) {
         calls.length = 0;
-        const response = await worker.fetch(new Request(`${APEX}${path}`), {}, ctx);
-        assert.equal(response.status, 200);
-        assert.equal(await response.text(), SPA_HTML);
-        assert.match(response.headers.get('content-security-policy'), /js\.stripe\.com/);
-        assert.equal(calls.length, 2);
+        const response = await worker.fetch(new Request(`${WWW}${path}`), {}, ctx);
+        assert.equal(response.status, 404, path);
+        assert.equal(await response.text(), notFoundHtml);
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        assert.equal(response.headers.get('content-encoding'), null);
+        assert.equal(response.headers.get('content-security-policy'), null);
+        assert.equal(response.headers.get('x-engage-cache'), null);
+        assert.equal(calls.length, 1, path);
         assert.equal(calls[0].url, `${PAGES}${path}`);
-        assert.equal(calls[1].url, `${FRONTEND}/engage/index.html`);
+        assert.equal(calls[0].method, 'GET');
       }
 
       calls.length = 0;
       const head = await worker.fetch(
-        new Request(`${WWW}/engage/guides/missing`, { method: 'HEAD' }),
+        new Request(`${APEX}/engage/guides/this-does-not-exist/`, { method: 'HEAD' }),
         {},
         ctx
       );
-      assert.equal(head.status, 200);
-      assert.equal(calls[0].url, `${PAGES}/engage/guides/missing`);
+      assert.equal(head.status, 404);
+      assert.equal(head.headers.get('content-type'), 'text/html; charset=utf-8');
+      assert.equal(head.headers.get('cache-control'), 'no-store');
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].url, `${PAGES}/engage/guides/this-does-not-exist/`);
       assert.equal(calls[0].method, 'HEAD');
-      assert.equal(calls[1].url, `${FRONTEND}/engage/index.html`);
-      assert.equal(calls[1].method, 'HEAD');
     }
   );
 });
