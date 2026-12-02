@@ -71,6 +71,8 @@ jobs:
 
       - name: Build backend
         run: npm run build:backend
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Build frontend
         run: npm run build:frontend
