@@ -55,6 +55,7 @@ describe('Public payment routes smoke', () => {
         reference,
         title: 'Payment smoke proposal',
         status: 'ACCEPTED',
+        quoteDate: new Date(),
         validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         totalPence: 15000,
         subtotalPence: 12500,

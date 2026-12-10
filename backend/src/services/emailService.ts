@@ -362,6 +362,7 @@ export class EmailService {
     senderPosition?: string;
     senderEmail: string;
     validUntil: string;
+    quoteDate?: string;
     tenantName: string;
     totalAmount?: string;
     serviceCount?: number;
@@ -379,6 +380,7 @@ export class EmailService {
       senderPosition: params.senderPosition,
       senderEmail: params.senderEmail,
       validUntil: params.validUntil,
+      quoteDate: params.quoteDate,
       totalAmount: params.totalAmount,
       serviceCount: params.serviceCount,
     });

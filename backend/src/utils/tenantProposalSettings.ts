@@ -2,7 +2,7 @@
  * Tenant-level proposal defaults (stored in Tenant.settings JSON).
  */
 export interface ProposalSettings {
-  /** Days from creation until the proposal expires if not set per proposal */
+  /** Days from the quote date until the proposal expires if not set per proposal. Default 30. */
   defaultExpiryDays: number;
   /** Automated reminder emails for unsigned proposals (days after send) */
   chaseSequenceDays: number[];

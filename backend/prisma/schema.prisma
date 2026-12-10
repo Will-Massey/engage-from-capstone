@@ -628,6 +628,9 @@ model Proposal {
   rejectionReason         String?
 
   // Dates
+  /// Quote or issue date shown to the client. Existing rows are backfilled from createdAt,
+  /// which is the date the PDF already printed.
+  quoteDate         DateTime
   validUntil        DateTime  // Proposal expiry date
   contractStartDate DateTime? // When the contract/service begins
   sentAt            DateTime?

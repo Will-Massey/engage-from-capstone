@@ -143,6 +143,7 @@ describe('ProposalBuilderContext actions', () => {
           selectedClient: sampleClient,
           selectedServices: [selectedLine()],
           proposalTitle: 'Annual compliance',
+          quoteDate: '2026-07-07',
           validUntil: '2026-08-01',
           todayIso,
           coverLetter: validCover,
@@ -155,6 +156,7 @@ describe('ProposalBuilderContext actions', () => {
         selectedClient: null,
         selectedServices: [],
         proposalTitle: '  ',
+        quoteDate: '',
         validUntil: '',
         todayIso,
         coverLetter: '',
@@ -162,20 +164,22 @@ describe('ProposalBuilderContext actions', () => {
       expect(errors).toContain('Select a client');
       expect(errors).toContain('Add at least one service');
       expect(errors).toContain('Enter a proposal title');
+      expect(errors).toContain('Set a quote date');
       expect(errors).toContain('Set a proposal expiry date');
       expect(errors).toContain('Generate the client proposal letter before saving');
     });
 
-    it('rejects past expiry dates and very short cover letters', () => {
+    it('rejects a valid until date before the quote date', () => {
       const errors = collectProposalValidationErrors({
         selectedClient: sampleClient,
         selectedServices: [selectedLine()],
         proposalTitle: 'Title',
+        quoteDate: '2026-08-01',
         validUntil: '2026-07-01',
         todayIso,
         coverLetter: 'Too short',
       });
-      expect(errors).toContain('Expiry date must be today or in the future');
+      expect(errors).toContain('The valid until date must be on or after the quote date.');
       expect(errors).toContain(
         'Proposal letter is very short — regenerate with Clara or expand it'
       );
@@ -186,6 +190,7 @@ describe('ProposalBuilderContext actions', () => {
         selectedClient: sampleClient,
         selectedServices: [selectedLine({ templateId: '' })],
         proposalTitle: 'Title',
+        quoteDate: '2026-07-07',
         validUntil: '2026-08-01',
         todayIso,
         coverLetter: validCover,
@@ -205,6 +210,7 @@ describe('ProposalBuilderContext actions', () => {
           }),
         ],
         proposalTitle: 'Annual compliance',
+        quoteDate: '2026-07-07',
         validUntil: '2026-08-01',
         contractStartDate: '2026-08-15',
         coverLetter: '  Client letter body  ',
@@ -218,6 +224,7 @@ describe('ProposalBuilderContext actions', () => {
 
       expect(payload.clientId).toBe('client-1');
       expect(payload.title).toBe('Annual compliance');
+      expect(payload.quoteDate).toBe('2026-07-07T12:00:00.000Z');
       expect(payload.validUntil).toBe('2026-08-01T12:00:00.000Z');
       expect(payload.contractStartDate).toBe('2026-08-15T12:00:00.000Z');
       expect(payload.coverLetter).toBe('Client letter body');
@@ -240,6 +247,7 @@ describe('ProposalBuilderContext actions', () => {
         selectedClient: sampleClient,
         selectedServices: [selectedLine()],
         proposalTitle: 'VAT off',
+        quoteDate: '2026-07-07',
         validUntil: '2026-08-01',
         contractStartDate: '',
         coverLetter: 'Letter long enough to pass validation checks for the builder save path.',

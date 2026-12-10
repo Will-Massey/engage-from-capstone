@@ -326,6 +326,7 @@ export async function sendProposalEmailForTenant(
     senderEmail: string;
     tenantName: string;
     validUntil: string;
+    quoteDate?: string;
     totalAmount?: string;
     serviceCount?: number;
     attachment?: Buffer;
@@ -350,6 +351,7 @@ export async function sendProposalEmailForTenant(
     senderPosition: params.senderPosition,
     senderEmail: params.senderEmail,
     validUntil: params.validUntil,
+    quoteDate: params.quoteDate,
     totalAmount: params.totalAmount,
     serviceCount: params.serviceCount,
     aiHtml: params.aiHtml,

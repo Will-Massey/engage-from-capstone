@@ -221,6 +221,7 @@ export interface AiProposalEmailDraftInput {
   title?: string;
   reference?: string;
   coverLetter?: string;
+  quoteDate?: string;
   validUntil?: string;
   viewLink?: string;
   services: AiServiceLineItem[];

@@ -28,6 +28,12 @@ import {
   getStyleByTone,
 } from '../../../data/defaultCoverLetter';
 import { stripLeadingGreetings } from '@shared/coverLetter';
+import {
+  addCalendarDays,
+  dateInputValue,
+  londonTodayIso,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+} from '@shared/proposalDates';
 import { toast } from 'react-hot-toast';
 import BillingCadenceSelector from '../BillingCadenceSelector';
 import {
@@ -37,7 +43,7 @@ import {
   parseFrequencyOptions,
   type BillingCadence,
 } from '../../../utils/billingCadence';
-import { format, isValid, parseISO, addDays } from 'date-fns';
+import { format, isValid, parseISO } from 'date-fns';
 import {
   ArrowUpIcon,
   ArrowDownIcon,
@@ -254,6 +260,8 @@ export interface ProposalBuilderContextValue {
   applyCoverLetterTweak: (instruction: string) => Promise<void>;
   contractStartDate: string;
   setContractStartDate: Dispatch<SetStateAction<string>>;
+  quoteDate: string;
+  setQuoteDate: Dispatch<SetStateAction<string>>;
   validUntil: string;
   setValidUntil: Dispatch<SetStateAction<string>>;
   defaultExpiryDays: number;
@@ -405,8 +413,28 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
 
   // Contract & proposal validity
   const [contractStartDate, setContractStartDate] = useState('');
-  const [validUntil, setValidUntil] = useState('');
-  const [defaultExpiryDays, setDefaultExpiryDays] = useState(30);
+  const [quoteDate, setQuoteDateState] = useState(() => londonTodayIso());
+  const [validUntil, setValidUntilState] = useState(() =>
+    addCalendarDays(londonTodayIso(), USUAL_PROPOSAL_EXPIRY_DAYS)
+  );
+  const validUntilTouchedRef = useRef(false);
+  const [defaultExpiryDays, setDefaultExpiryDays] = useState(USUAL_PROPOSAL_EXPIRY_DAYS);
+
+  const setValidUntil: Dispatch<SetStateAction<string>> = (value) => {
+    validUntilTouchedRef.current = true;
+    setValidUntilState(value);
+  };
+
+  const setQuoteDate: Dispatch<SetStateAction<string>> = (value) => {
+    if (typeof value !== 'string') {
+      setQuoteDateState(value);
+      return;
+    }
+    setQuoteDateState(value);
+    if (!validUntilTouchedRef.current && value) {
+      setValidUntilState(addCalendarDays(value, defaultExpiryDays));
+    }
+  };
   const [defaultPaymentTermsDays, setDefaultPaymentTermsDays] = useState(7);
   const [benchmarksOptIn, setBenchmarksOptIn] = useState(false);
 
@@ -480,6 +508,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     coverLetterTone,
     currentStep,
     contractStartDate,
+    quoteDate,
     validUntil,
     buildMode,
     selectedTemplateId,
@@ -495,7 +524,11 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     if (draft.coverLetterTone) setCoverLetterTone(draft.coverLetterTone);
     setCurrentStep(draft.currentStep && draft.currentStep >= 1 ? draft.currentStep : 1);
     setContractStartDate(draft.contractStartDate || '');
-    if (draft.validUntil) setValidUntil(draft.validUntil);
+    if (draft.quoteDate) setQuoteDateState(draft.quoteDate);
+    if (draft.validUntil) {
+      validUntilTouchedRef.current = true;
+      setValidUntilState(draft.validUntil);
+    }
     setBuildMode(draft.buildMode ?? 'unset');
     setSelectedTemplateId(draft.selectedTemplateId ?? null);
     setAutoFitResult(null);
@@ -518,7 +551,10 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       setCoverLetterTone('PROFESSIONAL');
       setCurrentStep(preselectedClientId && clientId === preselectedClientId ? 2 : 1);
       setContractStartDate('');
-      setValidUntil((prev) => prev || format(addDays(new Date(), defaultExpiryDays), 'yyyy-MM-dd'));
+      const today = londonTodayIso();
+      setQuoteDateState(today);
+      validUntilTouchedRef.current = false;
+      setValidUntilState(addCalendarDays(today, defaultExpiryDays));
       setBuildMode(resolveInitialBuildMode());
       setSelectedTemplateId(preselectedTemplateId);
       setAutoFitDismissed(manualParam === '1' || manualParam === 'true');
@@ -868,6 +904,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     coverLetterTone,
     currentStep,
     contractStartDate,
+    quoteDate,
     validUntil,
     buildMode,
     selectedTemplateId,
@@ -886,10 +923,11 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
         if (proposals.defaultExpiryDays) {
           const days = proposals.defaultExpiryDays;
           setDefaultExpiryDays(days);
-          if (!proposalId) {
-            setValidUntil((prev) => {
-              if (prev) return prev;
-              return format(addDays(new Date(), days), 'yyyy-MM-dd');
+          if (!proposalId && !validUntilTouchedRef.current) {
+            setValidUntilState((prev) => {
+              const base = quoteDate || londonTodayIso();
+              const next = addCalendarDays(base, days);
+              return prev === next ? prev : next;
             });
           }
         }
@@ -1201,8 +1239,9 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       const res = (await apiClient.aiSuggestServices(selectedClient.id)) as any;
       if (res.success) {
         setAiSuggestions(res.data);
-        if (res.data.validUntilDays && !validUntil) {
-          setValidUntil(format(addDays(new Date(), res.data.validUntilDays), 'yyyy-MM-dd'));
+        if (res.data.validUntilDays && !validUntilTouchedRef.current) {
+          const days = res.data.validUntilDays;
+          setValidUntilState(addCalendarDays(quoteDate || londonTodayIso(), days));
         }
       }
     } catch (e) {
@@ -1416,7 +1455,10 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
         break;
       case 'validUntil':
         if (autoFitResult.validUntilDays) {
-          setValidUntil(format(addDays(new Date(), autoFitResult.validUntilDays), 'yyyy-MM-dd'));
+          validUntilTouchedRef.current = true;
+          setValidUntilState(
+            addCalendarDays(quoteDate || londonTodayIso(), autoFitResult.validUntilDays)
+          );
         }
         break;
       case 'pricing':
@@ -1444,6 +1486,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       clientId: selectedClient.id,
       title: proposalTitle,
       coverLetter,
+      quoteDate,
       validUntil,
       practiceName: tenant?.name,
       senderName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || undefined,
@@ -1457,6 +1500,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     selectedClient,
     proposalTitle,
     coverLetter,
+    quoteDate,
     validUntil,
     tenant?.name,
     user,
@@ -1817,8 +1861,12 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       );
       setProposalTerms((p.terms || '').trim());
       coverLetterServicesKeyRef.current = 'loaded';
+      validUntilTouchedRef.current = true;
+      if (p.quoteDate || p.createdAt) {
+        setQuoteDateState(dateInputValue(p.quoteDate || p.createdAt));
+      }
       if (p.validUntil) {
-        setValidUntil(format(new Date(p.validUntil), 'yyyy-MM-dd'));
+        setValidUntilState(dateInputValue(p.validUntil));
       }
       if (p.contractStartDate) {
         setContractStartDate(format(new Date(p.contractStartDate), 'yyyy-MM-dd'));
@@ -1904,6 +1952,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       selectedClient,
       selectedServices,
       proposalTitle,
+      quoteDate,
       validUntil,
       todayIso,
       coverLetter,
@@ -1923,6 +1972,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
         selectedClient: selectedClient!,
         selectedServices,
         proposalTitle,
+        quoteDate,
         validUntil,
         contractStartDate,
         coverLetter,
@@ -2555,6 +2605,8 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     applyCoverLetterTweak,
     contractStartDate,
     setContractStartDate,
+    quoteDate,
+    setQuoteDate,
     validUntil,
     setValidUntil,
     defaultExpiryDays,

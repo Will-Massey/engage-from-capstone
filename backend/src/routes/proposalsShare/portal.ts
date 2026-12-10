@@ -201,6 +201,7 @@ router.get(
           subtotal: penceToPounds(p.subtotalPence),
           vatAmount: penceToPounds(p.vatAmountPence),
           discountAmount: penceToPounds(p.discountAmountPence),
+          quoteDate: p.quoteDate,
           validUntil: p.validUntil,
           sentAt: p.sentAt,
           viewedAt: p.viewedAt,

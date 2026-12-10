@@ -18,6 +18,7 @@ export interface ProposalDraft {
   coverLetterTone?: CoverLetterTone;
   currentStep: number;
   contractStartDate: string;
+  quoteDate?: string;
   validUntil: string;
   buildMode?: BuildMode;
   selectedTemplateId?: string | null;

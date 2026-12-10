@@ -26,10 +26,12 @@ import { formatCurrency } from '../../utils/formatters';
 import { formatEntityLabel } from '@shared/entityIdentity';
 import { useAuthStore } from '../../stores/authStore';
 import { format, formatDistanceToNow } from 'date-fns';
+import { formatProposalDateShort } from '@shared/proposalDates';
 import toast from 'react-hot-toast';
 import { EmptyProposals } from '../../components/empty-states/EmptyStates';
 import { SkeletonCard } from '../../components/skeleton/SkeletonCard';
 import { describeQuoteSendHistory } from '../clients/quoteSendHistory';
+import { buildDuplicateProposalPayload } from './duplicateProposalPayload';
 
 // Prevent tree-shaking
 const _iconRefs = [DocumentTextIcon, CheckCircleIcon, ClockIcon];
@@ -198,28 +200,9 @@ const Proposals = () => {
 
   const duplicateProposal = async (proposal: any) => {
     try {
-      const response = (await apiClient.createProposal({
-        clientId: proposal.clientId,
-        title: `${proposal.title} (Copy)`,
-        coverLetter: proposal.coverLetter,
-        terms: proposal.terms,
-        services: proposal.services.map((s: any) => ({
-          serviceId: s.serviceTemplateId,
-          quantity: s.quantity,
-          displayPrice: s.displayPrice ?? s.unitPrice,
-          billingFrequency: s.billingFrequency || s.frequency,
-          discountPercent: s.discountPercent,
-          vatRate: s.vatRate,
-          ...(s.oneOffDueDate
-            ? {
-                oneOffDueDate:
-                  typeof s.oneOffDueDate === 'string'
-                    ? s.oneOffDueDate.slice(0, 10)
-                    : new Date(s.oneOffDueDate).toISOString().slice(0, 10),
-              }
-            : {}),
-        })),
-      })) as any;
+      const response = (await apiClient.createProposal(
+        buildDuplicateProposalPayload(proposal)
+      )) as any;
 
       if (response.success) {
         toast.success('Proposal duplicated');
@@ -575,9 +558,9 @@ const Proposals = () => {
                                 companyType: p.client?.companyType,
                               })}
                             </div>
-                            {p.createdAt && (
+                            {(p.quoteDate || p.createdAt) && (
                               <div className="mt-0.5 text-[11px] text-slate-400">
-                                {format(new Date(p.createdAt), 'dd MMM yyyy')}
+                                {formatProposalDateShort(p.quoteDate || p.createdAt)}
                               </div>
                             )}
                             <div className="mt-2 flex items-center justify-between gap-2">
@@ -665,9 +648,9 @@ const Proposals = () => {
                                 ? ` · ${proposal.client.companyType.replace(/_/g, ' ')}`
                                 : ''}
                             </p>
-                            {proposal.createdAt && (
+                            {(proposal.quoteDate || proposal.createdAt) && (
                               <p className="mt-0.5 text-[11px] text-slate-400">
-                                {format(new Date(proposal.createdAt), 'dd MMM yyyy')}
+                                {formatProposalDateShort(proposal.quoteDate || proposal.createdAt)}
                               </p>
                             )}
                             <ul className="mt-2 space-y-0.5">
@@ -695,7 +678,7 @@ const Proposals = () => {
                           </span>
                           <span className="text-xs text-slate-500">
                             {proposal.validUntil
-                              ? format(new Date(proposal.validUntil), 'dd MMM yyyy')
+                              ? formatProposalDateShort(proposal.validUntil)
                               : ''}
                           </span>
                         </div>
@@ -804,8 +787,8 @@ const Proposals = () => {
                               <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {proposal.reference}
                                 {proposal.client?.name ? ` · ${proposal.client.name}` : ''}
-                                {proposal.createdAt
-                                  ? ` · ${format(new Date(proposal.createdAt), 'dd MMM yyyy')}`
+                                {proposal.quoteDate || proposal.createdAt
+                                  ? ` · ${formatProposalDateShort(proposal.quoteDate || proposal.createdAt)}`
                                   : ''}
                               </p>
                               <ul className="mt-1.5 max-w-xs space-y-0.5 whitespace-normal">
@@ -961,8 +944,7 @@ const Proposals = () => {
                             <div
                               className={`text-sm ${isExpired ? 'text-red-600 dark:text-red-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}
                             >
-                              {proposal.validUntil &&
-                                format(new Date(proposal.validUntil), 'dd MMM yyyy')}
+                              {proposal.validUntil && formatProposalDateShort(proposal.validUntil)}
                               {isExpired &&
                                 proposal.status !== 'ACCEPTED' &&
                                 proposal.status !== 'DECLINED' && (

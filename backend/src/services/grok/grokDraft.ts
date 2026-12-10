@@ -1,5 +1,11 @@
 import { prisma } from '../../config/database.js';
-import { resolveCatalogBillingCycle } from '@uk-proposal-platform/shared';
+import {
+  dateInputValue,
+  proposalDateToDate,
+  resolveCatalogBillingCycle,
+  resolveProposalDates,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+} from '@uk-proposal-platform/shared';
 import {
   buildProposalServiceRecord,
   calculateHeaderTotals,
@@ -7,11 +13,7 @@ import {
   type BuiltProposalService,
   type ServiceTemplateInfo,
 } from '../../utils/proposalPricing.js';
-import {
-  addDays,
-  formatPaymentTerms,
-  getProposalSettings,
-} from '../../utils/tenantProposalSettings.js';
+import { formatPaymentTerms, getProposalSettings } from '../../utils/tenantProposalSettings.js';
 import { generateReference, parseOneOffDueDate } from '../../routes/proposals/shared.js';
 import { resolveProposalTerms } from '../proposalTermsService.js';
 import { writeGrokAudit, type GrokActor } from './grokAudit.js';
@@ -156,6 +158,7 @@ export function presentProposal(proposal: {
   paymentTerms: string;
   paymentFrequency: string;
   validUntil: Date;
+  quoteDate?: Date | null;
   contractStartDate: Date | null;
   subtotalPence: number;
   vatAmountPence: number;
@@ -202,6 +205,7 @@ export function presentProposal(proposal: {
     terms: proposal.terms,
     payment_terms: proposal.paymentTerms,
     payment_frequency: proposal.paymentFrequency,
+    quote_date: proposal.quoteDate ?? proposal.createdAt,
     valid_until: proposal.validUntil,
     contract_start_date: proposal.contractStartDate,
     client: {
@@ -322,7 +326,16 @@ function buildLineRecord(
 }
 
 export async function createDraftProposal(ctx: GrokActor, args: Record<string, unknown>) {
-  rejectUnknown(args, ['client_id', 'title', 'notes', 'lines']);
+  rejectUnknown(args, [
+    'client_id',
+    'title',
+    'notes',
+    'lines',
+    'quoteDate',
+    'validUntil',
+    'quote_date',
+    'valid_until',
+  ]);
   const clientId = str(args.client_id);
   if (!clientId) throw new Error('client_id is required.');
   const notes = args.notes === undefined ? null : notesOrThrow(args.notes);
@@ -410,6 +423,15 @@ export async function createDraftProposal(ctx: GrokActor, args: Record<string, u
     templates.map((t) => ({ name: t.name, tags: t.tags }))
   );
 
+  const quoteDateInput = oneDateArg(args, 'quoteDate', 'quote_date');
+  const validUntilInput = oneDateArg(args, 'validUntil', 'valid_until');
+  const resolvedDates = resolveProposalDates({
+    quoteDate: quoteDateInput,
+    validUntil: validUntilInput,
+    defaultExpiryDays: proposalSettings.defaultExpiryDays,
+  });
+  if (!resolvedDates.ok) throw new Error(resolvedDates.message);
+
   const created = await prisma.$transaction(async (tx) => {
     const proposal = await tx.proposal.create({
       data: {
@@ -419,7 +441,8 @@ export async function createDraftProposal(ctx: GrokActor, args: Record<string, u
         clientId: client.id,
         createdById: ctx.userId,
         status: 'DRAFT',
-        validUntil: addDays(new Date(), proposalSettings.defaultExpiryDays),
+        quoteDate: proposalDateToDate(resolvedDates.quoteDate),
+        validUntil: proposalDateToDate(resolvedDates.validUntil),
         vatRate: 20,
         subtotalPence: totals.subtotalPence,
         discountAmountPence: 0,
@@ -444,6 +467,8 @@ export async function createDraftProposal(ctx: GrokActor, args: Record<string, u
         title,
         line_count: built.length,
         total_pence: totals.totalPence,
+        quote_date: resolvedDates.quoteDate,
+        valid_until: resolvedDates.validUntil,
       },
     });
     return proposal;
@@ -742,6 +767,75 @@ export async function removeDraftLine(ctx: GrokActor, args: Record<string, unkno
         ? 'This draft has no services. Add one before it can be sent from Engage.'
         : undefined,
   };
+}
+
+function oneDateArg(
+  args: Record<string, unknown>,
+  camel: 'quoteDate' | 'validUntil',
+  snake: 'quote_date' | 'valid_until'
+): unknown {
+  const camelValue = args[camel];
+  const snakeValue = args[snake];
+  if (
+    camelValue !== undefined &&
+    snakeValue !== undefined &&
+    String(camelValue).trim() !== String(snakeValue).trim()
+  ) {
+    throw new Error(`Use one ${camel}.`);
+  }
+  return camelValue !== undefined ? camelValue : snakeValue;
+}
+
+export async function updateDraftDetails(ctx: GrokActor, args: Record<string, unknown>) {
+  rejectUnknown(args, ['proposal_id', 'quoteDate', 'validUntil', 'quote_date', 'valid_until']);
+  const proposal = await requireDraft(ctx, str(args.proposal_id));
+  const quoteDateInput = oneDateArg(args, 'quoteDate', 'quote_date');
+  const validUntilInput = oneDateArg(args, 'validUntil', 'valid_until');
+  if (quoteDateInput === undefined && validUntilInput === undefined) {
+    throw new Error('Provide a quote date or a valid until date, as YYYY-MM-DD.');
+  }
+  const resolvedDates = resolveProposalDates({
+    quoteDate: quoteDateInput,
+    validUntil: validUntilInput,
+    existingQuoteDate: proposal.quoteDate ?? proposal.createdAt,
+    existingValidUntil: proposal.validUntil,
+    defaultExpiryDays: USUAL_PROPOSAL_EXPIRY_DAYS,
+  });
+  if (!resolvedDates.ok) throw new Error(resolvedDates.message);
+
+  const nextQuote = proposalDateToDate(resolvedDates.quoteDate);
+  const nextValid = proposalDateToDate(resolvedDates.validUntil);
+  const datePatch: { quoteDate?: Date; validUntil?: Date } = {};
+  if (dateInputValue(proposal.quoteDate ?? proposal.createdAt) !== resolvedDates.quoteDate) {
+    datePatch.quoteDate = nextQuote;
+  }
+  if (dateInputValue(proposal.validUntil) !== resolvedDates.validUntil) {
+    datePatch.validUntil = nextValid;
+  }
+  await prisma.$transaction(async (tx) => {
+    await assertBotMayMutateProposal(tx as never, {
+      proposalId: proposal.id,
+      tenantId: ctx.tenantId,
+      purpose: 'draft_edit',
+    });
+    if (Object.keys(datePatch).length > 0) {
+      await tx.proposal.update({
+        where: { id: proposal.id },
+        data: datePatch,
+      });
+      await writeGrokAudit(tx, {
+        ctx,
+        proposalId: proposal.id,
+        tool: 'engage_update_draft_details',
+        summary: `Updated the dates on draft ${proposal.reference}. Quote date ${resolvedDates.quoteDate}, valid until ${resolvedDates.validUntil}.`,
+        changes: {
+          quote_date: resolvedDates.quoteDate,
+          valid_until: resolvedDates.validUntil,
+        },
+      });
+    }
+  });
+  return presentProposal(await loadProposal(ctx.tenantId, proposal.id));
 }
 
 export async function updateDraftNotes(ctx: GrokActor, args: Record<string, unknown>) {

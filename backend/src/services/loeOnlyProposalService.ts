@@ -16,6 +16,7 @@ import {
   getProposalSettings,
   parseProposalDateInput,
 } from '../utils/tenantProposalSettings.js';
+import { proposalDateToDate, resolveProposalDates } from '@uk-proposal-platform/shared';
 import { resolveProposalTerms } from './proposalTermsService.js';
 
 const LOE_FEES_SUMMARY =
@@ -49,6 +50,7 @@ export interface CreateLoeOnlyProposalInput {
   clientId: string;
   serviceIds: string[];
   title?: string;
+  quoteDate?: string;
   validUntil?: string;
   contractStartDate?: string | null;
   notes?: string;
@@ -107,11 +109,16 @@ export async function createLoeOnlyProposal(input: CreateLoeOnlyProposalInput) {
 
   const clauses = selectClausesForServices(serviceRows, { professionalBody });
 
-  const parsedValidUntil = input.validUntil ? parseProposalDateInput(input.validUntil) : null;
-  const validUntil =
-    parsedValidUntil && parsedValidUntil !== null
-      ? parsedValidUntil
-      : addDays(new Date(), proposalSettings.defaultExpiryDays);
+  const resolvedDates = resolveProposalDates({
+    quoteDate: input.quoteDate,
+    validUntil: input.validUntil,
+    defaultExpiryDays: proposalSettings.defaultExpiryDays,
+  });
+  if (!resolvedDates.ok) {
+    throw new ApiError('INVALID_DATES', resolvedDates.message, 400);
+  }
+  const quoteDate = proposalDateToDate(resolvedDates.quoteDate);
+  const validUntil = proposalDateToDate(resolvedDates.validUntil);
 
   const contractStartDate =
     input.contractStartDate !== undefined ? parseProposalDateInput(input.contractStartDate) : null;
@@ -161,6 +168,7 @@ export async function createLoeOnlyProposal(input: CreateLoeOnlyProposalInput) {
       clientId: input.clientId,
       createdById: input.userId,
       status: 'DRAFT',
+      quoteDate,
       validUntil,
       contractStartDate,
       subtotalPence: 0,

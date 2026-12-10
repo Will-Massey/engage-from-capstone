@@ -78,6 +78,7 @@ export interface AiProposalContext {
   title: string;
   status: string;
   total: number;
+  quoteDate?: string;
   validUntil: string;
   coverLetter?: string | null;
   sentAt?: string | null;
@@ -224,6 +225,7 @@ export async function buildAiContext(
       title: row.title,
       status: row.status,
       total: penceToPounds(row.totalPence),
+      quoteDate: row.quoteDate.toISOString().slice(0, 10),
       validUntil: row.validUntil.toISOString().slice(0, 10),
       coverLetter: row.coverLetter,
       sentAt: row.sentAt?.toISOString() ?? null,

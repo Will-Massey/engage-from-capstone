@@ -9,6 +9,7 @@ import {
   getProposalSettings,
   parseProposalDateInput,
 } from '../utils/tenantProposalSettings.js';
+import { proposalDateToDate, resolveProposalDates } from '@uk-proposal-platform/shared';
 import {
   buildProposalServiceRecord,
   calculateHeaderTotals,
@@ -365,7 +366,14 @@ export async function createRenewalDraft(
     select: { settings: true },
   });
   const proposalSettings = getProposalSettings(tenantRecord?.settings);
-  const validUntil = addDays(new Date(), proposalSettings.defaultExpiryDays);
+  const resolvedDates = resolveProposalDates({
+    defaultExpiryDays: proposalSettings.defaultExpiryDays,
+  });
+  if (!resolvedDates.ok) {
+    throw new ApiError('INVALID_DATES', resolvedDates.message, 400);
+  }
+  const quoteDate = proposalDateToDate(resolvedDates.quoteDate);
+  const validUntil = proposalDateToDate(resolvedDates.validUntil);
 
   const renewalDate = new Date();
   renewalDate.setFullYear(renewalDate.getFullYear() + 1);
@@ -420,6 +428,7 @@ export async function createRenewalDraft(
       clientId: originalProposal.clientId,
       createdById: userId,
       status: 'DRAFT',
+      quoteDate,
       validUntil,
       discountType: originalProposal.discountType,
       discountValue: originalProposal.discountValue,

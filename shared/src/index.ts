@@ -10,6 +10,27 @@ export {
   stripLeadingGreetings,
   type FormattedCoverLetter,
 } from './coverLetter.js';
+export {
+  IMPOSSIBLE_QUOTE_DATE,
+  IMPOSSIBLE_VALID_UNTIL_DATE,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+  VALID_UNTIL_BEFORE_QUOTE_DATE,
+  addCalendarDays,
+  calendarDayGap,
+  dateInputValue,
+  formatIsoDateLong,
+  formatProposalDateLabel,
+  formatProposalDateShort,
+  formatStoredProposalDate,
+  isRealCalendarDate,
+  londonTodayIso,
+  normaliseProposalDate,
+  parseProposalCalendarDate,
+  proposalDateToDate,
+  resolveProposalDates,
+  type ParsedProposalDate,
+  type ResolvedProposalDates,
+} from './proposalDates.js';
 
 // ==================== ENUMS (aligned with backend/prisma/schema.prisma) ====================
 
@@ -185,6 +206,8 @@ export interface Proposal {
   approvalNotes?: string;
   rejectionReason?: string;
   validUntil: Date;
+  /** Quote or issue date. Older rows were shown from createdAt. */
+  quoteDate?: Date;
   services: ProposalService[];
   subtotal: number;
   discountAmount: number;

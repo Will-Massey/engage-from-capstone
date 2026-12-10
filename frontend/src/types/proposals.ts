@@ -25,6 +25,7 @@ export interface CreateProposalPayload {
   title: string;
   templateId?: string;
   services: ProposalServiceLineInput[];
+  quoteDate?: string;
   validUntil?: string;
   contractStartDate?: string | null;
   paymentTerms?: string;
@@ -71,6 +72,7 @@ export interface ProposalRecord {
   reference?: string;
   status: ProposalStatus | string;
   approvalStatus?: string;
+  quoteDate?: string;
   validUntil?: string;
   coverLetter?: string | null;
   terms?: string | null;

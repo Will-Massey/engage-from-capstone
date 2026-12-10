@@ -27,6 +27,7 @@ import {
   getProposalSettings,
   type ProposalSettings,
 } from '../utils/tenantProposalSettings.js';
+import { proposalDateToDate, resolveProposalDates } from '@uk-proposal-platform/shared';
 import {
   buildProposalServiceRecord,
   calculateHeaderTotals,
@@ -326,6 +327,14 @@ async function draftProposalForSignal(
     builtServices
   );
 
+  const resolvedDates = resolveProposalDates({
+    defaultExpiryDays: proposalSettings.defaultExpiryDays,
+    now,
+  });
+  if (!resolvedDates.ok) {
+    throw new ApiError('INVALID_DATES', resolvedDates.message, 400);
+  }
+
   const proposal = await prisma.proposal.create({
     data: {
       reference: generateReference('PROP'),
@@ -337,7 +346,8 @@ async function draftProposalForSignal(
       // Straight into the partner-approval queue (schema permits PENDING at create).
       approvalStatus: 'PENDING',
       submittedForApprovalAt: now,
-      validUntil: addDays(now, proposalSettings.defaultExpiryDays),
+      quoteDate: proposalDateToDate(resolvedDates.quoteDate),
+      validUntil: proposalDateToDate(resolvedDates.validUntil),
       vatRate: 20,
       subtotalPence: totals.subtotalPence,
       discountAmountPence: 0,

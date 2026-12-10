@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../utils/api';
 import { formatCurrency, formatDate } from '../../utils/formatters';
+import { formatStoredProposalDate } from '@shared/proposalDates';
 import {
   DocumentTextIcon,
   CheckCircleIcon,
@@ -26,6 +27,7 @@ interface PortalProposal {
   subtotal: number;
   vatAmount: number;
   discountAmount: number;
+  quoteDate?: string;
   validUntil: string;
   sentAt: string;
   viewedAt: string;
@@ -267,12 +269,9 @@ function ProposalCard({
           <p>
             {proposal.services.length} service{proposal.services.length !== 1 ? 's' : ''}
           </p>
-          <p>Valid until {formatDate(proposal.validUntil)}</p>
-          <p>
-            {proposal.sentAt
-              ? `Sent ${formatDate(proposal.sentAt)}`
-              : `Created ${formatDate(proposal.createdAt)}`}
-          </p>
+          <p>Valid until {formatStoredProposalDate(proposal.validUntil)}</p>
+          <p>Date {formatStoredProposalDate(proposal.quoteDate || proposal.createdAt)}</p>
+          {proposal.sentAt && <p>Sent {formatStoredProposalDate(proposal.sentAt)}</p>}
         </div>
 
         {canView && isActionable && (

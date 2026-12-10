@@ -1,4 +1,5 @@
 import { ApprovalStatus, ProposalStatus, UserRole } from '@prisma/client';
+import { formatProposalDateLabel } from '@uk-proposal-platform/shared';
 import { prisma } from '../../config/database.js';
 import logger from '../../config/logger.js';
 import { ApiError } from '../../middleware/errorHandler.js';
@@ -158,11 +159,8 @@ export async function sendDraftProposal(input: {
       senderName: Array.from(new Set([user.firstName, user.lastName].filter(Boolean))).join(' '),
       senderPosition: await resolveSenderPosition(user.id, user.role),
       senderEmail: user.email,
-      validUntil: new Date(proposal.validUntil).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
+      quoteDate: formatProposalDateLabel(new Date(proposal.quoteDate)),
+      validUntil: formatProposalDateLabel(new Date(proposal.validUntil)),
       tenantName: proposal.tenant.name,
       totalAmount,
       serviceCount: proposal.services.length,

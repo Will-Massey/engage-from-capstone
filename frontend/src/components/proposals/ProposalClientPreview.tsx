@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { format, isValid, parseISO } from 'date-fns';
+import { formatStoredProposalDate } from '@shared/proposalDates';
 import { formatCoverLetter } from '@shared/coverLetter';
 
 export interface PreviewServiceLine {
@@ -34,6 +34,7 @@ export interface ProposalClientPreviewProps {
   coverLetter?: string;
   services: PreviewServiceLine[];
   summary: PreviewPricingSummary;
+  quoteDate?: string;
   validUntil?: string;
   terms?: string;
   showCoverLetter?: boolean;
@@ -67,11 +68,8 @@ function formatCurrency(amount: number): string {
 }
 
 function formatValidUntil(iso?: string): string | null {
-  if (!iso) return null;
-  const normalized = iso.includes('T') || iso.length < 10 ? iso : `${iso.slice(0, 10)}T12:00:00`;
-  const d = parseISO(normalized);
-  if (!isValid(d)) return null;
-  return format(d, 'd MMMM yyyy');
+  const label = formatStoredProposalDate(iso);
+  return label || null;
 }
 
 function InvestmentSummaryBands({ summary }: { summary: PreviewPricingSummary }) {
@@ -157,6 +155,7 @@ export default function ProposalClientPreview({
   coverLetter = '',
   services,
   summary,
+  quoteDate,
   validUntil,
   terms = '',
   showCoverLetter = true,
@@ -165,6 +164,7 @@ export default function ProposalClientPreview({
 }: ProposalClientPreviewProps) {
   const contact = clientContactName?.trim();
   const showCompanyUnderContact = contact && clientName && contact !== clientName;
+  const quoteDateLabel = formatValidUntil(quoteDate);
   const validUntilLabel = formatValidUntil(validUntil);
 
   return (
@@ -244,9 +244,11 @@ export default function ProposalClientPreview({
           <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
             {proposalTitle.trim() || 'Proposal title'}
           </h3>
-          {validUntilLabel && (
+          {(quoteDateLabel || validUntilLabel) && (
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Valid until {validUntilLabel}
+              {quoteDateLabel ? `Date ${quoteDateLabel}` : ''}
+              {quoteDateLabel && validUntilLabel ? ' · ' : ''}
+              {validUntilLabel ? `Valid until ${validUntilLabel}` : ''}
             </p>
           )}
         </div>

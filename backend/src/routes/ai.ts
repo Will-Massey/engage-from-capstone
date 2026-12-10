@@ -504,6 +504,7 @@ const proposalEmailDraftInputSchema = z.object({
   title: z.string().max(200).optional(),
   reference: z.string().max(50).optional(),
   coverLetter: z.string().max(12000).optional(),
+  quoteDate: z.string().optional(),
   validUntil: z.string().optional(),
   viewLink: z.string().url().optional(),
   services: z.array(proposalEmailDraftServiceSchema),

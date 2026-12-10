@@ -206,6 +206,7 @@ export interface ProposalValidationInput {
   selectedClient: Client | null;
   selectedServices: SelectedService[];
   proposalTitle: string;
+  quoteDate: string;
   validUntil: string;
   todayIso: string;
   coverLetter: string;
@@ -224,9 +225,10 @@ export function collectProposalValidationErrors(input: ProposalValidationInput):
   }
 
   if (!input.proposalTitle.trim()) errors.push('Enter a proposal title');
+  if (!input.quoteDate) errors.push('Set a quote date');
   if (!input.validUntil) errors.push('Set a proposal expiry date');
-  if (input.validUntil && input.validUntil < input.todayIso) {
-    errors.push('Expiry date must be today or in the future');
+  if (input.quoteDate && input.validUntil && input.validUntil < input.quoteDate) {
+    errors.push('The valid until date must be on or after the quote date.');
   }
   if (input.coverLetter.trim().length > 0 && input.coverLetter.trim().length < 80) {
     errors.push('Proposal letter is very short — regenerate with Clara or expand it');
@@ -241,6 +243,7 @@ export interface ProposalSaveInput {
   selectedClient: Client;
   selectedServices: SelectedService[];
   proposalTitle: string;
+  quoteDate: string;
   validUntil: string;
   contractStartDate: string;
   coverLetter: string;
@@ -277,6 +280,7 @@ export function buildProposalSavePayload(input: ProposalSaveInput): CreatePropos
     clientId: input.selectedClient.id,
     title: input.proposalTitle,
     services: servicesData,
+    ...(input.quoteDate ? { quoteDate: `${input.quoteDate}T12:00:00.000Z` } : {}),
     ...(input.validUntil ? { validUntil: `${input.validUntil}T12:00:00.000Z` } : {}),
     contractStartDate: input.contractStartDate.trim()
       ? `${input.contractStartDate.trim()}T12:00:00.000Z`

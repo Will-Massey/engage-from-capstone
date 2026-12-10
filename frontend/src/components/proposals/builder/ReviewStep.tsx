@@ -8,6 +8,7 @@ import { DEFAULT_PRICING_TIERS, formatTierMultiplier } from '../../../utils/prop
 import { InvestmentSummaryBands } from './InvestmentSummaryBands';
 import { coverLetterAddressee, formatCurrency } from './shared';
 import { formatCoverLetter } from '@shared/coverLetter';
+import { londonTodayIso } from '@shared/proposalDates';
 import { useProposalBuilder } from './ProposalBuilderContext';
 
 // Render Step 3: Review
@@ -15,9 +16,10 @@ export default function ReviewStep() {
   const {
     contractStartDate,
     setContractStartDate,
+    quoteDate,
+    setQuoteDate,
     validUntil,
     setValidUntil,
-    todayIso,
     defaultExpiryDays,
     proposalTitle,
     setProposalTitle,
@@ -72,7 +74,22 @@ export default function ReviewStep() {
           Set when the engagement begins and how long this proposal stays open. Annual renewals are
           calculated from the contract start date (or acceptance if left blank).
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+              Quote date
+            </label>
+            <input
+              data-testid="proposal-quote-date"
+              type="date"
+              value={quoteDate}
+              onChange={(e) => setQuoteDate(e.target.value)}
+              className="input-field w-full"
+            />
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-300">
+              Defaults to today in the UK. This is the date on the proposal.
+            </p>
+          </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
               Contract start date
@@ -96,14 +113,23 @@ export default function ReviewStep() {
               data-testid="proposal-valid-until"
               type="date"
               value={validUntil}
-              min={todayIso}
+              min={quoteDate || undefined}
               onChange={(e) => setValidUntil(e.target.value)}
               className="input-field w-full"
             />
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-300">
-              Practice default: {defaultExpiryDays} days (change in Settings → Communications). If
-              this proposal has expired, pick a new date, save, then resend to the client.
+              Practice default: {defaultExpiryDays} days from the quote date (change in Settings,
+              Communications). The valid until date must be on or after the quote date.
             </p>
+            {validUntil &&
+              quoteDate &&
+              validUntil >= quoteDate &&
+              validUntil < londonTodayIso() && (
+                <p className="mt-2 text-xs text-amber-700 dark:text-amber-300" role="status">
+                  This valid until date is before today, so the proposal will already look expired.
+                  You can still save it.
+                </p>
+              )}
           </div>
         </div>
       </div>

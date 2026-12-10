@@ -16,6 +16,7 @@ import {
   BriefcaseIcon,
 } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
+import { formatProposalDateShort } from '@shared/proposalDates';
 import { getBillingFrequencyLabel, type BillingFrequency } from '@shared/pricingEngine';
 import { formatCurrency } from '../../../utils/formatters';
 import { generateDefaultCoverLetter } from '../../../data/defaultCoverLetter';
@@ -203,8 +204,8 @@ export default function OverviewTab() {
             )}
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {proposal.reference}
-              {proposal.createdAt
-                ? ` · ${format(new Date(proposal.createdAt), 'dd MMM yyyy')}`
+              {proposal.quoteDate || proposal.createdAt
+                ? ` · ${formatProposalDateShort(proposal.quoteDate || proposal.createdAt)}`
                 : ''}{' '}
               · {proposal.status}
             </p>
