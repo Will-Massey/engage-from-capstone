@@ -270,7 +270,7 @@ function ProposalCard({
             {proposal.services.length} service{proposal.services.length !== 1 ? 's' : ''}
           </p>
           <p>Valid until {formatStoredProposalDate(proposal.validUntil)}</p>
-          <p>Created {formatStoredProposalDate(proposal.quoteDate || proposal.createdAt)}</p>
+          <p>Date {formatStoredProposalDate(proposal.quoteDate || proposal.createdAt)}</p>
           {proposal.sentAt && <p>Sent {formatStoredProposalDate(proposal.sentAt)}</p>}
         </div>
 

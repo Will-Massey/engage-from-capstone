@@ -1100,6 +1100,18 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                           }}
                           className="input-field w-full mt-1"
                         />
+                        {validUntil &&
+                          quoteDate &&
+                          validUntil >= quoteDate &&
+                          validUntil < londonTodayIso() && (
+                            <p
+                              className="mt-2 text-xs text-amber-700 dark:text-amber-300"
+                              role="status"
+                            >
+                              This valid until date is before today, so the proposal will already
+                              look expired. You can still save it.
+                            </p>
+                          )}
                       </label>
                     </div>
                   </div>

@@ -26,6 +26,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { formatEntityLabel } from '@shared/entityIdentity';
 import { useAuthStore } from '../../stores/authStore';
 import { format, formatDistanceToNow } from 'date-fns';
+import { formatProposalDateShort } from '@shared/proposalDates';
 import toast from 'react-hot-toast';
 import { EmptyProposals } from '../../components/empty-states/EmptyStates';
 import { SkeletonCard } from '../../components/skeleton/SkeletonCard';
@@ -559,7 +560,7 @@ const Proposals = () => {
                             </div>
                             {(p.quoteDate || p.createdAt) && (
                               <div className="mt-0.5 text-[11px] text-slate-400">
-                                {format(new Date(p.quoteDate || p.createdAt), 'dd MMM yyyy')}
+                                {formatProposalDateShort(p.quoteDate || p.createdAt)}
                               </div>
                             )}
                             <div className="mt-2 flex items-center justify-between gap-2">
@@ -649,10 +650,7 @@ const Proposals = () => {
                             </p>
                             {(proposal.quoteDate || proposal.createdAt) && (
                               <p className="mt-0.5 text-[11px] text-slate-400">
-                                {format(
-                                  new Date(proposal.quoteDate || proposal.createdAt),
-                                  'dd MMM yyyy'
-                                )}
+                                {formatProposalDateShort(proposal.quoteDate || proposal.createdAt)}
                               </p>
                             )}
                             <ul className="mt-2 space-y-0.5">
@@ -680,7 +678,7 @@ const Proposals = () => {
                           </span>
                           <span className="text-xs text-slate-500">
                             {proposal.validUntil
-                              ? format(new Date(proposal.validUntil), 'dd MMM yyyy')
+                              ? formatProposalDateShort(proposal.validUntil)
                               : ''}
                           </span>
                         </div>
@@ -790,7 +788,7 @@ const Proposals = () => {
                                 {proposal.reference}
                                 {proposal.client?.name ? ` · ${proposal.client.name}` : ''}
                                 {proposal.quoteDate || proposal.createdAt
-                                  ? ` · ${format(new Date(proposal.quoteDate || proposal.createdAt), 'dd MMM yyyy')}`
+                                  ? ` · ${formatProposalDateShort(proposal.quoteDate || proposal.createdAt)}`
                                   : ''}
                               </p>
                               <ul className="mt-1.5 max-w-xs space-y-0.5 whitespace-normal">
@@ -946,8 +944,7 @@ const Proposals = () => {
                             <div
                               className={`text-sm ${isExpired ? 'text-red-600 dark:text-red-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}
                             >
-                              {proposal.validUntil &&
-                                format(new Date(proposal.validUntil), 'dd MMM yyyy')}
+                              {proposal.validUntil && formatProposalDateShort(proposal.validUntil)}
                               {isExpired &&
                                 proposal.status !== 'ACCEPTED' &&
                                 proposal.status !== 'DECLINED' && (

@@ -11,6 +11,7 @@ import {
   dateInputValue,
   formatIsoDateLong,
   formatProposalDateLabel,
+  formatProposalDateShort,
   londonTodayIso,
   resolveProposalDates,
 } from '../proposalDates';
@@ -122,6 +123,7 @@ describe('proposal dates', () => {
     const summerEvening = new Date('2026-07-10T23:30:00.000Z');
     expect(dateInputValue(summerEvening)).toBe('2026-07-11');
     expect(formatProposalDateLabel(summerEvening)).toBe('11 July 2026');
+    expect(formatProposalDateShort(summerEvening)).toBe('11 Jul 2026');
     expect(calendarDayGap('2026-12-01', '2026-12-14')).toBe(13);
   });
 

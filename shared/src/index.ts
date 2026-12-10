@@ -20,6 +20,7 @@ export {
   dateInputValue,
   formatIsoDateLong,
   formatProposalDateLabel,
+  formatProposalDateShort,
   formatStoredProposalDate,
   isRealCalendarDate,
   londonTodayIso,

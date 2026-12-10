@@ -1,6 +1,7 @@
 // Enhanced seed with more data for a rich demo experience
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { londonTodayIso, proposalDateToDate } from '@uk-proposal-platform/shared';
 
 const prisma = new PrismaClient();
 
@@ -741,7 +742,7 @@ async function main() {
         title: proposal.title,
         status: proposal.status,
         createdAt: proposal.createdAt,
-        quoteDate: proposal.createdAt,
+        quoteDate: proposalDateToDate(londonTodayIso(proposal.createdAt)),
         sentAt: proposal.sentAt ?? null,
         viewedAt: proposal.viewedAt ?? null,
         acceptedAt: proposal.acceptedAt ?? null,

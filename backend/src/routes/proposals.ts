@@ -3,6 +3,7 @@ import collectionsRouter from './proposals/collections.js';
 import crudRouter from './proposals/crud.js';
 import approvalsRouter from './proposals/approvals.js';
 import lifecycleRouter from './proposals/lifecycle.js';
+import assistantConfirmRouter from './proposals/assistantConfirm.js';
 import renewalsRouter from './proposals/renewals.js';
 
 const router = Router();
@@ -13,6 +14,7 @@ const router = Router();
 router.use(collectionsRouter);
 router.use(crudRouter);
 router.use(approvalsRouter);
+router.use(assistantConfirmRouter);
 router.use(lifecycleRouter);
 router.use(renewalsRouter);
 

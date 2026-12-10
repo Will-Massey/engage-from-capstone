@@ -162,6 +162,19 @@ export function formatStoredProposalDate(value: string | Date | null | undefined
   return iso ? formatIsoDateLong(iso) : '';
 }
 
+/** Staff list style, still the London calendar day: "10 Dec 2026". */
+export function formatProposalDateShort(value: string | Date | null | undefined): string {
+  const iso = dateInputValue(value);
+  if (!iso) return '';
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Europe/London',
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
 export type ResolvedProposalDates =
   | { ok: true; quoteDate: string; validUntil: string }
   | { ok: false; message: string };
