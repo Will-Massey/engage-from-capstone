@@ -11,7 +11,13 @@ import {
   UserPlusIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { format, addDays } from 'date-fns';
+import { format } from 'date-fns';
+import {
+  addCalendarDays,
+  londonTodayIso,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+  VALID_UNTIL_BEFORE_QUOTE_DATE,
+} from '@shared/proposalDates';
 import { toast } from 'react-hot-toast';
 import { apiClient } from '../../utils/api';
 import { useAuthStore } from '../../stores/authStore';
@@ -158,7 +164,10 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
   const [proposalTitle, setProposalTitle] = useState('');
   const [coverLetter, setCoverLetter] = useState('');
   const [coverLetterTone, setCoverLetterTone] = useState<CoverLetterTone>('PROFESSIONAL');
-  const [validUntil, setValidUntil] = useState('');
+  const [quoteDate, setQuoteDate] = useState(() => londonTodayIso());
+  const [validUntil, setValidUntil] = useState(() =>
+    addCalendarDays(londonTodayIso(), USUAL_PROPOSAL_EXPIRY_DAYS)
+  );
 
   const [proposalId, setProposalId] = useState<string | null>(null);
   const [showEmailPreview, setShowEmailPreview] = useState(false);
@@ -186,6 +195,8 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
     if (!open) return;
     resetWizard();
     void loadInitialData();
+    // loadInitialData is recreated each render and only needs to run when the wizard opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, resetWizard]);
 
   const loadInitialData = async () => {
@@ -207,10 +218,10 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
 
       try {
         const settingsRes = (await apiClient.getTenantSettings()) as any;
-        const days = settingsRes?.data?.defaultProposalExpiryDays ?? 30;
-        setValidUntil(format(addDays(new Date(), days), 'yyyy-MM-dd'));
+        const days = settingsRes?.data?.defaultProposalExpiryDays ?? USUAL_PROPOSAL_EXPIRY_DAYS;
+        setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), days));
       } catch {
-        setValidUntil(format(addDays(new Date(), 30), 'yyyy-MM-dd'));
+        setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), USUAL_PROPOSAL_EXPIRY_DAYS));
       }
     } catch {
       toast.error('Could not load wizard data');
@@ -286,7 +297,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
           setProposalTitle(res.data.suggestedTitle);
         }
         if (res.data?.validUntilDays && !validUntil) {
-          setValidUntil(format(addDays(new Date(), res.data.validUntilDays), 'yyyy-MM-dd'));
+          setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), res.data.validUntilDays));
         }
       }
     } catch {
@@ -304,7 +315,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
       if (res.success) {
         setAiSuggestions(res.data);
         if (res.data?.validUntilDays && !validUntil) {
-          setValidUntil(format(addDays(new Date(), res.data.validUntilDays), 'yyyy-MM-dd'));
+          setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), res.data.validUntilDays));
         }
       }
     } catch (e) {
@@ -446,7 +457,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
         break;
       case 'validUntil':
         if (autoFitResult.validUntilDays) {
-          setValidUntil(format(addDays(new Date(), autoFitResult.validUntilDays), 'yyyy-MM-dd'));
+          setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), autoFitResult.validUntilDays));
         }
         break;
       case 'pricing':
@@ -482,6 +493,10 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
       toast.error('Add a client, title, and at least one service');
       return null;
     }
+    if (quoteDate && validUntil && validUntil < quoteDate) {
+      toast.error(VALID_UNTIL_BEFORE_QUOTE_DATE);
+      return null;
+    }
 
     setSaving(true);
     try {
@@ -511,6 +526,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
             format(new Date(), 'yyyy-MM-dd')
           ),
         ],
+        ...(quoteDate ? { quoteDate: `${quoteDate}T12:00:00.000Z` } : {}),
         ...(validUntil ? { validUntil: `${validUntil}T12:00:00.000Z` } : {}),
         coverLetter: coverLetter.trim(),
       };
@@ -550,6 +566,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
       clientId: selectedClient.id,
       title: proposalTitle,
       coverLetter,
+      quoteDate,
       validUntil,
       practiceName: tenant?.name,
       senderName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || undefined,
@@ -559,7 +576,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
         displayPrice: l.displayPrice,
       })),
     };
-  }, [selectedClient, proposalTitle, coverLetter, validUntil, tenant?.name, user, selectedLines]);
+  }, [selectedClient, proposalTitle, coverLetter, quoteDate, validUntil, tenant?.name, user, selectedLines]);
 
   const canAdvance = (): boolean => {
     switch (step) {
@@ -1034,17 +1051,31 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                         placeholder="Personalised introduction for your client…"
                       />
                     </label>
-                    <label className="block">
-                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Valid until
-                      </span>
-                      <input
-                        type="date"
-                        value={validUntil}
-                        onChange={(e) => setValidUntil(e.target.value)}
-                        className="input-field w-full sm:w-48 mt-1"
-                      />
-                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <label className="block">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                          Quote date
+                        </span>
+                        <input
+                          type="date"
+                          value={quoteDate}
+                          onChange={(e) => setQuoteDate(e.target.value)}
+                          className="input-field w-full mt-1"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                          Valid until
+                        </span>
+                        <input
+                          type="date"
+                          value={validUntil}
+                          min={quoteDate || undefined}
+                          onChange={(e) => setValidUntil(e.target.value)}
+                          className="input-field w-full mt-1"
+                        />
+                      </label>
+                    </div>
                   </div>
                 )}
 
@@ -1069,8 +1100,12 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                           </li>
                         ))}
                       </ul>
-                      {validUntil && (
-                        <p className="text-xs text-slate-500 mt-4">Valid until {validUntil}</p>
+                      {(quoteDate || validUntil) && (
+                        <p className="text-xs text-slate-500 mt-4">
+                          {quoteDate ? `Date ${quoteDate}` : ''}
+                          {quoteDate && validUntil ? ' · ' : ''}
+                          {validUntil ? `Valid until ${validUntil}` : ''}
+                        </p>
                       )}
                     </div>
                     <p className="text-sm text-slate-600 dark:text-slate-400">

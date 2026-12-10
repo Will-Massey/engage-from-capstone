@@ -26,6 +26,7 @@ interface PortalProposal {
   subtotal: number;
   vatAmount: number;
   discountAmount: number;
+  quoteDate?: string;
   validUntil: string;
   sentAt: string;
   viewedAt: string;
@@ -267,12 +268,9 @@ function ProposalCard({
           <p>
             {proposal.services.length} service{proposal.services.length !== 1 ? 's' : ''}
           </p>
+          <p>Date {formatDate(proposal.quoteDate || proposal.createdAt)}</p>
           <p>Valid until {formatDate(proposal.validUntil)}</p>
-          <p>
-            {proposal.sentAt
-              ? `Sent ${formatDate(proposal.sentAt)}`
-              : `Created ${formatDate(proposal.createdAt)}`}
-          </p>
+          {proposal.sentAt && <p>Sent {formatDate(proposal.sentAt)}</p>}
         </div>
 
         {canView && isActionable && (

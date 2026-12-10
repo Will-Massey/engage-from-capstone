@@ -47,6 +47,7 @@ interface ProposalData {
   reference: string;
   title: string;
   status: string;
+  quoteDate?: string;
   validUntil: string;
   subtotal: number;
   vatAmount: number;
@@ -696,6 +697,9 @@ const PublicProposalView = () => {
             <p className="text-sm text-slate-600 mt-1">
               Reference: {proposal.reference} · Status: {proposal.status}
             </p>
+            {proposal.quoteDate && (
+              <p className="text-sm text-slate-600">Date: {formatDate(proposal.quoteDate)}</p>
+            )}
             <p className="text-sm text-slate-600">Valid until: {formatDate(proposal.validUntil)}</p>
           </div>
 

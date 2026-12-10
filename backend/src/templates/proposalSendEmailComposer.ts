@@ -17,6 +17,7 @@ export interface ProposalSendComposeParams {
   senderEmail: string;
   tenantName: string;
   validUntil: string;
+  quoteDate?: string;
   totalAmount?: string;
   serviceCount?: number;
   aiHtml?: string;
@@ -121,6 +122,7 @@ function wrapAiBodyInShell(
       ${portalHtml}
       ${bodyHtml}
       <div class="validity">
+        ${params.quoteDate ? `<strong>Date:</strong> ${escapeHtml(params.quoteDate)}<br>` : ''}
         <strong>Valid until:</strong> ${escapeHtml(params.validUntil)}<br>
         Please review and sign via the portal before this date.
       </div>
@@ -186,6 +188,7 @@ export function composeProposalSendEmail(params: ProposalSendComposeParams): {
     senderPosition: params.senderPosition,
     senderEmail: params.senderEmail,
     validUntil: params.validUntil,
+    quoteDate: params.quoteDate,
     tenantName: params.tenantName,
     totalAmount: params.totalAmount,
     serviceCount: params.serviceCount,

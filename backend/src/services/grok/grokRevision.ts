@@ -31,6 +31,7 @@ export type RevisionSource = {
   tenantId: string;
   clientId: string;
   title: string;
+  quoteDate: Date;
   validUntil: Date;
   contractStartDate: Date | null;
   discountType: string | null;
@@ -107,6 +108,7 @@ export function buildRevisionCreateData(
     tenantId: source.tenantId,
     clientId: source.clientId,
     createdById: input.userId,
+    quoteDate: source.quoteDate,
     validUntil: source.validUntil,
     contractStartDate: source.contractStartDate,
     discountType: source.discountType,

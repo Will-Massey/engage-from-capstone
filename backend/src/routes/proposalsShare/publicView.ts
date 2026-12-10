@@ -108,6 +108,7 @@ router.get(
         reference: proposal.reference,
         title: proposal.title,
         status: proposal.status,
+        quoteDate: proposal.quoteDate,
         validUntil: proposal.validUntil,
         subtotal: headerMoney.subtotal,
         vatAmount: headerMoney.vatAmount,

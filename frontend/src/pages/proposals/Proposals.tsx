@@ -575,9 +575,9 @@ const Proposals = () => {
                                 companyType: p.client?.companyType,
                               })}
                             </div>
-                            {p.createdAt && (
+                            {(p.quoteDate || p.createdAt) && (
                               <div className="mt-0.5 text-[11px] text-slate-400">
-                                {format(new Date(p.createdAt), 'dd MMM yyyy')}
+                                {format(new Date(p.quoteDate || p.createdAt), 'dd MMM yyyy')}
                               </div>
                             )}
                             <div className="mt-2 flex items-center justify-between gap-2">
@@ -665,9 +665,9 @@ const Proposals = () => {
                                 ? ` · ${proposal.client.companyType.replace(/_/g, ' ')}`
                                 : ''}
                             </p>
-                            {proposal.createdAt && (
+                            {(proposal.quoteDate || proposal.createdAt) && (
                               <p className="mt-0.5 text-[11px] text-slate-400">
-                                {format(new Date(proposal.createdAt), 'dd MMM yyyy')}
+                                {format(new Date(proposal.quoteDate || proposal.createdAt), 'dd MMM yyyy')}
                               </p>
                             )}
                             <ul className="mt-2 space-y-0.5">
@@ -804,8 +804,8 @@ const Proposals = () => {
                               <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {proposal.reference}
                                 {proposal.client?.name ? ` · ${proposal.client.name}` : ''}
-                                {proposal.createdAt
-                                  ? ` · ${format(new Date(proposal.createdAt), 'dd MMM yyyy')}`
+                                {proposal.quoteDate || proposal.createdAt
+                                  ? ` · ${format(new Date(proposal.quoteDate || proposal.createdAt), 'dd MMM yyyy')}`
                                   : ''}
                               </p>
                               <ul className="mt-1.5 max-w-xs space-y-0.5 whitespace-normal">

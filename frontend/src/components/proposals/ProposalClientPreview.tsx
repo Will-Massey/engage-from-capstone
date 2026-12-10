@@ -34,6 +34,7 @@ export interface ProposalClientPreviewProps {
   coverLetter?: string;
   services: PreviewServiceLine[];
   summary: PreviewPricingSummary;
+  quoteDate?: string;
   validUntil?: string;
   terms?: string;
   showCoverLetter?: boolean;
@@ -157,6 +158,7 @@ export default function ProposalClientPreview({
   coverLetter = '',
   services,
   summary,
+  quoteDate,
   validUntil,
   terms = '',
   showCoverLetter = true,
@@ -165,6 +167,7 @@ export default function ProposalClientPreview({
 }: ProposalClientPreviewProps) {
   const contact = clientContactName?.trim();
   const showCompanyUnderContact = contact && clientName && contact !== clientName;
+  const quoteDateLabel = formatValidUntil(quoteDate);
   const validUntilLabel = formatValidUntil(validUntil);
 
   return (
@@ -244,9 +247,11 @@ export default function ProposalClientPreview({
           <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
             {proposalTitle.trim() || 'Proposal title'}
           </h3>
-          {validUntilLabel && (
+          {(quoteDateLabel || validUntilLabel) && (
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Valid until {validUntilLabel}
+              {quoteDateLabel ? `Date ${quoteDateLabel}` : ''}
+              {quoteDateLabel && validUntilLabel ? ' · ' : ''}
+              {validUntilLabel ? `Valid until ${validUntilLabel}` : ''}
             </p>
           )}
         </div>

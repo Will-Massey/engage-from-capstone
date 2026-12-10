@@ -13,6 +13,7 @@ export interface ProposalEmailData {
   senderPosition?: string;
   senderEmail: string;
   validUntil: string;
+  quoteDate?: string;
   tenantName: string;
   tenantLogo?: string;
   totalAmount?: string;
@@ -83,7 +84,8 @@ export function generateProposalEmailTemplate(data: ProposalEmailData): {
       </div>
       
       <div class="validity">
-        <strong>Valid until:</strong> ${data.validUntil}<br>
+        ${data.quoteDate ? `<strong>Date:</strong> ${escapeHtml(data.quoteDate)}<br>` : ''}
+        <strong>Valid until:</strong> ${escapeHtml(data.validUntil)}<br>
         Please review and sign via the portal before this date.
       </div>
       
@@ -117,8 +119,7 @@ PROPOSAL DETAILS
 ================
 Title: ${data.proposalTitle}
 Reference: ${data.proposalReference}
-${data.totalAmount ? `Total: ${data.totalAmount}\n` : ''}${data.serviceCount ? `Services: ${data.serviceCount}\n` : ''}
-Valid Until: ${data.validUntil}
+${data.totalAmount ? `Total: ${data.totalAmount}\n` : ''}${data.serviceCount ? `Services: ${data.serviceCount}\n` : ''}${data.quoteDate ? `Date: ${data.quoteDate}\n` : ''}Valid Until: ${data.validUntil}
 
 REVIEW AND SIGN ELECTRONICALLY
 ==============================
@@ -182,6 +183,7 @@ export function generateProposalReminderTemplate(data: ProposalEmailData): {
       <div class="reminder-box">
         <strong>Proposal:</strong> ${escapeHtml(data.proposalTitle)}<br>
         <strong>Reference:</strong> ${escapeHtml(data.proposalReference)}<br>
+        ${data.quoteDate ? `<strong>Date:</strong> ${escapeHtml(data.quoteDate)}<br>` : ''}
         <strong>Valid Until:</strong> ${escapeHtml(data.validUntil)}
       </div>
       
@@ -213,7 +215,7 @@ We hope this email finds you well. We wanted to follow up on the proposal we sen
 
 Proposal: ${data.proposalTitle}
 Reference: ${data.proposalReference}
-Valid Until: ${data.validUntil}
+${data.quoteDate ? `Date: ${data.quoteDate}\n` : ''}Valid Until: ${data.validUntil}
 
 Review the proposal here:
 ${data.viewLink}

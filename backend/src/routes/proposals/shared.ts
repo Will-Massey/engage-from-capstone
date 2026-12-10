@@ -154,6 +154,7 @@ export const createProposalSchema = z.object({
       })
     )
     .min(1, 'At least one service is required'),
+  quoteDate: z.union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   validUntil: z.union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   contractStartDate: z
     .union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.null()])
@@ -191,6 +192,7 @@ export const updateProposalSchema = z.object({
       })
     )
     .optional(),
+  quoteDate: z.union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   validUntil: z.union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   contractStartDate: z
     .union([z.string().datetime(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.null()])

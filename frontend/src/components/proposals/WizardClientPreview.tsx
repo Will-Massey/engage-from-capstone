@@ -16,6 +16,7 @@ interface WizardClientPreviewProps {
   clientContactName?: string | null;
   proposalTitle: string;
   coverLetter?: string;
+  quoteDate?: string;
   validUntil?: string;
   services: PreviewService[];
   emailSubject?: string;
@@ -39,6 +40,7 @@ export default function WizardClientPreview({
   clientContactName,
   proposalTitle,
   coverLetter,
+  quoteDate,
   validUntil,
   services,
   emailSubject,
@@ -94,6 +96,9 @@ export default function WizardClientPreview({
             <div>
               <h3 className="font-semibold text-slate-900 dark:text-white">{proposalTitle}</h3>
               <p className="text-xs text-slate-500 mt-1">Prepared for {clientName}</p>
+              {quoteDate && (
+                <p className="text-xs text-slate-500 mt-0.5">Date {formatDate(quoteDate)}</p>
+              )}
               {validUntil && (
                 <p className="text-xs text-slate-500 mt-0.5">
                   Valid until {formatDate(validUntil)}

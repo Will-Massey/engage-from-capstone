@@ -387,6 +387,7 @@ export const MCP_TOOLS: McpToolDef[] = [
             title: true,
             status: true,
             totalPence: true,
+            quoteDate: true,
             validUntil: true,
             updatedAt: true,
             client: { select: { id: true, name: true } },
@@ -400,6 +401,7 @@ export const MCP_TOOLS: McpToolDef[] = [
           title: p.title,
           status: p.status,
           total_gbp: gbp(p.totalPence),
+          quote_date: p.quoteDate,
           valid_until: p.validUntil,
           updated_at: p.updatedAt,
           client: p.client,
@@ -433,6 +435,7 @@ export const MCP_TOOLS: McpToolDef[] = [
         reference: proposal.reference,
         title: proposal.title,
         status: proposal.status,
+        quote_date: proposal.quoteDate,
         valid_until: proposal.validUntil,
         client: proposal.client,
         totals: {

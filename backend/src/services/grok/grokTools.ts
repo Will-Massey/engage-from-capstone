@@ -7,6 +7,7 @@ import {
   addDraftLine,
   createDraftProposal,
   removeDraftLine,
+  updateDraftDetails,
   updateDraftLine,
   updateDraftNotes,
 } from './grokDraft.js';
@@ -205,6 +206,7 @@ export const GROK_TOOLS: GrokToolDef[] = [
             title: true,
             status: true,
             totalPence: true,
+            quoteDate: true,
             validUntil: true,
             updatedAt: true,
             client: { select: { id: true, name: true } },
@@ -218,6 +220,7 @@ export const GROK_TOOLS: GrokToolDef[] = [
           title: p.title,
           status: p.status,
           gross_gbp: gbp(p.totalPence),
+          quote_date: p.quoteDate,
           valid_until: p.validUntil,
           updated_at: p.updatedAt,
           client: p.client,
@@ -322,7 +325,7 @@ export const GROK_TOOLS: GrokToolDef[] = [
   {
     name: 'engage_create_draft_proposal',
     description:
-      'Create a DRAFT proposal for a client in this practice. Always stays a draft. Uses catalogue prices unless display_price_gbp is set.',
+      'Create a DRAFT proposal for a client in this practice. Always stays a draft. Uses catalogue prices unless display_price_gbp is set. Optional quoteDate and validUntil are ISO dates (YYYY-MM-DD). quoteDate defaults to today in the UK (Europe/London). validUntil defaults to the quote date plus the practice default expiry (usually 30 days, from Settings). validUntil must be on or after quoteDate. quote_date and valid_until are the same fields.',
     write: true,
     inputSchema: {
       type: 'object',
@@ -330,6 +333,17 @@ export const GROK_TOOLS: GrokToolDef[] = [
         client_id: { type: 'string' },
         title: { type: 'string' },
         notes: { type: 'string' },
+        quoteDate: {
+          type: 'string',
+          description: 'Quote or issue date as YYYY-MM-DD. Defaults to today in the UK (Europe/London).',
+        },
+        validUntil: {
+          type: 'string',
+          description:
+            'Valid until date as YYYY-MM-DD. Defaults to the quote date plus the practice default expiry. Must be on or after quoteDate.',
+        },
+        quote_date: { type: 'string', description: 'Same as quoteDate.' },
+        valid_until: { type: 'string', description: 'Same as validUntil.' },
         lines: {
           type: 'array',
           items: {
@@ -427,6 +441,31 @@ export const GROK_TOOLS: GrokToolDef[] = [
       additionalProperties: false,
     },
     handler: (args, ctx) => updateDraftNotes(ctx, args),
+  },
+  {
+    name: 'engage_update_draft_details',
+    description:
+      'On a DRAFT only, set the quote date and the valid until date. Optional quoteDate and validUntil are ISO dates (YYYY-MM-DD). Omit either one to keep the stored date. quoteDate defaults only when the draft has no quote date. validUntil must be on or after quoteDate. Refuses a proposal that is not a draft, including signed, accepted, paid, archived, lost, declined, and withdrawn proposals. quote_date and valid_until are the same fields.',
+    write: true,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        proposal_id: { type: 'string' },
+        quoteDate: {
+          type: 'string',
+          description: 'Quote or issue date as YYYY-MM-DD.',
+        },
+        validUntil: {
+          type: 'string',
+          description: 'Valid until date as YYYY-MM-DD. Must be on or after the quote date.',
+        },
+        quote_date: { type: 'string', description: 'Same as quoteDate.' },
+        valid_until: { type: 'string', description: 'Same as validUntil.' },
+      },
+      required: ['proposal_id'],
+      additionalProperties: false,
+    },
+    handler: (args, ctx) => updateDraftDetails(ctx, args),
   },
   {
     name: 'engage_revert_to_draft',

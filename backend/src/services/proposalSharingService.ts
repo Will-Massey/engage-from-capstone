@@ -930,6 +930,7 @@ export async function getClientProposalsForPortal(clientId: string) {
         subtotalPence: true,
         vatAmountPence: true,
         discountAmountPence: true,
+        quoteDate: true,
         validUntil: true,
         sentAt: true,
         viewedAt: true,

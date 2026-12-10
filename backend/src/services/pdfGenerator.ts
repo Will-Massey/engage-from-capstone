@@ -3,7 +3,12 @@ import fs from 'fs';
 import path from 'path';
 import net from 'net';
 import dns from 'dns/promises';
-import { DEFAULT_VAT_RATE, vatAmountFor, formatCoverLetter } from '@uk-proposal-platform/shared';
+import {
+  DEFAULT_VAT_RATE,
+  vatAmountFor,
+  formatCoverLetter,
+  formatProposalDateLabel,
+} from '@uk-proposal-platform/shared';
 
 // pdfkit types export the constructor as a value, not a type
 // Use any for the document type to avoid TS2749 errors
@@ -23,6 +28,7 @@ interface ProposalData {
   title: string;
   status: string;
   validUntil: Date;
+  quoteDate?: Date | null;
   subtotal: number;
   discountAmount: number;
   vatAmount: number;
@@ -504,12 +510,13 @@ export class PDFGenerator {
     // Proposal title
     doc.fontSize(14).fillColor('#333333').text('PROPOSAL', 400, 55, { align: 'right' });
 
+    const dates = this.documentDates(proposal);
     doc
       .fontSize(10)
       .fillColor('#666666')
       .text(`Ref: ${proposal.reference}`, { align: 'right' })
-      .text(`Date: ${this.formatDate(proposal.createdAt)}`, { align: 'right' })
-      .text(`Valid until: ${this.formatDate(proposal.validUntil)}`, { align: 'right' });
+      .text(`Date: ${this.formatDate(dates.issued)}`, { align: 'right' })
+      .text(`Valid until: ${this.formatDate(dates.validUntil)}`, { align: 'right' });
 
     const dividerY = logoBottomY + 12;
     doc.moveTo(50, dividerY).lineTo(550, dividerY).strokeColor(primaryColor).lineWidth(2).stroke();
@@ -1154,14 +1161,25 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
   }
 
   /**
+   * Dates printed on the proposal. quoteDate wins. A missing quote date
+   * falls back to createdAt, which is what existing PDFs already showed.
+   */
+  static documentDates(proposal: {
+    quoteDate?: Date | null;
+    createdAt: Date;
+    validUntil: Date;
+  }): { issued: Date; validUntil: Date } {
+    return {
+      issued: proposal.quoteDate ?? proposal.createdAt,
+      validUntil: proposal.validUntil,
+    };
+  }
+
+  /**
    * Format date
    */
   private static formatDate(date: Date): string {
-    return new Date(date).toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
+    return formatProposalDateLabel(date);
   }
 }
 

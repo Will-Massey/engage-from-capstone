@@ -21,11 +21,17 @@ import {
   serializeProposalCustomFields,
 } from '../../utils/proposalCustomFields.js';
 import {
-  addDays,
   formatPaymentTerms,
   getProposalSettings,
   parseProposalDateInput,
 } from '../../utils/tenantProposalSettings.js';
+import {
+  dateInputValue,
+  formatIsoDateLong,
+  proposalDateToDate,
+  resolveProposalDates,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+} from '@uk-proposal-platform/shared';
 import { getProposalRegulatoryFit } from '../../services/regulatoryFitService.js';
 import { resolveProposalTerms } from '../../services/proposalTermsService.js';
 import { createLoeOnlyProposal } from '../../services/loeOnlyProposalService.js';
@@ -188,11 +194,16 @@ router.post(
     // Generate reference
     const reference = generateReference('PROP');
 
-    const parsedValidUntil = parseProposalDateInput(data.validUntil);
-    const validUntil =
-      parsedValidUntil && parsedValidUntil !== null
-        ? parsedValidUntil
-        : addDays(new Date(), proposalSettings.defaultExpiryDays);
+    const resolvedDates = resolveProposalDates({
+      quoteDate: data.quoteDate,
+      validUntil: data.validUntil,
+      defaultExpiryDays: proposalSettings.defaultExpiryDays,
+    });
+    if (!resolvedDates.ok) {
+      throw new ApiError('INVALID_DATES', resolvedDates.message, 400);
+    }
+    const quoteDate = proposalDateToDate(resolvedDates.quoteDate);
+    const validUntil = proposalDateToDate(resolvedDates.validUntil);
 
     const contractStartDate =
       data.contractStartDate !== undefined ? parseProposalDateInput(data.contractStartDate) : null;
@@ -209,6 +220,7 @@ router.post(
         clientId: data.clientId,
         createdById: req.user!.id,
         status: 'DRAFT',
+        quoteDate,
         validUntil,
         contractStartDate,
         discountType: data.discountType,
@@ -260,7 +272,11 @@ router.post(
         action: 'PROPOSAL_CREATED',
         entityType: 'PROPOSAL',
         entityId: proposal.id,
-        description: `Created proposal "${proposal.title}"`,
+        description: `Created proposal "${proposal.title}". Quote date ${formatIsoDateLong(resolvedDates.quoteDate)}, valid until ${formatIsoDateLong(resolvedDates.validUntil)}.`,
+        metadata: JSON.stringify({
+          quoteDate: resolvedDates.quoteDate,
+          validUntil: resolvedDates.validUntil,
+        }),
       },
     });
 
@@ -283,6 +299,7 @@ const loeOnlySchema = z.object({
   clientId: z.string().min(1),
   serviceIds: z.array(z.string().min(1)).min(1, 'Select at least one service'),
   title: z.string().max(200).optional(),
+  quoteDate: z.string().optional(),
   validUntil: z.string().optional(),
   contractStartDate: z.string().nullable().optional(),
   notes: z.string().max(5000).optional(),
@@ -302,6 +319,7 @@ router.post(
       clientId: data.clientId,
       serviceIds: data.serviceIds,
       title: data.title,
+      quoteDate: data.quoteDate,
       validUntil: data.validUntil,
       contractStartDate: data.contractStartDate,
       notes: data.notes,
@@ -352,6 +370,7 @@ router.put(
     const contentKeys = [
       'title',
       'services',
+      'quoteDate',
       'validUntil',
       'contractStartDate',
       'paymentTerms',
@@ -385,10 +404,34 @@ router.put(
       discountValue: data.discountValue,
     };
 
-    if (data.validUntil !== undefined) {
-      const parsed = parseProposalDateInput(data.validUntil);
-      if (parsed) {
+    const datesTouched = data.quoteDate !== undefined || data.validUntil !== undefined;
+    let dateAudit = '';
+    if (datesTouched) {
+      const resolvedDates = resolveProposalDates({
+        quoteDate: data.quoteDate,
+        validUntil: data.validUntil,
+        existingQuoteDate: existingProposal.quoteDate,
+        existingValidUntil: existingProposal.validUntil,
+        defaultExpiryDays: USUAL_PROPOSAL_EXPIRY_DAYS,
+      });
+      if (!resolvedDates.ok) {
+        throw new ApiError('INVALID_DATES', resolvedDates.message, 400);
+      }
+      const previousQuote = dateInputValue(existingProposal.quoteDate);
+      const previousValid = dateInputValue(existingProposal.validUntil);
+      const notes: string[] = [];
+      if (resolvedDates.quoteDate !== previousQuote) {
+        updateData.quoteDate = proposalDateToDate(resolvedDates.quoteDate);
+        notes.push(
+          `Quote date ${formatIsoDateLong(resolvedDates.quoteDate)} (was ${formatIsoDateLong(previousQuote)})`
+        );
+      }
+      if (resolvedDates.validUntil !== previousValid) {
+        const parsed = proposalDateToDate(resolvedDates.validUntil);
         updateData.validUntil = parsed;
+        notes.push(
+          `Valid until ${formatIsoDateLong(resolvedDates.validUntil)} (was ${formatIsoDateLong(previousValid)})`
+        );
         const revive = buildValidityRevivePatch({
           currentStatus: existingProposal.status,
           viewedAt: existingProposal.viewedAt,
@@ -403,6 +446,7 @@ router.put(
           if (revive.shareTokenExpiry) updateData.shareTokenExpiry = revive.shareTokenExpiry;
         }
       }
+      if (notes.length) dateAudit = ` ${notes.join('. ')}.`;
     }
 
     if (data.contractStartDate !== undefined) {
@@ -538,7 +582,17 @@ router.put(
         action: 'PROPOSAL_UPDATED',
         entityType: 'PROPOSAL',
         entityId: proposal.id,
-        description: `Updated proposal "${proposal.title}"`,
+        description: dateAudit
+          ? `Updated proposal "${proposal.title}".${dateAudit}`
+          : `Updated proposal "${proposal.title}"`,
+        metadata: dateAudit
+          ? JSON.stringify({
+              quoteDate: dateInputValue(updateData.quoteDate ?? existingProposal.quoteDate),
+              validUntil: dateInputValue(updateData.validUntil ?? existingProposal.validUntil),
+              previousQuoteDate: dateInputValue(existingProposal.quoteDate),
+              previousValidUntil: dateInputValue(existingProposal.validUntil),
+            })
+          : '{}',
       },
     });
 

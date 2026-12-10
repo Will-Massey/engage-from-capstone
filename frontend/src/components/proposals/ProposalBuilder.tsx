@@ -64,6 +64,7 @@ function ProposalBuilderShell() {
     coverLetter,
     previewServices,
     summary,
+    quoteDate,
     validUntil,
     proposalTerms,
     runAiSuggestServices,
@@ -259,6 +260,7 @@ function ProposalBuilderShell() {
               coverLetter={coverLetter}
               services={previewServices}
               summary={summary}
+              quoteDate={quoteDate}
               validUntil={validUntil}
               terms={proposalTerms}
               showCoverLetter={currentStep >= 3}

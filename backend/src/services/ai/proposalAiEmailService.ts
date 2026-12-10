@@ -25,6 +25,7 @@ export interface ProposalEmailDraftInput {
   title?: string;
   reference?: string;
   coverLetter?: string;
+  quoteDate?: string;
   validUntil?: string;
   viewLink?: string;
   services: Array<{
@@ -82,6 +83,7 @@ function wrapAiEmailHtml(params: {
   clientName: string;
   proposalTitle: string;
   proposalReference: string;
+  quoteDate?: string;
   validUntil: string;
   senderName: string;
   senderPosition?: string;
@@ -141,6 +143,7 @@ function wrapAiEmailHtml(params: {
       ${params.bodyHtml}
       ${ctaBlock}
       <div class="validity">
+        ${params.quoteDate ? `<strong>Date:</strong> ${escapeHtml(params.quoteDate)}<br>` : ''}
         <strong>Valid until:</strong> ${escapeHtml(params.validUntil)}<br>
         Please review and respond before this date to ensure availability.
       </div>
@@ -194,6 +197,7 @@ async function generateEmailContent(
     tenantName: string;
     proposalTitle: string;
     proposalReference: string;
+    quoteDate?: string;
     validUntil: string;
     services: Array<{ name: string; billingFrequency?: string; displayPrice?: number }>;
     total: number;
@@ -209,6 +213,7 @@ async function generateEmailContent(
   await assertAiBudget(tenantId);
 
   const serviceTableText = buildServiceTableText(payload.services);
+  const quoteDateFormatted = payload.quoteDate ? formatValidUntil(payload.quoteDate) : '';
   const validUntilFormatted = formatValidUntil(payload.validUntil);
   const totalFormatted = formatGbp(payload.total);
 
@@ -285,6 +290,7 @@ Return JSON only:
       ? `Next steps:\n${parsed.nextSteps.map((s) => `• ${s}`).join('\n')}`
       : '',
     '',
+    quoteDateFormatted ? `Date: ${quoteDateFormatted}` : '',
     `Valid until: ${validUntilFormatted}`,
     payload.viewLink ? `\nView proposal: ${payload.viewLink}` : '',
     '',
@@ -304,6 +310,7 @@ Return JSON only:
     clientName: payload.clientName,
     proposalTitle: payload.proposalTitle,
     proposalReference: payload.proposalReference,
+    quoteDate: quoteDateFormatted || undefined,
     validUntil: validUntilFormatted,
     senderName: payload.senderName,
     senderPosition: payload.senderPosition,
@@ -334,6 +341,7 @@ export async function* generateEmailContentStream(
     tenantName: string;
     proposalTitle: string;
     proposalReference: string;
+    quoteDate?: string;
     validUntil: string;
     services: Array<{ name: string; billingFrequency?: string; displayPrice?: number }>;
     total: number;
@@ -353,6 +361,7 @@ export async function* generateEmailContentStream(
   await assertAiBudget(tenantId);
 
   const serviceTableText = buildServiceTableText(payload.services);
+  const quoteDateFormatted = payload.quoteDate ? formatValidUntil(payload.quoteDate) : '';
   const validUntilFormatted = formatValidUntil(payload.validUntil);
   const totalFormatted = formatGbp(payload.total);
 
@@ -439,6 +448,7 @@ Output ONLY the body paragraphs, separated by blank lines. No JSON, no subject.`
     '',
     `Total: ${totalFormatted}`,
     '',
+    quoteDateFormatted ? `Date: ${quoteDateFormatted}` : '',
     `Valid until: ${validUntilFormatted}`,
     payload.viewLink ? `\nView proposal: ${payload.viewLink}` : '',
     '',
@@ -458,6 +468,7 @@ Output ONLY the body paragraphs, separated by blank lines. No JSON, no subject.`
     clientName: payload.clientName,
     proposalTitle: payload.proposalTitle,
     proposalReference: payload.proposalReference,
+    quoteDate: quoteDateFormatted || undefined,
     validUntil: validUntilFormatted,
     senderName: payload.senderName,
     senderPosition: payload.senderPosition,
@@ -531,6 +542,7 @@ export async function generateProposalSendEmail(
       tenantName: ctx.tenant.name,
       proposalTitle: ctx.proposal.title,
       proposalReference: ctx.proposal.reference,
+      quoteDate: ctx.proposal.quoteDate,
       validUntil: ctx.proposal.validUntil,
       services: ctx.proposal.services,
       total: ctx.proposal.total,
@@ -571,6 +583,7 @@ export async function generateProposalSendEmailFromDraft(
       tenantName: draft.practiceName || ctx.tenant.name,
       proposalTitle: draft.title || `Proposal for ${ctx.client.name}`,
       proposalReference: draft.reference || 'Draft',
+      quoteDate: draft.quoteDate,
       validUntil:
         draft.validUntil || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
       services,

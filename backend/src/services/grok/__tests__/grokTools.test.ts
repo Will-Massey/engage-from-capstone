@@ -172,6 +172,7 @@ describe('connector tool list', () => {
       'engage_update_draft_line',
       'engage_remove_draft_line',
       'engage_update_draft_notes',
+      'engage_update_draft_details',
       'engage_revert_to_draft',
       'engage_create_revision_draft',
     ]);
@@ -286,11 +287,42 @@ describe('engage_create_draft_proposal', () => {
       billingFrequency: 'MONTHLY',
     });
     expect(created).not.toHaveProperty('sentAt');
+    const { londonTodayIso, addCalendarDays, USUAL_PROPOSAL_EXPIRY_DAYS } = await import(
+      '@shared/proposalDates'
+    );
+    const quoteDay = londonTodayIso();
+    expect(created.quoteDate.toISOString().slice(0, 10)).toBe(quoteDay);
+    expect(created.validUntil.toISOString().slice(0, 10)).toBe(
+      addCalendarDays(quoteDay, USUAL_PROPOSAL_EXPIRY_DAYS)
+    );
     expect(prisma.grokConnectorAudit.create).toHaveBeenCalled();
     const audit = prisma.grokConnectorAudit.create.mock.calls[0][0].data;
     expect(audit.userId).toBe('u1');
     expect(audit.proposalId).toBe('p1');
     expect(audit.summary).toMatch(/Created draft/);
+  });
+
+  it('stores an explicit quote date and valid until date', async () => {
+    prisma.client.findFirst.mockResolvedValue({ id: 'c1', name: 'Acme Ltd', tenantId: 't1' });
+    prisma.serviceTemplate.findMany.mockResolvedValue([catalogue]);
+    prisma.tenant.findUnique.mockResolvedValue({ settings: '{"proposals":{"defaultExpiryDays":30}}' });
+    prisma.proposal.create.mockResolvedValue({ id: 'p1', reference: 'PROP-X' });
+    prisma.proposal.findFirst.mockResolvedValue(proposal());
+
+    const result = await callGrokTool(
+      'engage_create_draft_proposal',
+      {
+        client_id: 'c1',
+        lines: [{ service_id: 's1' }],
+        quoteDate: '2026-12-01',
+        validUntil: '2026-12-14',
+      },
+      ctx
+    );
+    expect(result.ok).toBe(true);
+    const created = prisma.proposal.create.mock.calls[0][0].data;
+    expect(created.quoteDate.toISOString()).toBe('2026-12-01T12:00:00.000Z');
+    expect(created.validUntil.toISOString()).toBe('2026-12-14T12:00:00.000Z');
   });
 });
 
@@ -379,6 +411,7 @@ describe('draft guards', () => {
     ['engage_update_draft_line', { proposal_id: 'p1', line_id: 'l1', display_price_gbp: 10 }],
     ['engage_remove_draft_line', { proposal_id: 'p1', line_id: 'l1' }],
     ['engage_update_draft_notes', { proposal_id: 'p1', notes: 'no' }],
+    ['engage_update_draft_details', { proposal_id: 'p1', quoteDate: '2026-12-01' }],
   ];
 
   it.each(writes)('refuses %s when the proposal is not a draft', async (name, args) => {
@@ -470,6 +503,95 @@ describe('engage_add_draft_line and engage_remove_draft_line and notes', () => {
       before: 'Keep',
       after: 'Call before year end',
     });
+  });
+});
+
+describe('engage_update_draft_details', () => {
+  it('stores explicit quote and valid until dates', async () => {
+    prisma.proposal.findFirst.mockResolvedValue(
+      proposal({
+        quoteDate: new Date('2026-11-26T12:00:00.000Z'),
+        validUntil: new Date('2026-12-26T12:00:00.000Z'),
+      })
+    );
+    const result = await callGrokTool(
+      'engage_update_draft_details',
+      { proposal_id: 'p1', quoteDate: '2026-12-01', validUntil: '2026-12-14' },
+      ctx
+    );
+    expect(result.ok).toBe(true);
+    expect(prisma.proposal.update.mock.calls[0][0].data.quoteDate.toISOString()).toBe(
+      '2026-12-01T12:00:00.000Z'
+    );
+    expect(prisma.proposal.update.mock.calls[0][0].data.validUntil.toISOString()).toBe(
+      '2026-12-14T12:00:00.000Z'
+    );
+    expect(prisma.proposal.update.mock.calls[0][0].data.status).toBeUndefined();
+  });
+
+  it('accepts snake_case date fields', async () => {
+    prisma.proposal.findFirst.mockResolvedValue(proposal());
+    const result = await callGrokTool(
+      'engage_update_draft_details',
+      { proposal_id: 'p1', quote_date: '2026-12-01', valid_until: '2026-12-14' },
+      ctx
+    );
+    expect(result.ok).toBe(true);
+    expect(prisma.proposal.update.mock.calls[0][0].data.quoteDate.toISOString().slice(0, 10)).toBe(
+      '2026-12-01'
+    );
+  });
+
+  it('rejects a valid until date before the quote date', async () => {
+    prisma.proposal.findFirst.mockResolvedValue(proposal());
+    const result = await callGrokTool(
+      'engage_update_draft_details',
+      { proposal_id: 'p1', quoteDate: '2026-12-14', validUntil: '2026-12-01' },
+      ctx
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/on or after the quote date/);
+    expect(prisma.proposal.update).not.toHaveBeenCalled();
+  });
+
+  it('refuses date edits when the locked row is accepted', async () => {
+    prisma.proposal.findFirst.mockResolvedValue(proposal({ status: 'DRAFT' }));
+    prisma.$queryRaw.mockResolvedValue([
+      {
+        id: 'p1',
+        status: 'ACCEPTED',
+        signature: null,
+        acceptedAt: new Date('2026-12-02T12:00:00.000Z'),
+        acceptedBy: 'Ada',
+        acceptedByIp: null,
+        signatoryPosition: null,
+        termsAccepted: true,
+        termsAcceptedAt: null,
+        acceptanceNotifiedAt: null,
+        engagementLetterAccepted: false,
+        engagementLetterAcceptedAt: null,
+        paymentId: null,
+        paymentMandateId: null,
+        paymentProvider: null,
+        paymentStatus: null,
+        paymentUrl: null,
+        paymentMethod: null,
+        paidAt: null,
+        paymentFailureReason: null,
+        stripeSubscriptionId: null,
+        paymentAuthAccepted: false,
+        paymentAuthAcceptedAt: null,
+        paymentAuthVersion: null,
+      },
+    ]);
+    const result = await callGrokTool(
+      'engage_update_draft_details',
+      { proposal_id: 'p1', quoteDate: '2026-12-01', validUntil: '2026-12-14' },
+      ctx
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/cannot change/i);
+    expect(prisma.proposal.update).not.toHaveBeenCalled();
   });
 });
 

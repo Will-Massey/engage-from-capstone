@@ -158,6 +158,11 @@ router.post(
         ).join(' '),
         senderPosition: await resolveSenderPosition(req.user!.id, req.user!.role),
         senderEmail: req.user!.email,
+        quoteDate: new Date(proposal.quoteDate).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }),
         validUntil: new Date(proposal.validUntil).toLocaleDateString('en-GB', {
           day: 'numeric',
           month: 'long',

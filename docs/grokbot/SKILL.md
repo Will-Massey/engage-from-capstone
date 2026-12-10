@@ -17,14 +17,14 @@ Call them on `POST /api/grok/mcp` with `Authorization: Bearer` and JSON-RPC (`in
 
 1. `engage_list_clients` to find the client. Use the `id` it returns.
 2. `engage_list_services` to see catalogue names, prices, billing frequency, and VAT.
-3. `engage_create_draft_proposal` with `client_id` and at least one line `{ service_id }`. Add `display_price_gbp` only when the user names a fee. Add `billing_frequency` only when the user names one. Otherwise the catalogue values are used.
-4. Adjust with `engage_add_draft_line`, `engage_update_draft_line`, `engage_remove_draft_line`, and `engage_update_draft_notes`.
+3. `engage_create_draft_proposal` with `client_id` and at least one line `{ service_id }`. Add `display_price_gbp` only when the user names a fee. Add `billing_frequency` only when the user names one. Otherwise the catalogue values are used. Optional `quoteDate` and `validUntil` are dates in the form YYYY-MM-DD. If you omit them, the quote date is today in the UK and the valid until date is that date plus the practice default expiry.
+4. Adjust with `engage_add_draft_line`, `engage_update_draft_line`, `engage_remove_draft_line`, `engage_update_draft_notes`, and `engage_update_draft_details`.
 5. `engage_get_proposal` to read the draft back. Quote `reference`, the lines, and the totals.
 6. `engage_revert_to_draft` only when the person wants a sent or viewed proposal back as a draft. Say that the client link will stop.
 7. `engage_create_revision_draft` when the person wants a new draft from a proposal you cannot edit. Say that the original is unchanged.
 8. Stop. Tell the user the draft reference. They send it in Engage.
 
-`engage_update_draft_line` changes one line. `display_price_gbp` is the unit price the client sees. On hourly work that is the hourly rate, and `quantity` is the hours (at least 1). `notes` or `description` on that tool is the line note. `engage_update_draft_notes` replaces the proposal notes. Pass an empty string to clear them.
+`engage_update_draft_line` changes one line. `display_price_gbp` is the unit price the client sees. On hourly work that is the hourly rate, and `quantity` is the hours (at least 1). `notes` or `description` on that tool is the line note. `engage_update_draft_notes` replaces the proposal notes. Pass an empty string to clear them. `engage_update_draft_details` sets `quoteDate` and `validUntil` on a draft only. The valid until date must be on or after the quote date. It does not change a signed, accepted, paid, archived, lost, declined, or withdrawn proposal.
 
 A line id comes from `engage_get_proposal` or from the create response. Do not guess ids.
 

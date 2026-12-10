@@ -271,6 +271,7 @@ router.post(
             : undefined),
         senderEmail: (proposal.createdBy as any).email,
         tenantName: (proposal as any).tenant?.name || tenant.name,
+        quoteDate: new Date(proposal.quoteDate).toLocaleDateString('en-GB'),
         validUntil: new Date(proposal.validUntil).toLocaleDateString('en-GB'),
         attachment: pdfAttachment,
       },

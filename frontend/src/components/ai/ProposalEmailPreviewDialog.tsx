@@ -26,6 +26,7 @@ export interface ProposalEmailDraftInput {
   title?: string;
   reference?: string;
   coverLetter?: string;
+  quoteDate?: string;
   validUntil?: string;
   practiceName?: string;
   senderName?: string;

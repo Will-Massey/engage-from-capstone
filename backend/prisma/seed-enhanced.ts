@@ -741,6 +741,7 @@ async function main() {
         title: proposal.title,
         status: proposal.status,
         createdAt: proposal.createdAt,
+        quoteDate: proposal.createdAt,
         sentAt: proposal.sentAt ?? null,
         viewedAt: proposal.viewedAt ?? null,
         acceptedAt: proposal.acceptedAt ?? null,

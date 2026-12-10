@@ -10,6 +10,7 @@ function source(overrides: Partial<RevisionSource> = {}): RevisionSource {
     tenantId: 't1',
     clientId: 'c1',
     title: 'Signed engagement',
+    quoteDate: new Date('2026-11-01T12:00:00.000Z'),
     validUntil: new Date('2026-12-01T00:00:00Z'),
     contractStartDate: null,
     discountType: null,
@@ -62,6 +63,8 @@ describe('revision draft', () => {
     expect(JSON.stringify(original)).toBe(before);
     expect(data.status).toBe('DRAFT');
     expect(data.originalProposalId).toBe('p1');
+    expect(data.quoteDate).toEqual(original.quoteDate);
+    expect(data.validUntil).toEqual(original.validUntil);
     expect(data.createdById).toBe('u1');
     const services = (data.services as { create: Array<Record<string, unknown>> }).create;
     expect(services[0].displayPricePence).toBe(15000);

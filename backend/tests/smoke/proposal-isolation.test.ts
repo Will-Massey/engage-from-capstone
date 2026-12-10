@@ -186,6 +186,7 @@ describe('Proposal isolation smoke', () => {
         reference: `ISO-FOREIGN-${Date.now()}`,
         title: 'Foreign tenant proposal',
         status: 'DRAFT',
+        quoteDate: new Date(),
         validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         tenantId: otherTenant.id,
         clientId: otherClient.id,

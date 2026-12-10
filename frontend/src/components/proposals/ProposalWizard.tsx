@@ -11,7 +11,13 @@ import {
   ExclamationTriangleIcon,
   UserPlusIcon,
 } from '@heroicons/react/24/outline';
-import { format, addDays } from 'date-fns';
+import { format } from 'date-fns';
+import {
+  addCalendarDays,
+  londonTodayIso,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+  VALID_UNTIL_BEFORE_QUOTE_DATE,
+} from '@shared/proposalDates';
 import toast from 'react-hot-toast';
 import { apiClient } from '../../utils/api';
 import { useAuthStore } from '../../stores/authStore';
@@ -103,7 +109,10 @@ export default function ProposalWizard() {
 
   const [proposalTitle, setProposalTitle] = useState('');
   const [coverLetter, setCoverLetter] = useState('');
-  const [validUntil, setValidUntil] = useState(format(addDays(new Date(), 30), 'yyyy-MM-dd'));
+  const [quoteDate, setQuoteDate] = useState(() => londonTodayIso());
+  const [validUntil, setValidUntil] = useState(() =>
+    addCalendarDays(londonTodayIso(), USUAL_PROPOSAL_EXPIRY_DAYS)
+  );
   const [pricingNotes, setPricingNotes] = useState('');
   const [wizardServices, setWizardServices] = useState<WizardService[]>([]);
   const [catchUps, setCatchUps] = useState<Record<string, WizardCatchUpDraft>>({});
@@ -199,10 +208,10 @@ export default function ProposalWizard() {
         setPricingNotes(result.pricingNotes);
       }
       if (decisions.validUntil === 'accepted' && result.validUntilDays) {
-        setValidUntil(format(addDays(new Date(), result.validUntilDays), 'yyyy-MM-dd'));
+        setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), result.validUntilDays));
       }
     },
-    []
+    [quoteDate]
   );
 
   const runAutoFit = async (client: ClientRow) => {
@@ -383,6 +392,14 @@ export default function ProposalWizard() {
       toast.error('Complete client, services, and title first');
       return null;
     }
+    if (!quoteDate) {
+      toast.error('Set a quote date');
+      return null;
+    }
+    if (validUntil && validUntil < quoteDate) {
+      toast.error(VALID_UNTIL_BEFORE_QUOTE_DATE);
+      return null;
+    }
 
     setSaving(true);
     try {
@@ -398,6 +415,7 @@ export default function ProposalWizard() {
           })),
           ...catchUpLines,
         ],
+        quoteDate: `${quoteDate}T12:00:00.000Z`,
         validUntil: `${validUntil}T12:00:00.000Z`,
         coverLetter: coverLetter.trim() || undefined,
       })) as any;
@@ -572,6 +590,7 @@ export default function ProposalWizard() {
           clientContactName={selectedClient?.contactName}
           proposalTitle={proposalTitle || 'Draft proposal'}
           coverLetter={coverLetter}
+          quoteDate={quoteDate}
           validUntil={validUntil}
           services={previewServices}
           emailSubject={emailSubject}
@@ -814,16 +833,45 @@ export default function ProposalWizard() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
-                    Valid until
-                  </label>
-                  <input
-                    type="date"
-                    value={validUntil}
-                    onChange={(e) => setValidUntil(e.target.value)}
-                    className="input-field w-full"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                      Quote date
+                    </label>
+                    <input
+                      type="date"
+                      value={quoteDate}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setQuoteDate(next);
+                        if (next) {
+                          setValidUntil((prev) =>
+                            !prev || prev < next
+                              ? addCalendarDays(next, USUAL_PROPOSAL_EXPIRY_DAYS)
+                              : prev
+                          );
+                        }
+                      }}
+                      className="input-field w-full"
+                    />
+                    <p className="mt-1 text-xs text-slate-500">Defaults to today in the UK.</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                      Valid until
+                    </label>
+                    <input
+                      type="date"
+                      value={validUntil}
+                      min={quoteDate || undefined}
+                      onChange={(e) => setValidUntil(e.target.value)}
+                      className="input-field w-full"
+                    />
+                    <p className="mt-1 text-xs text-slate-500">
+                      {USUAL_PROPOSAL_EXPIRY_DAYS} days after the quote date, unless you choose
+                      another date.
+                    </p>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
