@@ -61,13 +61,15 @@ jobs:
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/engage_test
 
+      # seed-enhanced.ts imports @uk-proposal-platform/shared (shared/dist).
+      # Build that package before the seed, or the step cannot find the module.
+      - name: Build shared
+        run: npm run build:shared
+
       - name: Seed UK services
         run: cd backend && npx tsx prisma/seed-enhanced.ts
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/engage_test
-
-      - name: Build shared
-        run: npm run build:shared
 
       - name: Build backend
         run: npm run build:backend
