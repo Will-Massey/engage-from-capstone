@@ -25,6 +25,7 @@ import toast from 'react-hot-toast';
 import { format, formatDistanceToNow } from 'date-fns';
 import { DECLINE_REASON_LABELS, type DeclineReason } from '../../../constants/declineReasons';
 import { useProposalDetail } from './ProposalDetailContext';
+import AssistantDraftConfirm from './AssistantDraftConfirm';
 import { describeQuoteSendHistory } from '../../clients/quoteSendHistory';
 
 export default function DetailHeader() {
@@ -301,6 +302,10 @@ export default function DetailHeader() {
               <CheckIcon className="h-4 w-4 mr-2" />
               Approve
             </button>
+          )}
+
+          {proposal.status === 'DRAFT' && id && (
+            <AssistantDraftConfirm proposalId={id} updatedAt={proposal.updatedAt} />
           )}
 
           {canSendDraft && (

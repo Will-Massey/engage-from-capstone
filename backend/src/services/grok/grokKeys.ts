@@ -1,8 +1,17 @@
 import crypto from 'crypto';
+import type { UserRole } from '@prisma/client';
 import { prisma } from '../../config/database.js';
+import { hasFullAccess } from '../../constants/roles.js';
 
 export const GROK_TOKEN_PREFIX = 'eng_grok_';
-export const DEFAULT_GROK_SCOPES = 'read,draft_proposals';
+export const DEFAULT_GROK_SCOPES = 'read,draft_proposals,send_proposals';
+
+/** Staff who may mint their own connector token. MD is admitted by hasFullAccess. */
+export const GROK_STAFF_ROLES: UserRole[] = ['ADMIN', 'PARTNER', 'MANAGER', 'SENIOR'];
+
+export function canManageGrokConnector(role: UserRole): boolean {
+  return hasFullAccess(role) || role === 'PARTNER' || role === 'MANAGER' || role === 'SENIOR';
+}
 
 export class GrokTokenError extends Error {
   status: number;
@@ -196,6 +205,20 @@ export async function revokeGrokTokens(input: {
     data: { revokedAt: new Date() },
   });
   return result.count;
+}
+
+/** Prefix and times for the user's active token. Never the secret. */
+export async function activeGrokTokenSummary(userId: string) {
+  return prisma.grokConnectorToken.findFirst({
+    where: { userId, revokedAt: null },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      prefix: true,
+      scopes: true,
+      createdAt: true,
+      lastUsedAt: true,
+    },
+  });
 }
 
 export async function listGrokTokens(input: { email?: string; userId?: string }) {

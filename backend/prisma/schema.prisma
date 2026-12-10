@@ -387,6 +387,7 @@ model Tenant {
   mailboxSyncState      MailboxSyncState?
   mcpApiKeys            McpApiKey[]
   grokConnectorTokens   GrokConnectorToken[]
+  grokDraftConfirmations GrokDraftConfirmation[]
   xaiUsages             XaiUsage[]
   voicePendingChanges   VoicePendingChange[]
 
@@ -446,6 +447,7 @@ model User {
   practiceLettersAuthored    PracticeLetter[]    @relation("PracticeLetterAuthor")
   mcpApiKeysCreated          McpApiKey[]
   grokConnectorTokens        GrokConnectorToken[]
+  grokDraftConfirmations     GrokDraftConfirmation[]
   xaiUsages                  XaiUsage[]
   voicePendingChanges        VoicePendingChange[]
 
@@ -734,6 +736,7 @@ model Proposal {
   signatures   ProposalSignature[]
   paymentSplits PaymentSplit[]
   emailLogs    EmailLog[]
+  grokDraftConfirmations GrokDraftConfirmation[]
   job          Job?
 
   @@index([tenantId])
@@ -837,7 +840,7 @@ model GrokConnectorToken {
   name       String    @default("Grok Bot")
   prefix     String
   keyHash    String    @unique
-  scopes     String    @default("read,draft_proposals")
+  scopes     String    @default("read,draft_proposals,send_proposals")
   createdAt  DateTime  @default(now()) @map("created_at")
   lastUsedAt DateTime? @map("last_used_at")
   revokedAt  DateTime? @map("revoked_at")
@@ -867,6 +870,24 @@ model GrokConnectorAudit {
   @@index([proposalId])
   @@index([tenantId, createdAt])
   @@map("grok_connector_audits")
+}
+
+/// Staff confirmation of one draft's commercial content, so the Grok connector
+/// can send that exact draft and no later edit of it. The bot cannot write this.
+model GrokDraftConfirmation {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  proposalId  String
+  proposal    Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentHash String   @map("content_hash")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([proposalId, createdAt])
+  @@index([tenantId, proposalId])
+  @@map("grok_draft_confirmations")
 }
 
 /// One xAI realtime voice session for one user. The API key is never stored.

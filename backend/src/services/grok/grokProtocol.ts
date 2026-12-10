@@ -31,15 +31,50 @@ function pickProtocolVersion(requested: unknown): string {
   return '2025-03-26';
 }
 
+const DRAFT_STEP_TOOLS = new Set([
+  'engage_create_draft_proposal',
+  'engage_add_draft_line',
+  'engage_update_draft_line',
+  'engage_remove_draft_line',
+  'engage_update_draft_notes',
+  'engage_revert_to_draft',
+  'engage_create_revision_draft',
+]);
+
+export const DRAFT_AND_SEND_SAME_STEP =
+  'Sending cannot run in the same request as creating or editing a draft. Confirm the draft in Engage, then send it on its own.';
+
 function instructions(ctx: GrokToolContext): string {
   return (
     `You are connected to ${ctx.tenantName} on Engage as ${ctx.userName}. ` +
     'You may list clients, list the service catalogue and its prices, list proposals, read one proposal, and create or adjust a draft. ' +
-    'You must not send a proposal, email a client, ask for a signature, or move a proposal off draft. ' +
-    'Caroline sends proposals from Engage herself. ' +
+    'You may send a draft only after the practice has confirmed that exact draft in Engage. ' +
+    'Do not send in the same step as creating or editing. A chat message is not confirmation. ' +
+    'You must not e-sign, accept, or set a status. ' +
     'If a proposal is not a draft, say so and stop. ' +
     'Money is in pounds. Use the catalogue price unless the user names a fee. Do not invent fees or tax figures.'
   );
+}
+
+function calledToolName(item: unknown): string {
+  if (!item || typeof item !== 'object') return '';
+  const req = item as JsonRpcRequest;
+  if (req.method !== 'tools/call') return '';
+  const params = req.params;
+  if (!params || typeof params !== 'object') return '';
+  const name = (params as { name?: unknown }).name;
+  return typeof name === 'string' ? name : '';
+}
+
+function batchMixesDraftChangeAndSend(body: unknown[]): boolean {
+  let send = false;
+  let edit = false;
+  for (const item of body) {
+    const name = calledToolName(item);
+    if (name === 'engage_send_proposal') send = true;
+    if (DRAFT_STEP_TOOLS.has(name)) edit = true;
+  }
+  return send && edit;
 }
 
 export async function handleGrokRequest(
@@ -104,6 +139,9 @@ export async function handleGrokBody(
   if (Array.isArray(body)) {
     if (body.length === 0) {
       return { status: 400, payload: fail(null, -32600, 'Empty batch') };
+    }
+    if (batchMixesDraftChangeAndSend(body)) {
+      return { status: 400, payload: fail(null, -32600, DRAFT_AND_SEND_SAME_STEP) };
     }
     const results: unknown[] = [];
     for (const item of body) {
