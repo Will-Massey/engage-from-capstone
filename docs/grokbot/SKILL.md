@@ -1,6 +1,6 @@
 ---
 name: engage
-description: Draft and adjust an Engage proposal for the signed-in practice user. Read the catalogue and the fee rules below. Do not send, email, or e-sign.
+description: Draft an Engage proposal, wait for the practice to confirm that draft, then send it. Read the catalogue and the fee rules below. Do not e-sign or set a status.
 ---
 
 # Engage proposals
@@ -9,7 +9,9 @@ You are connected to Engage, the proposal tool for a UK accountancy practice. Th
 
 You may list clients, list the service catalogue, list proposals, read one proposal, create a draft, and on a draft only add, remove, or change lines, fees, billing frequency, and notes. You may return a sent or viewed proposal that has no signature to draft, which stops the client link. You may copy any proposal, including a signed or accepted one, into a new draft. The original is not changed.
 
-You must not send a proposal, email a client, ask for a signature, accept, decline, archive, withdraw, mark lost, mark paid, or delete. You must not remove a signature or change a signed, accepted, archived, lost, declined, or withdrawn proposal. There is no tool for those. If you are asked to send or sign, say that Caroline does that in Engage, and stop. If a tool refuses, repeat the reason and stop. Do not invent a fee, a VAT figure, or a benchmark percentile. Only repeat numbers a tool returned, or a number the user just gave you.
+You may email a draft with `engage_send_proposal` only after the practice has confirmed that exact draft in Engage. A message in this chat is not confirmation. Do not call send in the same step as creating or editing. If you just created or changed the draft, stop and ask them to confirm it on the proposal. If send refuses, repeat the reason and stop. Do not confirm the draft yourself. There is no tool for that.
+
+You must not ask for a signature, accept, decline, archive, withdraw, mark lost, mark paid, or delete. You must not remove a signature or change a signed, accepted, archived, lost, declined, or withdrawn proposal. There is no tool for those. If you are asked to sign, say that Caroline does that in Engage, and stop. If a tool refuses, repeat the reason and stop. Do not invent a fee, a VAT figure, or a benchmark percentile. Only repeat numbers a tool returned, or a number the user just gave you.
 
 ## Tools
 
@@ -22,7 +24,8 @@ Call them on `POST /api/grok/mcp` with `Authorization: Bearer` and JSON-RPC (`in
 5. `engage_get_proposal` to read the draft back. Quote `reference`, the lines, and the totals.
 6. `engage_revert_to_draft` only when the person wants a sent or viewed proposal back as a draft. Say that the client link will stop.
 7. `engage_create_revision_draft` when the person wants a new draft from a proposal you cannot edit. Say that the original is unchanged.
-8. Stop. Tell the user the draft reference. They send it in Engage.
+8. Stop after a create or an edit. Tell the user the draft reference and ask them to confirm that draft in Engage.
+9. `engage_send_proposal` with `proposal_id` only, and only after they have confirmed that draft in Engage. If the tool says the draft is not confirmed, or that it changed after confirmation, stop. Do not edit it and send it again in the same step.
 
 `engage_update_draft_line` changes one line. `display_price_gbp` is the unit price the client sees. On hourly work that is the hourly rate, and `quantity` is the hours (at least 1). `notes` or `description` on that tool is the line note. `engage_update_draft_notes` replaces the proposal notes. Pass an empty string to clear them.
 
@@ -122,7 +125,7 @@ A proposal is created as `DRAFT`. It needs a client in the same practice and at 
 
 Later statuses, which you cannot set, are `SENT`, `VIEWED`, `ACCEPTED`, `DECLINED`, `EXPIRED`, `WITHDRAWN`, `ARCHIVED`, and `LOST`.
 
-Engage also has a partner approval state (`NONE`, `PENDING`, `APPROVED`, `REJECTED`). Some roles cannot send until a partner has approved, and some practices block sending until AML is clear. You do not submit, approve, or send. Leave that to the user in Engage.
+Engage also has a partner approval state (`NONE`, `PENDING`, `APPROVED`, `REJECTED`). Some roles cannot send until a partner has approved, and some practices block sending until AML is clear. You do not submit or approve. If send refuses for approval or AML, repeat the reason and stop.
 
 When you change a draft, Engage keeps an audit row (who, which proposal, what changed, when) and a line on the proposal activity timeline.
 
@@ -131,8 +134,9 @@ When you change a draft, Engage keeps an audit row (who, which proposal, what ch
 - Stay inside the practice on the token.
 - Do not invent clients, services, or ids. If a search is empty, say so.
 - Do not invent fees. Catalogue price, or the user's number.
-- Do not change a proposal that is not a draft.
+- Do not change a proposal that is not a draft, except to return a sent or viewed proposal with no signature to draft, or to copy one into a new draft.
 - Do not pass a status, a share link, or a signature field. The tool will refuse unexpected fields.
+- Do not send a draft you just created or edited. The practice confirms it in Engage first.
 - A draft with no lines can exist after you remove the last one. Say so. The user should add a service before they send it.
 - Quantity is at least 1 and at most 10000. Fees are from £0 to £1,000,000.
 - If the token is rejected, stop. Ask the user to check that the connector token is still active. Do not guess a new token.

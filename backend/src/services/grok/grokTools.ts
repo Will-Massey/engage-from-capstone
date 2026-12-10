@@ -12,6 +12,7 @@ import {
 } from './grokDraft.js';
 import { createRevisionDraft } from './grokRevision.js';
 import { revertSentProposal } from './grokRevert.js';
+import { sendConfirmedProposal } from './grokSend.js';
 import type { GrokActor } from './grokAudit.js';
 
 export type GrokToolContext = GrokActor & {
@@ -32,6 +33,8 @@ type GrokToolDef = {
   description: string;
   inputSchema: JsonSchema;
   write?: boolean;
+  /** Sends a confirmed draft. It does not create or edit one. */
+  send?: boolean;
   handler: (args: Record<string, unknown>, ctx: GrokToolContext) => Promise<unknown>;
 };
 
@@ -458,6 +461,21 @@ export const GROK_TOOLS: GrokToolDef[] = [
     },
     handler: (args, ctx) => createRevisionDraft(ctx, str(args.proposal_id)),
   },
+  {
+    name: 'engage_send_proposal',
+    description:
+      'Email a DRAFT to the client using Engage send. Refuses unless the practice has confirmed this exact draft in Engage. Does not create or edit the draft, and does not e-sign or set a status field. Call it on its own, after confirmation, not in the same step as a create or edit.',
+    send: true,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        proposal_id: { type: 'string' },
+      },
+      required: ['proposal_id'],
+      additionalProperties: false,
+    },
+    handler: (args, ctx) => sendConfirmedProposal(ctx, args),
+  },
 ];
 
 export function listGrokToolsForProtocol() {
@@ -466,10 +484,10 @@ export function listGrokToolsForProtocol() {
     description: t.description,
     inputSchema: t.inputSchema,
     annotations: {
-      readOnlyHint: !t.write,
+      readOnlyHint: !t.write && !t.send,
       destructiveHint: false,
-      idempotentHint: !t.write,
-      openWorldHint: false,
+      idempotentHint: !t.write && !t.send,
+      openWorldHint: Boolean(t.send),
     },
   }));
 }
@@ -483,17 +501,20 @@ export async function callGrokTool(
   if (!tool) {
     return {
       ok: false,
-      error: `Unknown tool '${name}'. Call tools/list. This connector cannot send, email, or sign.`,
+      error: `Unknown tool '${name}'. Call tools/list. This connector cannot e-sign, accept, or set a status.`,
     };
   }
-  if (!tool.write && !ctx.scopes.has('read')) {
-    return { ok: false, error: 'This token cannot read Engage.' };
-  }
-  if (tool.write && !ctx.scopes.has('draft_proposals')) {
+  if (tool.send) {
+    if (!ctx.scopes.has('send_proposals')) {
+      return { ok: false, error: 'This token cannot send proposals.' };
+    }
+  } else if (tool.write && !ctx.scopes.has('draft_proposals')) {
     return {
       ok: false,
       error: 'This token cannot change proposals. It can only read.',
     };
+  } else if (!ctx.scopes.has('read')) {
+    return { ok: false, error: 'This token cannot read Engage.' };
   }
   const args =
     rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)

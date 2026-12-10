@@ -160,7 +160,7 @@ beforeEach(() => {
 });
 
 describe('connector tool list', () => {
-  it('exposes the draft tools and no send, email, or sign tool', () => {
+  it('exposes the draft tools and a separate send tool', () => {
     const names = listGrokToolsForProtocol().map((tool) => tool.name);
     expect(names).toEqual([
       'engage_list_clients',
@@ -174,10 +174,16 @@ describe('connector tool list', () => {
       'engage_update_draft_notes',
       'engage_revert_to_draft',
       'engage_create_revision_draft',
+      'engage_send_proposal',
     ]);
+    expect(names).not.toContain('engage_confirm_draft');
     for (const name of names) {
+      if (name === 'engage_send_proposal') continue;
       expect(name).not.toMatch(/send|email|sign|accept/i);
     }
+    const send = listGrokToolsForProtocol().find((tool) => tool.name === 'engage_send_proposal');
+    expect(send?.annotations.readOnlyHint).toBe(false);
+    expect(send?.annotations.idempotentHint).toBe(false);
     const reads = listGrokToolsForProtocol().filter((tool) => tool.annotations.readOnlyHint);
     expect(reads.map((tool) => tool.name)).toEqual([
       'engage_list_clients',
@@ -474,9 +480,15 @@ describe('engage_add_draft_line and engage_remove_draft_line and notes', () => {
 });
 
 describe('unknown tool', () => {
-  it('does not invent a send tool', async () => {
-    const result = await callGrokTool('engage_send_proposal', { proposal_id: 'p1' }, ctx);
+  it('does not invent an e-sign tool', async () => {
+    const result = await callGrokTool('engage_sign_proposal', {}, ctx);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toMatch(/Unknown tool/);
+  });
+
+  it('does not let a draft token send', async () => {
+    const result = await callGrokTool('engage_send_proposal', { proposal_id: 'p1' }, ctx);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/cannot send/);
   });
 });
