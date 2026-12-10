@@ -14,7 +14,7 @@
     "test:watch": "jest --watch",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "db:seed": "tsx prisma/seed-enhanced.ts",
+    "db:seed": "npm run build --prefix ../shared && tsx prisma/seed-enhanced.ts",
     "db:studio": "prisma studio",
     "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit",
