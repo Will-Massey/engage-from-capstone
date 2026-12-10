@@ -11,16 +11,23 @@ export {
   type FormattedCoverLetter,
 } from './coverLetter.js';
 export {
+  IMPOSSIBLE_QUOTE_DATE,
+  IMPOSSIBLE_VALID_UNTIL_DATE,
   USUAL_PROPOSAL_EXPIRY_DAYS,
   VALID_UNTIL_BEFORE_QUOTE_DATE,
   addCalendarDays,
+  calendarDayGap,
   dateInputValue,
   formatIsoDateLong,
   formatProposalDateLabel,
+  formatStoredProposalDate,
+  isRealCalendarDate,
   londonTodayIso,
   normaliseProposalDate,
+  parseProposalCalendarDate,
   proposalDateToDate,
   resolveProposalDates,
+  type ParsedProposalDate,
   type ResolvedProposalDates,
 } from './proposalDates.js';
 

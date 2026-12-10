@@ -5,6 +5,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
+import { formatProposalDateLabel } from '@uk-proposal-platform/shared';
 import { prisma } from '../../config/database.js';
 import { asyncHandler, ApiError } from '../../middleware/errorHandler.js';
 import { authenticate } from '../../middleware/auth.js';
@@ -271,8 +272,8 @@ router.post(
             : undefined),
         senderEmail: (proposal.createdBy as any).email,
         tenantName: (proposal as any).tenant?.name || tenant.name,
-        quoteDate: new Date(proposal.quoteDate).toLocaleDateString('en-GB'),
-        validUntil: new Date(proposal.validUntil).toLocaleDateString('en-GB'),
+        quoteDate: formatProposalDateLabel(new Date(proposal.quoteDate)),
+        validUntil: formatProposalDateLabel(new Date(proposal.validUntil)),
         attachment: pdfAttachment,
       },
       { proposalId: id, clientId: proposal.clientId }

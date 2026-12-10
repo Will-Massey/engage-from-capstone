@@ -15,6 +15,7 @@ import {
 import { apiClient } from '../../utils/api';
 import { appPath } from '../../utils/appBase';
 import { formatCurrency, formatDate } from '../../utils/formatters';
+import { formatStoredProposalDate } from '@shared/proposalDates';
 import { stripMarkdownHeadings } from '../../utils/termsPlainText';
 import toast from 'react-hot-toast';
 import SignaturePad from '../../components/signature/SignaturePad';
@@ -683,7 +684,8 @@ const PublicProposalView = () => {
               <div>
                 <p className="font-medium text-red-900">Proposal Expired</p>
                 <p className="text-sm text-red-700">
-                  This proposal is no longer valid as of {formatDate(proposal.validUntil)}.
+                  This proposal is no longer valid as of{' '}
+                  {formatStoredProposalDate(proposal.validUntil)}.
                 </p>
               </div>
             </div>
@@ -698,9 +700,13 @@ const PublicProposalView = () => {
               Reference: {proposal.reference} · Status: {proposal.status}
             </p>
             {proposal.quoteDate && (
-              <p className="text-sm text-slate-600">Date: {formatDate(proposal.quoteDate)}</p>
+              <p className="text-sm text-slate-600">
+                Date: {formatStoredProposalDate(proposal.quoteDate)}
+              </p>
             )}
-            <p className="text-sm text-slate-600">Valid until: {formatDate(proposal.validUntil)}</p>
+            <p className="text-sm text-slate-600">
+              Valid until: {formatStoredProposalDate(proposal.validUntil)}
+            </p>
           </div>
 
           {/* Client */}

@@ -149,6 +149,22 @@ describe('POST /api/proposals dates', () => {
     expect(created.validUntil.toISOString()).toBe('2026-12-14T12:00:00.000Z');
   });
 
+  it('rejects 30 February and month 13 with a 400', async () => {
+    const february = await request(app())
+      .post('/api/proposals')
+      .send({ ...serviceBody, quoteDate: '2026-02-30', validUntil: '2026-03-14' });
+    expect(february.status).toBe(400);
+    expect(february.body.error.message).toBe('That quote date is not a real calendar date.');
+    expect(proposalCreate).not.toHaveBeenCalled();
+
+    const month = await request(app())
+      .post('/api/proposals')
+      .send({ ...serviceBody, quoteDate: '2026-12-01', validUntil: '2026-13-01' });
+    expect(month.status).toBe(400);
+    expect(month.body.error.message).toBe('That valid until date is not a real calendar date.');
+    expect(proposalCreate).not.toHaveBeenCalled();
+  });
+
   it('rejects a valid until date before the quote date', async () => {
     const res = await request(app())
       .post('/api/proposals')

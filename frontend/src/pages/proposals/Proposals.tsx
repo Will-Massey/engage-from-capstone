@@ -30,6 +30,7 @@ import toast from 'react-hot-toast';
 import { EmptyProposals } from '../../components/empty-states/EmptyStates';
 import { SkeletonCard } from '../../components/skeleton/SkeletonCard';
 import { describeQuoteSendHistory } from '../clients/quoteSendHistory';
+import { buildDuplicateProposalPayload } from './duplicateProposalPayload';
 
 // Prevent tree-shaking
 const _iconRefs = [DocumentTextIcon, CheckCircleIcon, ClockIcon];
@@ -198,28 +199,9 @@ const Proposals = () => {
 
   const duplicateProposal = async (proposal: any) => {
     try {
-      const response = (await apiClient.createProposal({
-        clientId: proposal.clientId,
-        title: `${proposal.title} (Copy)`,
-        coverLetter: proposal.coverLetter,
-        terms: proposal.terms,
-        services: proposal.services.map((s: any) => ({
-          serviceId: s.serviceTemplateId,
-          quantity: s.quantity,
-          displayPrice: s.displayPrice ?? s.unitPrice,
-          billingFrequency: s.billingFrequency || s.frequency,
-          discountPercent: s.discountPercent,
-          vatRate: s.vatRate,
-          ...(s.oneOffDueDate
-            ? {
-                oneOffDueDate:
-                  typeof s.oneOffDueDate === 'string'
-                    ? s.oneOffDueDate.slice(0, 10)
-                    : new Date(s.oneOffDueDate).toISOString().slice(0, 10),
-              }
-            : {}),
-        })),
-      })) as any;
+      const response = (await apiClient.createProposal(
+        buildDuplicateProposalPayload(proposal)
+      )) as any;
 
       if (response.success) {
         toast.success('Proposal duplicated');

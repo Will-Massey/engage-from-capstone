@@ -12,7 +12,11 @@ import {
 } from './aiClient.js';
 import { buildAiContext } from './aiContextBuilder.js';
 import { logAiUsage } from './proposalAiService.js';
-import { dedupeLeadingGreetings, startsWithSalutation } from '@uk-proposal-platform/shared';
+import {
+  dedupeLeadingGreetings,
+  formatStoredProposalDate,
+  startsWithSalutation,
+} from '@uk-proposal-platform/shared';
 
 const UK_SYSTEM =
   AI_COPILOT.systemPersona +
@@ -62,9 +66,7 @@ function formatGbp(amount: number): string {
 
 function formatValidUntil(raw?: string): string {
   if (!raw) return 'as stated in the proposal';
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw;
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return formatStoredProposalDate(raw) || raw;
 }
 
 function buildServiceTableText(

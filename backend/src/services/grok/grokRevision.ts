@@ -1,5 +1,7 @@
+import { proposalDateToDate, resolveProposalDates } from '@uk-proposal-platform/shared';
 import { prisma } from '../../config/database.js';
 import { generateReference } from '../../routes/proposals/shared.js';
+import { getProposalSettings } from '../../utils/tenantProposalSettings.js';
 import { lockProposalRow } from '../proposals/proposalWriteGuard.js';
 import { writeGrokAudit, type GrokActor } from './grokAudit.js';
 import { presentProposal } from './grokDraft.js';
@@ -99,7 +101,7 @@ export const REVISION_OMITTED_FIELDS = [
 
 export function buildRevisionCreateData(
   source: RevisionSource,
-  input: { userId: string; reference: string }
+  input: { userId: string; reference: string; quoteDate: Date; validUntil: Date }
 ): Record<string, unknown> {
   const data: Record<string, unknown> = {
     reference: input.reference,
@@ -108,8 +110,8 @@ export function buildRevisionCreateData(
     tenantId: source.tenantId,
     clientId: source.clientId,
     createdById: input.userId,
-    quoteDate: source.quoteDate,
-    validUntil: source.validUntil,
+    quoteDate: input.quoteDate,
+    validUntil: input.validUntil,
     contractStartDate: source.contractStartDate,
     discountType: source.discountType,
     discountValue: source.discountValue,
@@ -165,6 +167,15 @@ export async function createRevisionDraft(ctx: GrokActor, proposalId: string) {
   });
   if (!source) throw new Error('Proposal not found in this practice.');
 
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: ctx.tenantId },
+    select: { settings: true },
+  });
+  const resolvedDates = resolveProposalDates({
+    defaultExpiryDays: getProposalSettings(tenant?.settings).defaultExpiryDays,
+  });
+  if (!resolvedDates.ok) throw new Error(resolvedDates.message);
+
   const reference = generateReference('PROP');
   const before = JSON.stringify(source);
 
@@ -178,6 +189,8 @@ export async function createRevisionDraft(ctx: GrokActor, proposalId: string) {
     const data = buildRevisionCreateData(fresh as RevisionSource, {
       userId: ctx.userId,
       reference,
+      quoteDate: proposalDateToDate(resolvedDates.quoteDate),
+      validUntil: proposalDateToDate(resolvedDates.validUntil),
     });
     const proposal = await tx.proposal.create({
       data: data as never,

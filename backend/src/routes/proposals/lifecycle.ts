@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { ApprovalStatus, ProposalStatus } from '@prisma/client';
+import { formatProposalDateLabel } from '@uk-proposal-platform/shared';
 import { prisma } from '../../config/database.js';
 import { proposalMoneyForApi } from '../../utils/proposalServiceSnapshot.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
@@ -158,16 +159,8 @@ router.post(
         ).join(' '),
         senderPosition: await resolveSenderPosition(req.user!.id, req.user!.role),
         senderEmail: req.user!.email,
-        quoteDate: new Date(proposal.quoteDate).toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }),
-        validUntil: new Date(proposal.validUntil).toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }),
+        quoteDate: formatProposalDateLabel(new Date(proposal.quoteDate)),
+        validUntil: formatProposalDateLabel(new Date(proposal.validUntil)),
         tenantName: proposal.tenant.name,
         totalAmount,
         serviceCount: proposal.services.length,

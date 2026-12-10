@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { format, isValid, parseISO } from 'date-fns';
+import { formatStoredProposalDate } from '@shared/proposalDates';
 import { formatCoverLetter } from '@shared/coverLetter';
 
 export interface PreviewServiceLine {
@@ -68,11 +68,8 @@ function formatCurrency(amount: number): string {
 }
 
 function formatValidUntil(iso?: string): string | null {
-  if (!iso) return null;
-  const normalized = iso.includes('T') || iso.length < 10 ? iso : `${iso.slice(0, 10)}T12:00:00`;
-  const d = parseISO(normalized);
-  if (!isValid(d)) return null;
-  return format(d, 'd MMMM yyyy');
+  const label = formatStoredProposalDate(iso);
+  return label || null;
 }
 
 function InvestmentSummaryBands({ summary }: { summary: PreviewPricingSummary }) {

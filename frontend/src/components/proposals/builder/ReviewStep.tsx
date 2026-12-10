@@ -8,6 +8,7 @@ import { DEFAULT_PRICING_TIERS, formatTierMultiplier } from '../../../utils/prop
 import { InvestmentSummaryBands } from './InvestmentSummaryBands';
 import { coverLetterAddressee, formatCurrency } from './shared';
 import { formatCoverLetter } from '@shared/coverLetter';
+import { londonTodayIso } from '@shared/proposalDates';
 import { useProposalBuilder } from './ProposalBuilderContext';
 
 // Render Step 3: Review
@@ -120,6 +121,15 @@ export default function ReviewStep() {
               Practice default: {defaultExpiryDays} days from the quote date (change in Settings,
               Communications). The valid until date must be on or after the quote date.
             </p>
+            {validUntil &&
+              quoteDate &&
+              validUntil >= quoteDate &&
+              validUntil < londonTodayIso() && (
+                <p className="mt-2 text-xs text-amber-700 dark:text-amber-300" role="status">
+                  This valid until date is before today, so the proposal will already look expired.
+                  You can still save it.
+                </p>
+              )}
           </div>
         </div>
       </div>

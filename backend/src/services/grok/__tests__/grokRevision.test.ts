@@ -59,12 +59,21 @@ describe('revision draft', () => {
   it('copies commercial content into a new draft and leaves the original byte for byte', () => {
     const original = source();
     const before = JSON.stringify(original);
-    const data = buildRevisionCreateData(original, { userId: 'u1', reference: 'PROP-2' });
+    const quoteDate = new Date('2026-12-10T12:00:00.000Z');
+    const validUntil = new Date('2027-01-09T12:00:00.000Z');
+    const data = buildRevisionCreateData(original, {
+      userId: 'u1',
+      reference: 'PROP-2',
+      quoteDate,
+      validUntil,
+    });
     expect(JSON.stringify(original)).toBe(before);
     expect(data.status).toBe('DRAFT');
     expect(data.originalProposalId).toBe('p1');
-    expect(data.quoteDate).toEqual(original.quoteDate);
-    expect(data.validUntil).toEqual(original.validUntil);
+    expect(data.quoteDate).toEqual(quoteDate);
+    expect(data.validUntil).toEqual(validUntil);
+    expect(data.quoteDate).not.toEqual(original.quoteDate);
+    expect(data.validUntil).not.toEqual(original.validUntil);
     expect(data.createdById).toBe('u1');
     const services = (data.services as { create: Array<Record<string, unknown>> }).create;
     expect(services[0].displayPricePence).toBe(15000);

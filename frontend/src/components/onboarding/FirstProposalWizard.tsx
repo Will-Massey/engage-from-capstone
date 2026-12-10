@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -14,6 +14,7 @@ import {
 import { format } from 'date-fns';
 import {
   addCalendarDays,
+  calendarDayGap,
   londonTodayIso,
   USUAL_PROPOSAL_EXPIRY_DAYS,
   VALID_UNTIL_BEFORE_QUOTE_DATE,
@@ -168,6 +169,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
   const [validUntil, setValidUntil] = useState(() =>
     addCalendarDays(londonTodayIso(), USUAL_PROPOSAL_EXPIRY_DAYS)
   );
+  const validUntilTouchedRef = useRef(false);
 
   const [proposalId, setProposalId] = useState<string | null>(null);
   const [showEmailPreview, setShowEmailPreview] = useState(false);
@@ -182,7 +184,10 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
     setProposalTitle('');
     setCoverLetter('');
     setCoverLetterTone('PROFESSIONAL');
-    setValidUntil('');
+    const today = londonTodayIso();
+    setQuoteDate(today);
+    validUntilTouchedRef.current = false;
+    setValidUntil(addCalendarDays(today, USUAL_PROPOSAL_EXPIRY_DAYS));
     setProposalId(null);
     setAutoFitResult(null);
     setAutoFitDismissed(false);
@@ -1070,7 +1075,14 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                         <input
                           type="date"
                           value={quoteDate}
-                          onChange={(e) => setQuoteDate(e.target.value)}
+                          onChange={(e) => {
+                            const next = e.target.value;
+                            if (!validUntilTouchedRef.current && quoteDate && validUntil && next) {
+                              const gap = calendarDayGap(quoteDate, validUntil);
+                              if (gap >= 0) setValidUntil(addCalendarDays(next, gap));
+                            }
+                            setQuoteDate(next);
+                          }}
                           className="input-field w-full mt-1"
                         />
                       </label>
@@ -1082,7 +1094,10 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                           type="date"
                           value={validUntil}
                           min={quoteDate || undefined}
-                          onChange={(e) => setValidUntil(e.target.value)}
+                          onChange={(e) => {
+                            validUntilTouchedRef.current = true;
+                            setValidUntil(e.target.value);
+                          }}
                           className="input-field w-full mt-1"
                         />
                       </label>

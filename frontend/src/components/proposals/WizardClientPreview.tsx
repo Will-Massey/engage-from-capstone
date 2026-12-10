@@ -1,4 +1,5 @@
-import { formatCurrency, formatDate } from '../../utils/formatters';
+import { formatCurrency } from '../../utils/formatters';
+import { formatStoredProposalDate } from '@shared/proposalDates';
 import { formatCoverLetter } from '@shared/coverLetter';
 
 interface PreviewService {
@@ -97,11 +98,13 @@ export default function WizardClientPreview({
               <h3 className="font-semibold text-slate-900 dark:text-white">{proposalTitle}</h3>
               <p className="text-xs text-slate-500 mt-1">Prepared for {clientName}</p>
               {quoteDate && (
-                <p className="text-xs text-slate-500 mt-0.5">Date {formatDate(quoteDate)}</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Date {formatStoredProposalDate(quoteDate)}
+                </p>
               )}
               {validUntil && (
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Valid until {formatDate(validUntil)}
+                  Valid until {formatStoredProposalDate(validUntil)}
                 </p>
               )}
             </div>
