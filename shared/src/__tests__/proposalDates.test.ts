@@ -75,9 +75,7 @@ describe('proposal dates', () => {
   });
 
   it('rejects a date that is not YYYY-MM-DD', () => {
-    expect(
-      resolveProposalDates({ quoteDate: '1 Dec 2026', defaultExpiryDays: 30 }).ok
-    ).toBe(false);
+    expect(resolveProposalDates({ quoteDate: '1 Dec 2026', defaultExpiryDays: 30 }).ok).toBe(false);
     expect(
       resolveProposalDates({
         quoteDate: '2026-12-01',

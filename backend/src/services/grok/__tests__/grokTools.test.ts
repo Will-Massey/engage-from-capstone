@@ -287,9 +287,8 @@ describe('engage_create_draft_proposal', () => {
       billingFrequency: 'MONTHLY',
     });
     expect(created).not.toHaveProperty('sentAt');
-    const { londonTodayIso, addCalendarDays, USUAL_PROPOSAL_EXPIRY_DAYS } = await import(
-      '@shared/proposalDates'
-    );
+    const { londonTodayIso, addCalendarDays, USUAL_PROPOSAL_EXPIRY_DAYS } =
+      await import('@shared/proposalDates');
     const quoteDay = londonTodayIso();
     expect(created.quoteDate.toISOString().slice(0, 10)).toBe(quoteDay);
     expect(created.validUntil.toISOString().slice(0, 10)).toBe(
@@ -305,7 +304,9 @@ describe('engage_create_draft_proposal', () => {
   it('stores an explicit quote date and valid until date', async () => {
     prisma.client.findFirst.mockResolvedValue({ id: 'c1', name: 'Acme Ltd', tenantId: 't1' });
     prisma.serviceTemplate.findMany.mockResolvedValue([catalogue]);
-    prisma.tenant.findUnique.mockResolvedValue({ settings: '{"proposals":{"defaultExpiryDays":30}}' });
+    prisma.tenant.findUnique.mockResolvedValue({
+      settings: '{"proposals":{"defaultExpiryDays":30}}',
+    });
     prisma.proposal.create.mockResolvedValue({ id: 'p1', reference: 'PROP-X' });
     prisma.proposal.findFirst.mockResolvedValue(proposal());
 

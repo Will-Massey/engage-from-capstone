@@ -131,7 +131,8 @@ export function resolveProposalDates(input: {
       ? Math.floor(input.defaultExpiryDays)
       : USUAL_PROPOSAL_EXPIRY_DAYS;
 
-  const quoteProvided = input.quoteDate !== undefined && input.quoteDate !== null && input.quoteDate !== '';
+  const quoteProvided =
+    input.quoteDate !== undefined && input.quoteDate !== null && input.quoteDate !== '';
   const validProvided =
     input.validUntil !== undefined && input.validUntil !== null && input.validUntil !== '';
 

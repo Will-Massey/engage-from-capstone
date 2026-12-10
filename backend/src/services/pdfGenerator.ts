@@ -1164,11 +1164,10 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
    * Dates printed on the proposal. quoteDate wins. A missing quote date
    * falls back to createdAt, which is what existing PDFs already showed.
    */
-  static documentDates(proposal: {
-    quoteDate?: Date | null;
-    createdAt: Date;
+  static documentDates(proposal: { quoteDate?: Date | null; createdAt: Date; validUntil: Date }): {
+    issued: Date;
     validUntil: Date;
-  }): { issued: Date; validUntil: Date } {
+  } {
     return {
       issued: proposal.quoteDate ?? proposal.createdAt,
       validUntil: proposal.validUntil,

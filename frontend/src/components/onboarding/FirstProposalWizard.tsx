@@ -457,7 +457,9 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
         break;
       case 'validUntil':
         if (autoFitResult.validUntilDays) {
-          setValidUntil(addCalendarDays(quoteDate || londonTodayIso(), autoFitResult.validUntilDays));
+          setValidUntil(
+            addCalendarDays(quoteDate || londonTodayIso(), autoFitResult.validUntilDays)
+          );
         }
         break;
       case 'pricing':
@@ -576,7 +578,16 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
         displayPrice: l.displayPrice,
       })),
     };
-  }, [selectedClient, proposalTitle, coverLetter, quoteDate, validUntil, tenant?.name, user, selectedLines]);
+  }, [
+    selectedClient,
+    proposalTitle,
+    coverLetter,
+    quoteDate,
+    validUntil,
+    tenant?.name,
+    user,
+    selectedLines,
+  ]);
 
   const canAdvance = (): boolean => {
     switch (step) {

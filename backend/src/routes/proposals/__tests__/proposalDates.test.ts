@@ -186,7 +186,9 @@ describe('PUT /api/proposals/:id dates', () => {
     const data = proposalUpdate.mock.calls[0][0].data;
     expect(data.quoteDate.toISOString()).toBe('2026-12-01T12:00:00.000Z');
     expect(data.validUntil.toISOString()).toBe('2026-12-14T12:00:00.000Z');
-    expect(activityLogCreate.mock.calls[0][0].data.description).toMatch(/Quote date 1 December 2026/);
+    expect(activityLogCreate.mock.calls[0][0].data.description).toMatch(
+      /Quote date 1 December 2026/
+    );
     expect(activityLogCreate.mock.calls[0][0].data.description).toMatch(/14 December 2026/);
   });
 

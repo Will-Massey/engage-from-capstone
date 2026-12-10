@@ -28,7 +28,12 @@ import {
   getStyleByTone,
 } from '../../../data/defaultCoverLetter';
 import { stripLeadingGreetings } from '@shared/coverLetter';
-import { addCalendarDays, dateInputValue, londonTodayIso, USUAL_PROPOSAL_EXPIRY_DAYS } from '@shared/proposalDates';
+import {
+  addCalendarDays,
+  dateInputValue,
+  londonTodayIso,
+  USUAL_PROPOSAL_EXPIRY_DAYS,
+} from '@shared/proposalDates';
 import { toast } from 'react-hot-toast';
 import BillingCadenceSelector from '../BillingCadenceSelector';
 import {

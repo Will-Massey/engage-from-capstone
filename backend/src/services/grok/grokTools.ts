@@ -335,7 +335,8 @@ export const GROK_TOOLS: GrokToolDef[] = [
         notes: { type: 'string' },
         quoteDate: {
           type: 'string',
-          description: 'Quote or issue date as YYYY-MM-DD. Defaults to today in the UK (Europe/London).',
+          description:
+            'Quote or issue date as YYYY-MM-DD. Defaults to today in the UK (Europe/London).',
         },
         validUntil: {
           type: 'string',

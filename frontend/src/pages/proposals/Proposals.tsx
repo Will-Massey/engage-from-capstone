@@ -667,7 +667,10 @@ const Proposals = () => {
                             </p>
                             {(proposal.quoteDate || proposal.createdAt) && (
                               <p className="mt-0.5 text-[11px] text-slate-400">
-                                {format(new Date(proposal.quoteDate || proposal.createdAt), 'dd MMM yyyy')}
+                                {format(
+                                  new Date(proposal.quoteDate || proposal.createdAt),
+                                  'dd MMM yyyy'
+                                )}
                               </p>
                             )}
                             <ul className="mt-2 space-y-0.5">
