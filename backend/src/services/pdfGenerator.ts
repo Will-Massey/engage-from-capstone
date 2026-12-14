@@ -293,6 +293,14 @@ export class PDFGenerator {
     return this.createPDF(proposal, logoBuffer);
   }
 
+  /**
+   * Render a proposal that is already loaded. Layout tests call this
+   * directly so they never read the database.
+   */
+  static renderProposal(proposal: ProposalData, logoBuffer: Buffer | null = null): Promise<Buffer> {
+    return this.createPDF(proposal, logoBuffer);
+  }
+
   /** Resolve logo from tenant.logo column or settings.branding.logo */
   private static resolveTenantLogoUrl(tenant: ProposalData['tenant']): string | undefined {
     if (tenant.logo?.trim()) return tenant.logo.trim();
@@ -484,6 +492,62 @@ export class PDFGenerator {
   }
 
   /**
+   * Draw one piece of text and return the y for the next piece.
+   * Blank text is skipped, so a missing address or email leaves no gap.
+   * The step is the measured height, so a wrapped line does not collide
+   * with whatever is drawn underneath it.
+   */
+  private static drawFlowText(
+    doc: PDFDoc,
+    text: string | null | undefined,
+    x: number,
+    y: number,
+    options: { width: number; align?: 'left' | 'center' | 'right' | 'justify' },
+    gap = 1.5
+  ): number {
+    const value = typeof text === 'string' ? text.trim() : '';
+    if (!value) return y;
+    const drawOptions = { width: options.width, align: options.align };
+    const height = doc.heightOfString(value, drawOptions);
+    doc.text(value, x, y, drawOptions);
+    return y + height + gap;
+  }
+
+  /**
+   * Label on the left, amount on the right. The row grows when either side wraps.
+   * minAdvance keeps a single-line row at the spacing the template already used.
+   */
+  private static drawSideBySide(
+    doc: PDFDoc,
+    y: number,
+    label: string,
+    value: string,
+    labelX: number,
+    valueX: number,
+    labelWidth: number,
+    valueWidth: number,
+    minAdvance: number
+  ): number {
+    const labelHeight = doc.heightOfString(label, { width: labelWidth });
+    const valueHeight = doc.heightOfString(value, { width: valueWidth, align: 'right' });
+    doc.text(label, labelX, y, { width: labelWidth });
+    doc.text(value, valueX, y, { width: valueWidth, align: 'right' });
+    return y + Math.max(Math.max(labelHeight, valueHeight) + 2, minAdvance);
+  }
+
+  /** Practice name, kept clear of the reference column. Returns the y under the name. */
+  private static drawFirmName(doc: PDFDoc, name: string, color: string): number {
+    const width = 330;
+    const y = 50;
+    const value = (name || '').trim();
+    if (!value) return 80;
+    doc.font('Helvetica').fontSize(24).fillColor(color);
+    const height = doc.heightOfString(value, { width });
+    doc.text(value, 50, y, { width });
+    return y + height;
+  }
+
+  /**
    * Draw header section
    */
   private static drawHeader(
@@ -492,41 +556,71 @@ export class PDFGenerator {
     primaryColor: string,
     logoBuffer: Buffer | null
   ) {
-    let logoBottomY = 50;
+    let leftBottom = 80;
 
     if (logoBuffer) {
       try {
         doc.image(logoBuffer, 50, 40, { width: 120 });
-        logoBottomY = 160;
+        leftBottom = 160;
       } catch {
-        doc.fontSize(24).fillColor(primaryColor).text(proposal.tenant.name, 50, 50);
-        logoBottomY = 80;
+        leftBottom = this.drawFirmName(doc, proposal.tenant.name, primaryColor);
       }
     } else {
-      doc.fontSize(24).fillColor(primaryColor).text(proposal.tenant.name, 50, 50);
-      logoBottomY = 80;
+      leftBottom = this.drawFirmName(doc, proposal.tenant.name, primaryColor);
     }
 
-    // Proposal title
-    doc.fontSize(14).fillColor('#333333').text('PROPOSAL', 400, 55, { align: 'right' });
-
+    const metaX = 400;
+    const metaWidth = 162;
+    doc.font('Helvetica').fontSize(14).fillColor('#333333');
+    let metaY = this.drawFlowText(
+      doc,
+      'PROPOSAL',
+      metaX,
+      55,
+      { width: metaWidth, align: 'right' },
+      0
+    );
     const dates = this.documentDates(proposal);
-    doc
-      .fontSize(10)
-      .fillColor('#666666')
-      .text(`Ref: ${proposal.reference}`, { align: 'right' })
-      .text(`Date: ${this.formatDate(dates.issued)}`, { align: 'right' })
-      .text(`Valid until: ${this.formatDate(dates.validUntil)}`, { align: 'right' });
+    doc.fontSize(10).fillColor('#666666');
+    metaY = this.drawFlowText(
+      doc,
+      `Ref: ${proposal.reference}`,
+      metaX,
+      metaY,
+      { width: metaWidth, align: 'right' },
+      0
+    );
+    metaY = this.drawFlowText(
+      doc,
+      `Date: ${this.formatDate(dates.issued)}`,
+      metaX,
+      metaY,
+      { width: metaWidth, align: 'right' },
+      0
+    );
+    metaY = this.drawFlowText(
+      doc,
+      `Valid until: ${this.formatDate(dates.validUntil)}`,
+      metaX,
+      metaY,
+      { width: metaWidth, align: 'right' },
+      0
+    );
 
-    const dividerY = logoBottomY + 12;
+    const dividerY = Math.max(leftBottom, metaY) + 12;
     doc.moveTo(50, dividerY).lineTo(550, dividerY).strokeColor(primaryColor).lineWidth(2).stroke();
 
     const titleY = dividerY + 28;
-    doc.fontSize(20).fillColor('#333333').text(proposal.title, 50, titleY, {
-      align: 'center',
-      width: 500,
-    });
-    doc.y = titleY + 36;
+    const title = proposal.title?.trim() || '';
+    doc.font('Helvetica').fontSize(20).fillColor('#333333');
+    const titleOptions = { align: 'center' as const, width: 500 };
+    const titleHeight = title ? doc.heightOfString(title, titleOptions) : 0;
+    if (title) {
+      doc.text(title, 50, titleY, titleOptions);
+    }
+    // A single-line title used to reserve 36pt. A title that wraps keeps that
+    // padding and then grows, so Prepared For starts below the last line.
+    doc.y = titleY + Math.max(titleHeight + 12, 36);
   }
 
   /**
@@ -537,64 +631,41 @@ export class PDFGenerator {
     const leftX = 50;
     const rightX = 320;
     const colWidth = 240;
+    const col = { width: colWidth };
 
-    doc
-      .fontSize(10)
-      .fillColor(primaryColor)
-      .text('PREPARED FOR', leftX, startY, { width: colWidth });
-    doc
-      .fontSize(10)
-      .fillColor(primaryColor)
-      .text('PREPARED BY', rightX, startY, { width: colWidth });
+    doc.font('Helvetica').fontSize(10).fillColor(primaryColor);
+    doc.text('PREPARED FOR', leftX, startY, col);
+    doc.text('PREPARED BY', rightX, startY, col);
 
-    doc.fontSize(11).fillColor('#444444');
     let leftY = startY + 18;
     let rightY = startY + 18;
 
     for (const line of preparedForLines(proposal.client)) {
-      doc.fontSize(11).fillColor('#333333').text(line, leftX, leftY, { width: colWidth });
-      leftY += 14;
+      doc.fontSize(11).fillColor('#333333');
+      leftY = this.drawFlowText(doc, line, leftX, leftY, col);
     }
 
     const addr = parseClientAddress(proposal.client.address);
-    if (addr?.line1) {
-      doc.fontSize(10).fillColor('#666666').text(addr.line1, leftX, leftY, { width: colWidth });
-      leftY += 13;
-    }
-    if (addr?.line2) {
-      doc.text(addr.line2, leftX, leftY, { width: colWidth });
-      leftY += 13;
-    }
-    if (addr?.city || addr?.postcode) {
-      doc.text([addr.city, addr.postcode].filter(Boolean).join(', '), leftX, leftY, {
-        width: colWidth,
-      });
-      leftY += 13;
-    }
-
-    if (proposal.client.contactEmail) {
-      doc.text(proposal.client.contactEmail, leftX, leftY, { width: colWidth });
-      leftY += 13;
-    }
-    if (proposal.client.contactPhone) {
-      doc.text(proposal.client.contactPhone, leftX, leftY, { width: colWidth });
-      leftY += 13;
-    }
+    const cityLine = [addr?.city, addr?.postcode]
+      .map((part) => (typeof part === 'string' ? part.trim() : ''))
+      .filter(Boolean)
+      .join(', ');
+    doc.fontSize(10).fillColor('#666666');
+    leftY = this.drawFlowText(doc, addr?.line1, leftX, leftY, col);
+    leftY = this.drawFlowText(doc, addr?.line2, leftX, leftY, col);
+    leftY = this.drawFlowText(doc, cityLine, leftX, leftY, col);
+    leftY = this.drawFlowText(doc, proposal.client.contactEmail, leftX, leftY, col);
+    leftY = this.drawFlowText(doc, proposal.client.contactPhone, leftX, leftY, col);
 
     const senderName = `${proposal.createdBy.firstName} ${proposal.createdBy.lastName}`.trim();
     const position = senderPosition(proposal.createdBy);
-    doc.fontSize(11).fillColor('#333333').text(senderName, rightX, rightY, { width: colWidth });
-    rightY += 14;
-    if (position) {
-      doc.fontSize(10).fillColor('#666666').text(position, rightX, rightY, { width: colWidth });
-      rightY += 13;
-    }
-    doc.text(proposal.createdBy.email, rightX, rightY, { width: colWidth });
-    rightY += 13;
-    doc.fontSize(10).fillColor(primaryColor).text(proposal.tenant.name, rightX, rightY, {
-      width: colWidth,
-    });
-    rightY += 13;
+    doc.fontSize(11).fillColor('#333333');
+    rightY = this.drawFlowText(doc, senderName, rightX, rightY, col);
+    doc.fontSize(10).fillColor('#666666');
+    rightY = this.drawFlowText(doc, position, rightX, rightY, col);
+    rightY = this.drawFlowText(doc, proposal.createdBy.email, rightX, rightY, col);
+    doc.fontSize(10).fillColor(primaryColor);
+    rightY = this.drawFlowText(doc, proposal.tenant.name, rightX, rightY, col);
 
     doc.y = Math.max(leftY, rightY) + 12;
   }
@@ -711,16 +782,18 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
       .lineWidth(0.5)
       .stroke();
 
-    doc.fontSize(10).fillColor('#333333');
+    doc.font('Helvetica').fontSize(10).fillColor('#333333');
 
     let y = tableTop + 25;
+    const nameWidth = 250;
+    const qtyWidth = 60;
+    const priceWidth = 100;
+    const totalWidth = 60;
+    const innerGap = 3;
+    const rowGap = 12;
+    const pageBottom = 720;
 
     proposal.services.forEach((service) => {
-      if (y > 700) {
-        doc.addPage();
-        y = 50;
-      }
-
       const displayPrice = service.displayPrice || service.unitPrice;
       const billingFreq = service.billingFrequency || service.frequency;
       const priceLabel = this.formatPriceWithFrequency(displayPrice, billingFreq);
@@ -730,41 +803,69 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
           ? service.lineTotal
           : (service.displayPrice || service.unitPrice) * service.quantity;
 
-      doc.text(service.name, colX.name, y, { width: 250 });
-
-      // Description if present
-      if (service.description) {
-        doc
-          .fontSize(8)
-          .fillColor('#666666')
-          .text(service.description, colX.name, y + 15, { width: 250 });
-        doc.fontSize(10).fillColor('#333333');
-      }
-
-      let extraLines = 0;
+      const name = (service.name || '').trim();
+      const description = (service.description || '').trim();
+      let dueLabel = '';
       if (billingFreq === 'ONE_TIME' && service.oneOffDueDate) {
         const due = new Date(service.oneOffDueDate as any);
         if (!Number.isNaN(due.getTime())) {
-          doc
-            .fontSize(8)
-            .fillColor('#666666')
-            .text(`Due: ${this.formatDate(due)}`, colX.name, y + (service.description ? 30 : 15), {
-              width: 250,
-            });
-          doc.fontSize(10).fillColor('#333333');
-          extraLines = 1;
+          dueLabel = `Due: ${this.formatDate(due)}`;
         }
       }
 
-      doc
-        .text(service.quantity.toString(), colX.qty, y)
-        .text(priceLabel, colX.price, y)
-        .text(this.formatCurrency(lineTotal), colX.total, y);
+      doc.font('Helvetica').fontSize(10);
+      const nameH = name ? doc.heightOfString(name, { width: nameWidth }) : 0;
+      doc.fontSize(8);
+      const descH = description ? doc.heightOfString(description, { width: nameWidth }) : 0;
+      const dueH = dueLabel ? doc.heightOfString(dueLabel, { width: nameWidth }) : 0;
+      doc.fontSize(10);
+      const qtyLabel = service.quantity.toString();
+      const totalLabel = this.formatCurrency(lineTotal);
+      const qtyH = doc.heightOfString(qtyLabel, { width: qtyWidth });
+      const priceH = doc.heightOfString(priceLabel, { width: priceWidth });
+      const totalH = doc.heightOfString(totalLabel, { width: totalWidth });
 
-      const baseStep = service.description ? 45 : 25;
-      y += baseStep + (extraLines ? 14 : 0);
+      let leftH = nameH;
+      if (description) leftH += innerGap + descH;
+      if (dueLabel) leftH += innerGap + dueH;
+      const rowH = Math.max(leftH, qtyH, priceH, totalH);
+
+      if (y + rowH > pageBottom) {
+        doc.addPage();
+        y = 50;
+      }
+
+      let cursor = y;
+      doc.fontSize(10).fillColor('#333333');
+      if (name) {
+        doc.text(name, colX.name, cursor, { width: nameWidth });
+        cursor += nameH;
+      }
+      if (description) {
+        cursor += innerGap;
+        doc
+          .fontSize(8)
+          .fillColor('#666666')
+          .text(description, colX.name, cursor, { width: nameWidth });
+        cursor += descH;
+      }
+      if (dueLabel) {
+        cursor += innerGap;
+        doc
+          .fontSize(8)
+          .fillColor('#666666')
+          .text(dueLabel, colX.name, cursor, { width: nameWidth });
+      }
+
+      doc.fontSize(10).fillColor('#333333');
+      doc.text(qtyLabel, colX.qty, y, { width: qtyWidth });
+      doc.text(priceLabel, colX.price, y, { width: priceWidth });
+      doc.text(totalLabel, colX.total, y, { width: totalWidth });
+
+      y += rowH + rowGap;
     });
 
+    doc.y = y;
     doc.moveDown(2);
   }
 
@@ -849,45 +950,53 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
       return net + vatAmountFor(net, s.vatRate ?? DEFAULT_VAT_RATE);
     };
 
-    const rightX = 350;
+    const labelX = 350;
+    const valueX = 490;
+    const labelWidth = 130;
+    const valueWidth = 72;
     let y = doc.y;
 
-    doc.fontSize(14).fillColor('#333333').text('Investment Summary', rightX, y);
+    doc.font('Helvetica').fontSize(14).fillColor('#333333');
+    const heading = 'Investment Summary';
+    const headingHeight = doc.heightOfString(heading, { width: 200 });
+    doc.text(heading, labelX, y, { width: 200 });
+    y += Math.max(headingHeight + 14, 30);
 
-    y += 30;
     doc.fontSize(10).fillColor('#666666');
+
+    const feeRow = (label: string, value: string, minAdvance = 20) => {
+      y = this.drawSideBySide(
+        doc,
+        y,
+        label,
+        value,
+        labelX,
+        valueX,
+        labelWidth,
+        valueWidth,
+        minAdvance
+      );
+    };
 
     // Show totals by frequency
     if (grouped.weekly.length > 0) {
       const weeklyWithVat = grouped.weekly.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('Weekly Total:', rightX, y)
-        .text(this.formatCurrency(weeklyWithVat) + '/week', 490, y, { align: 'right' });
-      y += 20;
+      feeRow('Weekly Total:', this.formatCurrency(weeklyWithVat) + '/week');
     }
 
     if (grouped.monthly.length > 0) {
       const monthlyWithVat = grouped.monthly.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('Monthly Total:', rightX, y)
-        .text(this.formatCurrency(monthlyWithVat) + '/month', 490, y, { align: 'right' });
-      y += 20;
+      feeRow('Monthly Total:', this.formatCurrency(monthlyWithVat) + '/month');
     }
 
     if (grouped.quarterly.length > 0) {
       const quarterlyWithVat = grouped.quarterly.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('Quarterly Total:', rightX, y)
-        .text(this.formatCurrency(quarterlyWithVat) + '/quarter', 490, y, { align: 'right' });
-      y += 20;
+      feeRow('Quarterly Total:', this.formatCurrency(quarterlyWithVat) + '/quarter');
     }
 
     if (grouped.annually.length > 0) {
       const annualWithVat = grouped.annually.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('Annual Total:', rightX, y)
-        .text(this.formatCurrency(annualWithVat) + '/year', 490, y, { align: 'right' });
-      y += 20;
+      feeRow('Annual Total:', this.formatCurrency(annualWithVat) + '/year');
     }
 
     const hourlyQuoted = grouped.hourly.filter(
@@ -899,60 +1008,57 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
 
     if (hourlyQuoted.length > 0) {
       const hourlyWithVat = hourlyQuoted.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('Hourly fees (quoted hours):', rightX, y)
-        .text(this.formatCurrency(hourlyWithVat), 490, y, { align: 'right' });
-      y += 20;
+      feeRow('Hourly fees (quoted hours):', this.formatCurrency(hourlyWithVat));
     }
 
     if (hourlyEstimate.length > 0) {
       const estimateWithVat = hourlyEstimate.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('Hourly estimate:', rightX, y)
-        .text(this.formatCurrency(estimateWithVat) + ' /month', 490, y, { align: 'right' });
-      y += 14;
-      doc
-        .fontSize(8)
-        .text('Estimate only. Invoiced each month for the hours actually worked.', rightX, y, {
-          width: 200,
-        });
-      y += 24;
-      doc.fontSize(10);
+      feeRow('Hourly estimate:', this.formatCurrency(estimateWithVat) + ' /month', 14);
+      doc.fontSize(8).fillColor('#666666');
+      const note = 'Estimate only. Invoiced each month for the hours actually worked.';
+      const noteHeight = doc.heightOfString(note, { width: 200 });
+      doc.text(note, labelX, y, { width: 200 });
+      y += Math.max(noteHeight + 6, 24);
+      doc.fontSize(10).fillColor('#666666');
     }
 
     if (grouped.oneTime.length > 0) {
       const oneTimeWithVat = grouped.oneTime.reduce((sum, s) => sum + lineIncVat(s), 0);
-      doc
-        .text('One-Time Fees:', rightX, y)
-        .text(this.formatCurrency(oneTimeWithVat), 490, y, { align: 'right' });
-      y += 20;
+      feeRow('One-Time Fees:', this.formatCurrency(oneTimeWithVat));
     }
 
     // Divider
     y += 10;
-    doc.moveTo(rightX, y).lineTo(550, y).strokeColor(primaryColor).lineWidth(1).stroke();
+    doc.moveTo(labelX, y).lineTo(550, y).strokeColor(primaryColor).lineWidth(1).stroke();
 
     // Grand Total
     y += 15;
-    doc
-      .fontSize(16)
-      .fillColor(primaryColor)
-      .text('Combined total:', rightX, y)
-      .text(this.formatCurrency(proposal.total), 490, y, { align: 'right' });
+    doc.fontSize(16).fillColor(primaryColor);
+    y = this.drawSideBySide(
+      doc,
+      y,
+      'Combined total:',
+      this.formatCurrency(proposal.total),
+      labelX,
+      valueX,
+      labelWidth,
+      valueWidth,
+      20
+    );
 
-    // VAT breakdown
-    y += 20;
-    doc
-      .fontSize(9)
-      .fillColor('#666666')
-      .text(`Includes VAT (20%): ${this.formatCurrency(proposal.vatAmount)}`, rightX, y);
+    // VAT breakdown. The 30pt step is the gap before the payment terms;
+    // a wrapped VAT line grows past that instead of running into the terms.
+    doc.fontSize(9).fillColor('#666666');
+    const vatLine = `Includes VAT (20%): ${this.formatCurrency(proposal.vatAmount)}`;
+    const vatHeight = doc.heightOfString(vatLine, { width: 200 });
+    doc.text(vatLine, labelX, y, { width: 200 });
+    y += Math.max(vatHeight + 16, 30);
 
-    // Payment terms
-    y += 30;
-    doc
-      .fontSize(10)
-      .fillColor('#666666')
-      .text(`Payment Terms: ${proposal.paymentTerms}`, rightX, y);
+    doc.fontSize(10).fillColor('#666666');
+    const termsLine = `Payment Terms: ${proposal.paymentTerms || ''}`;
+    const termsHeight = doc.heightOfString(termsLine, { width: 200 });
+    doc.text(termsLine, labelX, y, { width: 200 });
+    doc.y = y + termsHeight;
   }
 
   /**
