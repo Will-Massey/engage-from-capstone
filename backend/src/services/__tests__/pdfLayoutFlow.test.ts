@@ -386,4 +386,151 @@ describe('proposal PDF layout flow', () => {
     expect(cover.dividerY).not.toBeNull();
     expect(cover.dividerY as number).toBeGreaterThan(boxBottom(valid) + 4);
   });
+
+  const PAGE_BOTTOM = 742;
+
+  function assertWithinBottomMargin(pdf: Buffer): PdfPage[] {
+    const pages = readPages(pdf);
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) {
+      for (const item of page.lines) {
+        const bottom = boxBottom(item);
+        if (bottom > PAGE_BOTTOM + 0.75) {
+          throw new Error(`"${item.text}" ends at ${bottom.toFixed(1)}, past the bottom margin`);
+        }
+      }
+    }
+    return pages;
+  }
+
+  function pageIndex(pages: PdfPage[], includes: string): number {
+    const index = pages.findIndex((page) =>
+      page.lines.some((item) => item.text.includes(includes))
+    );
+    if (index < 0) throw new Error(`no page contains "${includes}"`);
+    return index;
+  }
+
+  const FEE_DESCRIPTION =
+    'We prepare the books, the return and the workings for this part of the engagement, and we send you the papers.';
+
+  function numberedFees(count: number) {
+    return Array.from({ length: count }, (_, index) =>
+      service({
+        name: `Fee item ${String(index + 1).padStart(2, '0')}`,
+        description: FEE_DESCRIPTION,
+        billingFrequency: 'MONTHLY',
+        frequency: 'MONTHLY',
+      })
+    );
+  }
+
+  const TINY_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64'
+  );
+
+  it('draws a logo cover without crossing the bottom margin', async () => {
+    const pdf = await PDFGenerator.renderProposal(
+      proposal({
+        client: {
+          name: 'EXAMPLE ALTERATIONS AND DRY CLEANERS LTD',
+          contactName: 'Sam Example',
+          contactEmail: 'sam@example.co.uk',
+          contactPhone: '',
+          address: {
+            line1: '23 Example Street',
+            city: 'Daventry',
+            postcode: 'NN11 4AA',
+          },
+        },
+      }) as any,
+      TINY_PNG
+    );
+    const pages = assertWithinBottomMargin(pdf);
+    const cover = pages.find((page) =>
+      page.lines.some((item) => item.text.includes('PREPARED FOR'))
+    );
+    if (!cover) throw new Error('cover page not found');
+    // The logo occupies y 40–160, so the rule sits under it rather than through the dates.
+    expect(cover.dividerY).not.toBeNull();
+    expect(cover.dividerY as number).toBeGreaterThan(165);
+    const companyLines = linesMatching(cover, /CLEANERS/);
+    expect(line(cover, '23 Example Street').y).toBeLessThan(lowest(companyLines).y - 8);
+  });
+
+  it('renders a signed proposal without drawing past the bottom margin', async () => {
+    const signature = `data:image/png;base64,${TINY_PNG.toString('base64')}`;
+    const pdf = await PDFGenerator.renderProposal(
+      proposal({
+        status: 'ACCEPTED',
+        signature,
+        acceptedBy: 'Sam Example',
+        acceptedAt: issued,
+        signatoryPosition: 'Director',
+        client: {
+          name: 'EXAMPLE ALTERATIONS AND DRY CLEANERS LTD',
+          contactName: 'Sam Example',
+          contactEmail: 'sam@example.co.uk',
+          contactPhone: '',
+          address: {
+            line1: '23 Example Street',
+            city: 'Daventry',
+            postcode: 'NN11 4AA',
+          },
+        },
+        signatures: [
+          {
+            id: 'sig-example-1',
+            signedBy: 'Sam Example',
+            signedByRole: 'Director',
+            signerEmail: 'sam@example.co.uk',
+            signedAt: issued,
+            ipAddress: '203.0.113.10',
+            geoLocation: JSON.stringify({ city: 'Daventry', country: 'United Kingdom' }),
+            signatureType: 'SIMPLE_ELECTRONIC',
+            agreementVersion: 'ENGAGE-PRO-2026-001',
+            documentHash: 'abc123',
+            termsHash: 'def456',
+            consentText: 'I confirm that I have read and agree to the terms of this proposal.',
+            signatureData: signature,
+          },
+        ],
+      }) as any
+    );
+    const pages = assertWithinBottomMargin(pdf);
+    expect(pages.some((page) => page.lines.some((item) => item.text.includes('Signed by')))).toBe(
+      true
+    );
+    expect(
+      pages.some((page) => page.lines.some((item) => item.text.includes('Signature Certificate')))
+    ).toBe(true);
+    const cover = pages.find((page) =>
+      page.lines.some((item) => item.text.includes('PREPARED FOR'))
+    );
+    if (!cover) throw new Error('cover page not found');
+    expect(line(cover, '23 Example Street').y).toBeLessThan(
+      lowest(linesMatching(cover, /CLEANERS/)).y - 8
+    );
+  });
+
+  it('keeps a ten-fee investment summary together above the bottom margin', async () => {
+    const pdf = await PDFGenerator.renderProposal(proposal({ services: numberedFees(10) }) as any);
+    const pages = assertWithinBottomMargin(pdf);
+    const summary = pageIndex(pages, 'Investment Summary');
+    expect(pageIndex(pages, 'Payment Terms')).toBe(summary);
+    expect(pageIndex(pages, 'Combined total')).toBe(summary);
+    expect(pages[summary].lines.some((item) => item.text.includes('Fee item'))).toBe(false);
+  });
+
+  it('continues a long fee table onto the next page without passing the margin', async () => {
+    const pdf = await PDFGenerator.renderProposal(proposal({ services: numberedFees(18) }) as any);
+    const pages = assertWithinBottomMargin(pdf);
+    const first = pageIndex(pages, 'Fee item 01');
+    const last = pageIndex(pages, 'Fee item 18');
+    expect(last).toBeGreaterThan(first);
+    const summary = pageIndex(pages, 'Investment Summary');
+    expect(pageIndex(pages, 'Payment Terms')).toBe(summary);
+    expect(pageIndex(pages, 'Combined total')).toBe(summary);
+  });
 });

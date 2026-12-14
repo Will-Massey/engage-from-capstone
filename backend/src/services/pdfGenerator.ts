@@ -513,10 +513,57 @@ export class PDFGenerator {
     return y + height + gap;
   }
 
+  /** Lowest y at which text may still sit: the page bottom margin. */
+  private static contentBottom(doc: PDFDoc): number {
+    return doc.page.height - doc.page.margins.bottom;
+  }
+
+  /**
+   * If a block of `height` points would cross the bottom margin, start a new
+   * page and return the top margin. A block that is already at the top, or
+   * taller than the page, is left where it is so we do not insert a blank page.
+   */
+  private static fitBlock(doc: PDFDoc, y: number, height: number): number {
+    if (y + height <= this.contentBottom(doc)) return y;
+    if (y <= doc.page.margins.top + 0.5) return y;
+    doc.addPage();
+    return doc.page.margins.top;
+  }
+
+  /** Height of non-blank lines stacked with the same gap drawFlowText uses. */
+  private static flowStackHeight(
+    doc: PDFDoc,
+    parts: Array<{ text?: string | null; size: number }>,
+    width: number,
+    gap = 1.5
+  ): number {
+    let height = 0;
+    for (const part of parts) {
+      const value = typeof part.text === 'string' ? part.text.trim() : '';
+      if (!value) continue;
+      doc.font('Helvetica').fontSize(part.size);
+      height += doc.heightOfString(value, { width }) + gap;
+    }
+    return height;
+  }
+
   /**
    * Label on the left, amount on the right. The row grows when either side wraps.
    * minAdvance keeps a single-line row at the spacing the template already used.
    */
+  private static sideBySideAdvance(
+    doc: PDFDoc,
+    label: string,
+    value: string,
+    labelWidth: number,
+    valueWidth: number,
+    minAdvance: number
+  ): number {
+    const labelHeight = doc.heightOfString(label, { width: labelWidth });
+    const valueHeight = doc.heightOfString(value, { width: valueWidth, align: 'right' });
+    return Math.max(Math.max(labelHeight, valueHeight) + 2, minAdvance);
+  }
+
   private static drawSideBySide(
     doc: PDFDoc,
     y: number,
@@ -528,11 +575,10 @@ export class PDFGenerator {
     valueWidth: number,
     minAdvance: number
   ): number {
-    const labelHeight = doc.heightOfString(label, { width: labelWidth });
-    const valueHeight = doc.heightOfString(value, { width: valueWidth, align: 'right' });
+    const advance = this.sideBySideAdvance(doc, label, value, labelWidth, valueWidth, minAdvance);
     doc.text(label, labelX, y, { width: labelWidth });
     doc.text(value, valueX, y, { width: valueWidth, align: 'right' });
-    return y + Math.max(Math.max(labelHeight, valueHeight) + 2, minAdvance);
+    return y + advance;
   }
 
   /** Practice name, kept clear of the reference column. Returns the y under the name. */
@@ -610,28 +656,61 @@ export class PDFGenerator {
     const dividerY = Math.max(leftBottom, metaY) + 12;
     doc.moveTo(50, dividerY).lineTo(550, dividerY).strokeColor(primaryColor).lineWidth(2).stroke();
 
-    const titleY = dividerY + 28;
+    let titleY = dividerY + 28;
     const title = proposal.title?.trim() || '';
     doc.font('Helvetica').fontSize(20).fillColor('#333333');
     const titleOptions = { align: 'center' as const, width: 500 };
     const titleHeight = title ? doc.heightOfString(title, titleOptions) : 0;
+    // A single-line title used to reserve 36pt. A title that wraps keeps that
+    // padding and then grows, so Prepared For starts below the last line.
+    const titleBlock = Math.max(titleHeight + 12, 36);
+    titleY = this.fitBlock(doc, titleY, titleBlock);
     if (title) {
       doc.text(title, 50, titleY, titleOptions);
     }
-    // A single-line title used to reserve 36pt. A title that wraps keeps that
-    // padding and then grows, so Prepared For starts below the last line.
-    doc.y = titleY + Math.max(titleHeight + 12, 36);
+    doc.y = titleY + titleBlock;
   }
 
   /**
    * Draw client information
    */
   private static drawClientInfo(doc: PDFDoc, proposal: ProposalData, primaryColor: string) {
-    const startY = doc.y + 16;
     const leftX = 50;
     const rightX = 320;
     const colWidth = 240;
     const col = { width: colWidth };
+
+    const addr = parseClientAddress(proposal.client.address);
+    const cityLine = [addr?.city, addr?.postcode]
+      .map((part) => (typeof part === 'string' ? part.trim() : ''))
+      .filter(Boolean)
+      .join(', ');
+    const senderName = `${proposal.createdBy.firstName} ${proposal.createdBy.lastName}`.trim();
+    const position = senderPosition(proposal.createdBy);
+    const leftStack = this.flowStackHeight(
+      doc,
+      [
+        ...preparedForLines(proposal.client).map((text) => ({ text, size: 11 })),
+        { text: addr?.line1, size: 10 },
+        { text: addr?.line2, size: 10 },
+        { text: cityLine, size: 10 },
+        { text: proposal.client.contactEmail, size: 10 },
+        { text: proposal.client.contactPhone, size: 10 },
+      ],
+      colWidth
+    );
+    const rightStack = this.flowStackHeight(
+      doc,
+      [
+        { text: senderName, size: 11 },
+        { text: position, size: 10 },
+        { text: proposal.createdBy.email, size: 10 },
+        { text: proposal.tenant.name, size: 10 },
+      ],
+      colWidth
+    );
+    // 18pt sits under the column headings. The taller column decides the block.
+    const startY = this.fitBlock(doc, doc.y + 16, 18 + Math.max(leftStack, rightStack));
 
     doc.font('Helvetica').fontSize(10).fillColor(primaryColor);
     doc.text('PREPARED FOR', leftX, startY, col);
@@ -645,11 +724,6 @@ export class PDFGenerator {
       leftY = this.drawFlowText(doc, line, leftX, leftY, col);
     }
 
-    const addr = parseClientAddress(proposal.client.address);
-    const cityLine = [addr?.city, addr?.postcode]
-      .map((part) => (typeof part === 'string' ? part.trim() : ''))
-      .filter(Boolean)
-      .join(', ');
     doc.fontSize(10).fillColor('#666666');
     leftY = this.drawFlowText(doc, addr?.line1, leftX, leftY, col);
     leftY = this.drawFlowText(doc, addr?.line2, leftX, leftY, col);
@@ -657,8 +731,6 @@ export class PDFGenerator {
     leftY = this.drawFlowText(doc, proposal.client.contactEmail, leftX, leftY, col);
     leftY = this.drawFlowText(doc, proposal.client.contactPhone, leftX, leftY, col);
 
-    const senderName = `${proposal.createdBy.firstName} ${proposal.createdBy.lastName}`.trim();
-    const position = senderPosition(proposal.createdBy);
     doc.fontSize(11).fillColor('#333333');
     rightY = this.drawFlowText(doc, senderName, rightX, rightY, col);
     doc.fontSize(10).fillColor('#666666');
@@ -791,7 +863,6 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
     const totalWidth = 60;
     const innerGap = 3;
     const rowGap = 12;
-    const pageBottom = 720;
 
     proposal.services.forEach((service) => {
       const displayPrice = service.displayPrice || service.unitPrice;
@@ -830,9 +901,13 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
       if (dueLabel) leftH += innerGap + dueH;
       const rowH = Math.max(leftH, qtyH, priceH, totalH);
 
-      if (y + rowH > pageBottom) {
+      const bottom = this.contentBottom(doc);
+      const top = doc.page.margins.top;
+      // A row taller than one page is drawn where it is; anything else moves
+      // to the next page rather than crossing the bottom margin.
+      if (y + rowH > bottom && y > top) {
         doc.addPage();
-        y = 50;
+        y = doc.page.margins.top;
       }
 
       let cursor = y;
@@ -950,53 +1025,50 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
       return net + vatAmountFor(net, s.vatRate ?? DEFAULT_VAT_RATE);
     };
 
-    const labelX = 350;
-    const valueX = 490;
-    const labelWidth = 130;
-    const valueWidth = 72;
-    let y = doc.y;
-
-    doc.font('Helvetica').fontSize(14).fillColor('#333333');
-    const heading = 'Investment Summary';
-    const headingHeight = doc.heightOfString(heading, { width: 200 });
-    doc.text(heading, labelX, y, { width: 200 });
-    y += Math.max(headingHeight + 14, 30);
-
-    doc.fontSize(10).fillColor('#666666');
-
-    const feeRow = (label: string, value: string, minAdvance = 20) => {
-      y = this.drawSideBySide(
-        doc,
-        y,
+    const fees: Array<{ label: string; value: string; minAdvance: number; note?: string }> = [];
+    const addFee = (
+      label: string,
+      amount: number,
+      suffix: string,
+      minAdvance = 20,
+      note?: string
+    ) => {
+      fees.push({
         label,
-        value,
-        labelX,
-        valueX,
-        labelWidth,
-        valueWidth,
-        minAdvance
-      );
+        value: this.formatCurrency(amount) + suffix,
+        minAdvance,
+        note,
+      });
     };
 
     // Show totals by frequency
     if (grouped.weekly.length > 0) {
-      const weeklyWithVat = grouped.weekly.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('Weekly Total:', this.formatCurrency(weeklyWithVat) + '/week');
+      addFee(
+        'Weekly Total:',
+        grouped.weekly.reduce((sum, s) => sum + lineIncVat(s), 0),
+        '/week'
+      );
     }
-
     if (grouped.monthly.length > 0) {
-      const monthlyWithVat = grouped.monthly.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('Monthly Total:', this.formatCurrency(monthlyWithVat) + '/month');
+      addFee(
+        'Monthly Total:',
+        grouped.monthly.reduce((sum, s) => sum + lineIncVat(s), 0),
+        '/month'
+      );
     }
-
     if (grouped.quarterly.length > 0) {
-      const quarterlyWithVat = grouped.quarterly.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('Quarterly Total:', this.formatCurrency(quarterlyWithVat) + '/quarter');
+      addFee(
+        'Quarterly Total:',
+        grouped.quarterly.reduce((sum, s) => sum + lineIncVat(s), 0),
+        '/quarter'
+      );
     }
-
     if (grouped.annually.length > 0) {
-      const annualWithVat = grouped.annually.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('Annual Total:', this.formatCurrency(annualWithVat) + '/year');
+      addFee(
+        'Annual Total:',
+        grouped.annually.reduce((sum, s) => sum + lineIncVat(s), 0),
+        '/year'
+      );
     }
 
     const hourlyQuoted = grouped.hourly.filter(
@@ -1007,58 +1079,135 @@ ${senderPosition(proposal.createdBy) ? `${senderPosition(proposal.createdBy)}, `
     );
 
     if (hourlyQuoted.length > 0) {
-      const hourlyWithVat = hourlyQuoted.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('Hourly fees (quoted hours):', this.formatCurrency(hourlyWithVat));
+      addFee(
+        'Hourly fees (quoted hours):',
+        hourlyQuoted.reduce((sum, s) => sum + lineIncVat(s), 0),
+        ''
+      );
     }
-
     if (hourlyEstimate.length > 0) {
-      const estimateWithVat = hourlyEstimate.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('Hourly estimate:', this.formatCurrency(estimateWithVat) + ' /month', 14);
-      doc.fontSize(8).fillColor('#666666');
-      const note = 'Estimate only. Invoiced each month for the hours actually worked.';
-      const noteHeight = doc.heightOfString(note, { width: 200 });
-      doc.text(note, labelX, y, { width: 200 });
-      y += Math.max(noteHeight + 6, 24);
-      doc.fontSize(10).fillColor('#666666');
+      addFee(
+        'Hourly estimate:',
+        hourlyEstimate.reduce((sum, s) => sum + lineIncVat(s), 0),
+        ' /month',
+        14,
+        'Estimate only. Invoiced each month for the hours actually worked.'
+      );
     }
-
     if (grouped.oneTime.length > 0) {
-      const oneTimeWithVat = grouped.oneTime.reduce((sum, s) => sum + lineIncVat(s), 0);
-      feeRow('One-Time Fees:', this.formatCurrency(oneTimeWithVat));
+      addFee(
+        'One-Time Fees:',
+        grouped.oneTime.reduce((sum, s) => sum + lineIncVat(s), 0),
+        ''
+      );
     }
 
-    // Divider
-    y += 10;
-    doc.moveTo(labelX, y).lineTo(550, y).strokeColor(primaryColor).lineWidth(1).stroke();
-
-    // Grand Total
-    y += 15;
-    doc.fontSize(16).fillColor(primaryColor);
-    y = this.drawSideBySide(
+    const totalLabel = this.formatCurrency(proposal.total);
+    const vatLine = `Includes VAT (20%): ${this.formatCurrency(proposal.vatAmount)}`;
+    const termsLine = `Payment Terms: ${proposal.paymentTerms || ''}`;
+    // Measure the whole summary first. If it would cross the margin, or leave
+    // the payment terms alone on the next page, start the block on a new page.
+    const blockHeight = this.paintInvestmentSummary(
       doc,
-      y,
+      0,
+      false,
+      primaryColor,
+      fees,
+      totalLabel,
+      vatLine,
+      termsLine
+    );
+    const startY = this.fitBlock(doc, doc.y, blockHeight);
+    doc.y = this.paintInvestmentSummary(
+      doc,
+      startY,
+      true,
+      primaryColor,
+      fees,
+      totalLabel,
+      vatLine,
+      termsLine
+    );
+  }
+
+  /**
+   * Draw (or only measure) the investment summary. Passing y = 0 and draw = false
+   * returns the block height. Totals, VAT and payment terms stay in this one block.
+   */
+  private static paintInvestmentSummary(
+    doc: PDFDoc,
+    y: number,
+    draw: boolean,
+    primaryColor: string,
+    fees: Array<{ label: string; value: string; minAdvance: number; note?: string }>,
+    total: string,
+    vatLine: string,
+    termsLine: string
+  ): number {
+    const labelX = 350;
+    const valueX = 490;
+    const labelWidth = 130;
+    const valueWidth = 72;
+
+    doc.font('Helvetica').fontSize(14).fillColor('#333333');
+    const heading = 'Investment Summary';
+    const headingHeight = doc.heightOfString(heading, { width: 200 });
+    if (draw) doc.text(heading, labelX, y, { width: 200 });
+    y += Math.max(headingHeight + 14, 30);
+
+    for (const fee of fees) {
+      doc.font('Helvetica').fontSize(10).fillColor('#666666');
+      const advance = this.sideBySideAdvance(
+        doc,
+        fee.label,
+        fee.value,
+        labelWidth,
+        valueWidth,
+        fee.minAdvance
+      );
+      if (draw) {
+        doc.text(fee.label, labelX, y, { width: labelWidth });
+        doc.text(fee.value, valueX, y, { width: valueWidth, align: 'right' });
+      }
+      y += advance;
+      if (fee.note) {
+        doc.fontSize(8).fillColor('#666666');
+        const noteHeight = doc.heightOfString(fee.note, { width: 200 });
+        if (draw) doc.text(fee.note, labelX, y, { width: 200 });
+        y += Math.max(noteHeight + 6, 24);
+      }
+    }
+
+    y += 10;
+    if (draw) {
+      doc.moveTo(labelX, y).lineTo(550, y).strokeColor(primaryColor).lineWidth(1).stroke();
+    }
+    y += 15;
+
+    doc.font('Helvetica').fontSize(16).fillColor(primaryColor);
+    const totalAdvance = this.sideBySideAdvance(
+      doc,
       'Combined total:',
-      this.formatCurrency(proposal.total),
-      labelX,
-      valueX,
+      total,
       labelWidth,
       valueWidth,
       20
     );
+    if (draw) {
+      doc.text('Combined total:', labelX, y, { width: labelWidth });
+      doc.text(total, valueX, y, { width: valueWidth, align: 'right' });
+    }
+    y += totalAdvance;
 
-    // VAT breakdown. The 30pt step is the gap before the payment terms;
-    // a wrapped VAT line grows past that instead of running into the terms.
     doc.fontSize(9).fillColor('#666666');
-    const vatLine = `Includes VAT (20%): ${this.formatCurrency(proposal.vatAmount)}`;
     const vatHeight = doc.heightOfString(vatLine, { width: 200 });
-    doc.text(vatLine, labelX, y, { width: 200 });
+    if (draw) doc.text(vatLine, labelX, y, { width: 200 });
     y += Math.max(vatHeight + 16, 30);
 
     doc.fontSize(10).fillColor('#666666');
-    const termsLine = `Payment Terms: ${proposal.paymentTerms || ''}`;
     const termsHeight = doc.heightOfString(termsLine, { width: 200 });
-    doc.text(termsLine, labelX, y, { width: 200 });
-    doc.y = y + termsHeight;
+    if (draw) doc.text(termsLine, labelX, y, { width: 200 });
+    return y + termsHeight;
   }
 
   /**
