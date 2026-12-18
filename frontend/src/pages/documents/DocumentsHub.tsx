@@ -6,7 +6,9 @@ import {
   ArrowDownTrayIcon,
   MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
-import { apiClient } from '../../utils/api';
+import toast from 'react-hot-toast';
+import { apiClient, apiUrl } from '../../utils/api';
+import { downloadFailureMessage, downloadStaffJobFile } from '../../utils/fileDownload';
 import DocumentRequestDialog from '../../components/documents/DocumentRequestDialog';
 import DocumentRequestList, {
   type DocumentRequestSummary,
@@ -41,6 +43,19 @@ export default function DocumentsHub() {
   const [dialogClient, setDialogClient] = useState<ClientRow | null>(null);
   const [clientPickerOpen, setClientPickerOpen] = useState(false);
   const [clientSearch, setClientSearch] = useState('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  async function downloadUpload(fileId: string, name: string) {
+    if (downloadingId) return;
+    setDownloadingId(fileId);
+    try {
+      await downloadStaffJobFile(fileId, name);
+    } catch (e: unknown) {
+      toast.error(downloadFailureMessage(e));
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -157,8 +172,13 @@ export default function DocumentsHub() {
               <div key={u.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                 <ArrowDownTrayIcon className="h-4 w-4 text-slate-400 flex-shrink-0" />
                 <a
-                  href={`/api/jobs/files/${u.id}/download`}
+                  href={apiUrl(`/jobs/files/${u.id}/download`)}
                   className="font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 truncate"
+                  aria-busy={downloadingId === u.id}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void downloadUpload(u.id, u.name);
+                  }}
                 >
                   {u.name}
                 </a>

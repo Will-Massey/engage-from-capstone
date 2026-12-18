@@ -17,7 +17,8 @@ import {
   BriefcaseIcon,
   ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline';
-import { apiClient } from '../../utils/api';
+import { apiClient, apiUrl } from '../../utils/api';
+import { downloadFailureMessage, downloadStaffJobFile } from '../../utils/fileDownload';
 import { copyTextToClipboard } from '../../utils/clipboard';
 import { useAuthStore } from '../../stores/authStore';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -140,6 +141,19 @@ const ClientDetail = () => {
   >([]);
   const [docRequests, setDocRequests] = useState<DocumentRequestSummary[]>([]);
   const [docRequestDialogOpen, setDocRequestDialogOpen] = useState(false);
+  const [downloadingFileId, setDownloadingFileId] = useState<string | null>(null);
+
+  async function downloadPortalFile(fileId: string, name: string) {
+    if (downloadingFileId) return;
+    setDownloadingFileId(fileId);
+    try {
+      await downloadStaffJobFile(fileId, name);
+    } catch (e: unknown) {
+      toast.error(downloadFailureMessage(e));
+    } finally {
+      setDownloadingFileId(null);
+    }
+  }
 
   // Edit form state
   const [editForm, setEditForm] = useState({
@@ -1276,10 +1290,15 @@ const ClientDetail = () => {
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <a
-                        href={`/api/jobs/files/${f.id}/download`}
+                        href={apiUrl(`/jobs/files/${f.id}/download`)}
                         className="text-xs font-medium text-primary-600 hover:underline"
+                        aria-busy={downloadingFileId === f.id}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          void downloadPortalFile(f.id, f.name);
+                        }}
                       >
-                        Download
+                        {downloadingFileId === f.id ? 'Downloading…' : 'Download'}
                       </a>
                       {f.jobId && (
                         <Link
