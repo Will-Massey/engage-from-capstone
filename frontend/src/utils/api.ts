@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosError, AxiosRequestConfig } from 'axios';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../stores/authStore';
+import { apiBaseUrl, apiUrl } from './apiBaseUrl';
 import { appPath, appRelativePath } from './appBase';
 import { isNativeApp } from '../lib/native';
 import {
@@ -223,10 +224,7 @@ import type {
 } from '../types/ai';
 
 export type { ApiResponse };
-
-// API base URL
-// Capstone Engage default: isolated backend on 3101 (production Engage uses 3001)
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3101';
+export { apiUrl };
 
 /** Client-facing pages — no install prompts, no auth redirects, quieter errors */
 export function isPublicClientPage(): boolean {
@@ -269,7 +267,7 @@ function toastTransientError(message: string): void {
 
 // Create axios instance
 const api: AxiosInstance = axios.create({
-  baseURL: API_URL.endsWith('/api') ? API_URL : `${API_URL}/api`,
+  baseURL: apiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -810,6 +808,11 @@ export const apiClient = {
   downloadProposalPDF: (id: string) =>
     api.get(`/proposals/${id}/pdf`, { responseType: 'blob' }) as Promise<Blob>,
 
+  // Response interceptor already returns `response.data`; for blobs that value IS the Blob.
+  // Staff routes: Bearer token + session cookie via the request interceptor.
+  downloadJobFile: (fileId: string) =>
+    api.get(`/jobs/files/${fileId}/download`, { responseType: 'blob' }) as Promise<Blob>,
+
   // Clients
   getClients: (params?: ClientListParams) =>
     api.get('/clients', { params }) as Promise<ApiResponse<ClientRecord[]>>,
@@ -1305,7 +1308,7 @@ export const apiClient = {
     }) as Promise<Blob>,
 
   downloadProposalPdf: async (id: string, reference?: string) => {
-    const base = API_URL.endsWith('/api') ? API_URL : `${API_URL}/api`;
+    const base = apiBaseUrl();
     const token = useAuthStore.getState().token;
     const tenant = useAuthStore.getState().tenant;
     const res = await fetch(`${base}/proposals/${id}/pdf`, {
@@ -1409,7 +1412,7 @@ export const apiClient = {
     payload: AiProposalEmailDraftPayload,
     onEvent: (event: AiProposalEmailStreamEvent) => void
   ): Promise<void> => {
-    const base = API_URL.endsWith('/api') ? API_URL : `${API_URL}/api`;
+    const base = apiBaseUrl();
     const body =
       'proposalId' in payload && payload.proposalId
         ? { proposalId: payload.proposalId }
@@ -1506,7 +1509,7 @@ export const apiClient = {
     data: AiCoverLetterPayload,
     onChunk: (text: string) => void
   ): Promise<void> => {
-    const base = API_URL.endsWith('/api') ? API_URL : `${API_URL}/api`;
+    const base = apiBaseUrl();
     const res = await fetch(`${base}/ai/cover-letter/stream`, {
       method: 'POST',
       headers: await buildAuthedFetchHeaders(),
@@ -1547,7 +1550,7 @@ export const apiClient = {
     onChunk: (text: string) => void,
     options?: { includeAiIntro?: boolean }
   ): Promise<void> => {
-    const base = API_URL.endsWith('/api') ? API_URL : `${API_URL}/api`;
+    const base = apiBaseUrl();
     const res = await fetch(`${base}/ai/engagement-letter/stream`, {
       method: 'POST',
       headers: await buildAuthedFetchHeaders(),

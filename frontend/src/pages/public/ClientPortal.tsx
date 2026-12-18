@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { apiClient } from '../../utils/api';
+import { apiClient, apiUrl } from '../../utils/api';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { formatStoredProposalDate } from '@shared/proposalDates';
 import {
@@ -1276,7 +1276,11 @@ export default function ClientPortal() {
                 >
                   <a
                     className="truncate font-medium text-emerald-600 hover:underline"
-                    href={`/api/proposals/portal/${token}/files/${f.id}/download`}
+                    href={
+                      token
+                        ? apiUrl(`/proposals/portal/${token}/files/${f.id}/download`)
+                        : undefined
+                    }
                   >
                     {f.name}
                   </a>

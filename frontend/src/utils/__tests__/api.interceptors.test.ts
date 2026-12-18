@@ -270,6 +270,22 @@ describe('api axios interceptors', () => {
 
       await apiClient.delete('/clients/c1');
     });
+
+    it('sends bearer auth and cookies on staff job-file downloads', async () => {
+      mock.onGet('/jobs/files/file-1/download').reply((config) => {
+        expect(config.url).toBe('/jobs/files/file-1/download');
+        expect(config.baseURL?.endsWith('/api')).toBe(true);
+        expect(config.responseType).toBe('blob');
+        expect(config.withCredentials).toBe(true);
+        expect(getHeader(config, 'Authorization')).toBe('Bearer test-jwt');
+        expect(getHeader(config, 'X-Tenant-Id')).toBe('tenant-1');
+        return [200, new Blob(['file-bytes'], { type: 'application/pdf' })];
+      });
+
+      const blob = await apiClient.downloadJobFile('file-1');
+      expect(blob).toBeInstanceOf(Blob);
+      expect(blob.size).toBeGreaterThan(0);
+    });
   });
 
   describe('response unwrap', () => {
