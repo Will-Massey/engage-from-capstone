@@ -57,7 +57,7 @@ const tabs = [
     icon: BuildingOfficeIcon,
     description: 'Company & legal details',
   },
-  { id: 'branding', name: 'Branding', icon: PaintBrushIcon, description: 'Logo & colors' },
+  { id: 'branding', name: 'Branding', icon: PaintBrushIcon, description: 'Logo & colours' },
   {
     id: 'communications',
     name: 'Communications',
@@ -1873,10 +1873,10 @@ const Settings = () => {
                   </div>
                 </div>
 
-                {/* Primary Color */}
+                {/* Primary Colour */}
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 dark:text-slate-100 mb-3">
-                    Primary Brand Color
+                    Primary Brand Colour
                   </label>
                   <div className="flex items-center space-x-4">
                     <input

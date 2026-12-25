@@ -469,6 +469,42 @@ button:focus-visible {
  font-weight: 600;
 }
 
+/* Dark mode keeps active caps on the single Neu surface. The default Neu cap
+   stays light, which left pale pills with washed-out text on the dark bar. */
+.dark .neu-state-cap[data-state="on"],
+.dark .neu-state-cap[data-state="active"],
+.dark .neu-state-cap[aria-pressed="true"],
+.dark .neu-mode-tray button[aria-pressed="true"],
+.dark .neu-filter-pill[aria-pressed="true"] {
+  background: oklch(from var(--neu-surface) calc(l + 0.04) c h) !important;
+  background-image: none !important;
+  color: var(--neon) !important;
+  border: 1px solid color-mix(in oklch, var(--neon) 72%, transparent) !important;
+  box-shadow:
+    calc(var(--neu-distance) * -0.28 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.28 * cos(var(--neu-light-angle)))
+      calc(var(--neu-blur) * 0.28)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    calc(var(--neu-distance) * 0.28 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.28 * cos(var(--neu-light-angle)))
+      calc(var(--neu-blur) * 0.28)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)),
+    var(--neon-glow) !important;
+}
+
+.dark .neu-filter-pill[aria-pressed="true"] svg {
+  color: var(--neon);
+}
+
+/* Active Dark segment stays on the raised dark surface, with light text. */
+.dark .neu-mode-tray button[aria-pressed="true"] {
+  color: var(--neu-text) !important;
+}
+
+.dark .neu-mode-tray button[aria-pressed="true"] svg {
+  color: var(--neu-text);
+}
+
 .neu-search {
  display: flex;
  align-items: center;

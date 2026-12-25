@@ -135,7 +135,7 @@ export async function prioritiseJobsBoard(
   const helpN = items.filter((i) => i.boardColumn === 'HELP_NEEDED').length;
   const summary =
     items.length === 0
-      ? 'Board looks calm — no high-risk open jobs.'
+      ? 'Board looks calm. No high-risk open jobs.'
       : `${items.length} jobs need attention` +
         (overdueN ? ` · ${overdueN} overdue` : '') +
         (helpN ? ` · ${helpN} need help` : '');

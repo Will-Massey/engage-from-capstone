@@ -882,18 +882,18 @@ const Proposals = () => {
                                   if (daysUntil === null) return null;
                                   if (daysUntil <= 0)
                                     return (
-                                      <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
+                                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-200">
                                         Renewal overdue
                                       </span>
                                     );
                                   if (daysUntil <= 30)
                                     return (
-                                      <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-700">
+                                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950/45 dark:text-amber-100">
                                         Renews in {daysUntil} days
                                       </span>
                                     );
                                   return (
-                                    <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-700">
+                                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/45 dark:text-emerald-100 dark:ring-1 dark:ring-emerald-400/30">
                                       Renews in {daysUntil} days
                                     </span>
                                   );
