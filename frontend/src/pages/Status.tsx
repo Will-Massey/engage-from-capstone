@@ -68,7 +68,7 @@ export default function Status() {
       if (json.success) {
         setData(json.data);
       } else {
-        setError('Status check failed');
+        setError('Status check could not complete');
       }
     } catch {
       setError('Unable to reach Engage API');

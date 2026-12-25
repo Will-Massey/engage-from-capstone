@@ -1,4 +1,4 @@
-/** Auth/session types — shared by authStore and apiClient auth methods. */
+/** Auth/session types - shared by authStore and apiClient auth methods. */
 
 export type UserRole = 'ADMIN' | 'PARTNER' | 'MD' | 'MANAGER' | 'SENIOR' | 'JUNIOR' | 'CLIENT';
 

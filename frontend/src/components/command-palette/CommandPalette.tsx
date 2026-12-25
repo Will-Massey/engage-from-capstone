@@ -233,7 +233,7 @@ const CommandPalette = ({ isOpen, onClose }: CommandPaletteProps) => {
       commands.push({
         id: 'ai-new-proposal',
         title: `Ask ${AI_COPILOT.name}`,
-        subtitle: 'Your Engage proposal co-pilot — drafts, health checks, renewals',
+        subtitle: 'Your Engage proposal co-pilot - drafts, health checks, renewals',
         icon: SparklesIcon,
         category: AI_COPILOT.name,
         action: () => {
@@ -398,7 +398,7 @@ const CommandPalette = ({ isOpen, onClose }: CommandPaletteProps) => {
         {
           id: 'ai-run',
           title: aiLoading ? `Asking ${AI_COPILOT.name}…` : `Ask ${AI_COPILOT.name}: "${aiQuery}"`,
-          subtitle: 'Natural language — review before sending anything',
+          subtitle: 'Natural language - review before sending anything',
           icon: SparklesIcon,
           category: AI_COPILOT.name,
           action: runAiCommand,

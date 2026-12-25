@@ -1,11 +1,11 @@
 /**
- * R3 fee benchmark helpers — pick the right (category, turnover band) cell and
+ * R3 fee benchmark helpers - pick the right (category, turnover band) cell and
  * format "vs market median" hints for proposal builder service lines.
  */
 import { monthlyEquivalentFor } from '@shared/pricingEngine';
 import type { TurnoverBand } from '../types/analytics';
 
-/** Mirrors backend getTurnoverBand (regulatoryFitService) — keep thresholds in sync. */
+/** Mirrors backend getTurnoverBand (regulatoryFitService) - keep thresholds in sync. */
 export function getTurnoverBand(turnover?: number | null): TurnoverBand {
   if (turnover == null || !Number.isFinite(turnover) || turnover <= 0) return 'UNKNOWN';
   if (turnover < 50_000) return 'MICRO';

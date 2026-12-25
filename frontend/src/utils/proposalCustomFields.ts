@@ -1,5 +1,5 @@
 /**
- * Proposal customFields helpers — pricing tiers & multi-signer config (mirrors backend).
+ * Proposal customFields helpers - pricing tiers & multi-signer config (mirrors backend).
  */
 
 import { roundMoney } from '@shared/pricingEngine';
@@ -21,7 +21,7 @@ export interface ProposalCustomFields {
   signaturesReceived?: number;
 }
 
-/** Public proposal view — tiers may include pre-calculated totals from the API */
+/** Public proposal view - tiers may include pre-calculated totals from the API */
 export type ProposalCustomFieldsView = Omit<ProposalCustomFields, 'pricingTiers'> & {
   pricingTiers?: Array<PricingTier & { subtotal?: number; vatAmount?: number; total?: number }>;
 };
@@ -41,7 +41,7 @@ export const DEFAULT_PRICING_TIERS: PricingTier[] = [
   {
     id: 'bronze',
     label: 'Bronze',
-    description: 'Essential compliance — core filings and statutory obligations',
+    description: 'Essential compliance - core filings and statutory obligations',
     feeMultiplier: 0.85,
   },
   {

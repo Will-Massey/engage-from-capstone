@@ -45,7 +45,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
   const [step, setStep] = useState(1);
 
   // Cross-app prefill (e.g. "Quote in Engage" from the Graft portal): the
-  // link carries the client's details + next=proposal. Read once on mount —
+  // link carries the client's details + next=proposal. Read once on mount  - 
   // location.search is stable for the life of this form.
   const [prefill] = useState(() => parseClientPrefill(location.search));
   const [nextAction] = useState(() => parseNextAction(location.search));
@@ -144,7 +144,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
       return 'Companies House API key is not set on the server. Add COMPANIES_HOUSE_API_KEY to backend/.env.';
     }
     if (message && message !== 'An error occurred') return message;
-    return 'Failed to search Companies House';
+    return 'Could not search Companies House';
   };
 
   // Search Companies House
@@ -159,7 +159,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
         setChSearchResults(response.data || []);
         setChShowResults(true);
         if (!response.data?.length) {
-          toast('No companies found — try a different name or number');
+          toast('No companies found - try a different name or number');
         }
       }
     } catch (error) {
@@ -200,7 +200,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
         setChShowResults(false);
       }
     } catch (error) {
-      toast.error(chErrorMessage(error) || 'Failed to load company details');
+      toast.error(chErrorMessage(error) || 'Could not load company details');
     }
   };
 
@@ -277,7 +277,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
     } catch (error: any) {
       toast.dismiss();
       // Error handled by toast notification
-      toast.error(error.message || 'Failed to create client');
+      toast.error(error.message || 'Could not create client');
     } finally {
       setIsLoading(false);
     }
@@ -291,7 +291,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
 
   return (
     <div className="max-w-3xl mx-auto animate-fade-in">
-      {/* Header — shown only when embedded (e.g. inside the proposal wizard).
+      {/* Header - shown only when embedded (e.g. inside the proposal wizard).
           On the standalone /clients/new route the global page header supplies the
           title, description, and back link. */}
       {onCancel && (
@@ -313,7 +313,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
           data-testid="prefill-banner"
           className="mb-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
         >
-          Client details filled in{prefill.source === 'graft' ? ' from Graft' : ''} — check them,
+          Client details filled in{prefill.source === 'graft' ? ' from Graft' : ''} - check them,
           add anything missing, and continue
           {nextAction === 'proposal' ? ' straight into a proposal' : ''}.
         </div>
@@ -363,13 +363,13 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
         className="card p-6"
       >
         <div className={`space-y-6 animate-fade-in ${step === 1 ? '' : 'hidden'}`}>
-          {/* New vs existing — feeds Clara renewal vs onboarding tone */}
+          {/* New vs existing - feeds Clara renewal vs onboarding tone */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">
               Client relationship with your practice
             </label>
             <p className="text-xs text-slate-500 mb-3">
-              Clara uses this to tailor proposals — onboarding language for new clients, renewal
+              Clara uses this to tailor proposals - onboarding language for new clients, renewal
               framing for existing ones.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -388,7 +388,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
                 />
                 <span className="text-sm font-semibold text-slate-900">New client</span>
                 <span className="text-xs text-slate-500 mt-1">
-                  First engagement — winning them onto your books
+                  First engagement - winning them onto your books
                 </span>
               </label>
               <label
@@ -406,7 +406,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
                 />
                 <span className="text-sm font-semibold text-slate-900">Existing client</span>
                 <span className="text-xs text-slate-500 mt-1">
-                  Already on your books — renewal, uplift, or extra services
+                  Already on your books - renewal, uplift, or extra services
                 </span>
               </label>
             </div>
@@ -450,7 +450,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
               </p>
               {chConfigured === false && (
                 <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mb-3">
-                  Companies House lookup is not available — the server API key is missing or
+                  Companies House lookup is not available - the server API key is missing or
                   invalid. Set <code className="font-mono">COMPANIES_HOUSE_API_KEY</code> in{' '}
                   <code className="font-mono">backend/.env</code> (free key from{' '}
                   <a

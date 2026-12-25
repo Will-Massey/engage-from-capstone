@@ -296,7 +296,7 @@ export function boardColumnTone(column: string): StatusTone {
   }
 }
 
-/** Column chrome — soft wash + accent bar for kanban */
+/** Column chrome - soft wash + accent bar for kanban */
 export function boardColumnChrome(column: string): {
   header: string;
   body: string;

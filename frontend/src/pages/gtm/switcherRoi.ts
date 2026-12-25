@@ -27,7 +27,7 @@ export function calculateSwitcherRoi(input: SwitcherRoiInput): SwitcherRoi {
   const paybackWeeks =
     engageMonthly > 0 && timeValue > 0
       ? String(Math.max(0.5, Number((engageMonthly / (timeValue / 4.33)).toFixed(1))))
-      : '—';
+      : ' - ';
   return {
     timeValue,
     engagerCost,
@@ -53,5 +53,5 @@ export function formatSwitcherRoiSummary(input: SwitcherRoiInput, roi: SwitcherR
 • Engage plan: ${formatGbp(roi.engageMonthly)}/mo
 • Net advantage: ${formatGbp(roi.netVsEngager)}/mo · ${formatGbp(roi.annual)}/yr
 • ~${roi.paybackWeeks} weeks to recover plan cost from time alone
-(Not a quote — adjust hours for your firm.)`;
+(Not a quote - adjust hours for your firm.)`;
 }

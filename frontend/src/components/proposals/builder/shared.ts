@@ -9,7 +9,7 @@ export interface Client {
   contactEmail: string;
   contactName?: string | null;
   companyNumber?: string | null;
-  /** Annual turnover (GBP) — picks the fee benchmark turnover band */
+  /** Annual turnover (GBP) - picks the fee benchmark turnover band */
   turnover?: number | null;
   employeeCount?: number | null;
 }
@@ -39,7 +39,7 @@ export interface Service {
 }
 
 export interface SelectedService extends Service {
-  /** Unique id per proposal line (for UI/editing — never sent as catalogue serviceId) */
+  /** Unique id per proposal line (for UI/editing - never sent as catalogue serviceId) */
   id: string;
   /** Catalogue template id sent to the API as `serviceId` */
   templateId: string;

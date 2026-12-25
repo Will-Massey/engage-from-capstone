@@ -1,6 +1,6 @@
 /**
  * Pure logic for the practice-forms template editor and response viewer.
- * Mirrors the backend zod caps on POST /forms/templates — validation here is
+ * Mirrors the backend zod caps on POST /forms/templates - validation here is
  * a UX courtesy; the server remains authoritative.
  */
 
@@ -78,7 +78,7 @@ export function validateTemplateDraft(draft: TemplateDraft): string[] {
 
 /** Render a stored answer for display: booleans → Yes/No, date fields → en-GB. */
 export function formatAnswer(field: EditableField | undefined, value: unknown): string {
-  if (value === null || value === undefined || value === '') return '—';
+  if (value === null || value === undefined || value === '') return ' - ';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (field?.type === 'date') {
     const d = new Date(String(value));

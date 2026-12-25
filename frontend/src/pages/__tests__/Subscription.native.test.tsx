@@ -22,7 +22,7 @@ const TIERS = {
 
 /**
  * These assertions encode App Store Review Guideline 3.1.1: inside the native
- * shell there must be no route to buy an Engage plan — not a card form, and not
+ * shell there must be no route to buy an Engage plan - not a card form, and not
  * a button or link pointing at one somewhere else. A failure here is a
  * submission blocker, not a cosmetic regression.
  */
@@ -52,7 +52,7 @@ describe('Subscription surface on iOS', () => {
     }
   });
 
-  it('names no price — a price with no plan attached to it is a storefront', () => {
+  it('names no price - a price with no plan attached to it is a storefront', () => {
     for (const markup of [active, none]) {
       expect(markup).not.toContain('£');
       expect(markup).not.toContain('/month');
@@ -61,7 +61,7 @@ describe('Subscription surface on iOS', () => {
   });
 
   it('uses no purchase or link-out language', () => {
-    // Visible copy only — raw markup carries the icon SVG's xmlns, which is not
+    // Visible copy only - raw markup carries the icon SVG's xmlns, which is not
     // a link the user can follow.
     const visibleText = (markup: string) => markup.replace(/<[^>]*>/g, ' ');
     const banned = [

@@ -144,7 +144,7 @@ export default function ProposalWizard() {
         setClients(clientsRes.data || []);
         setAiConfigured(!!aiRes?.data?.configured);
       } catch {
-        toast.error('Failed to load wizard data');
+        toast.error('Could not load wizard data');
       }
     })();
   }, []);
@@ -247,7 +247,7 @@ export default function ProposalWizard() {
   const handleClientCreated = (client: any) => {
     setClients((prev) => [client, ...prev]);
     selectClient(client);
-    toast.success('Client created — loading Clara suggestions');
+    toast.success('Client created - loading Clara suggestions');
   };
 
   const setSectionDecision = (section: FitSection, decision: 'accepted' | 'rejected') => {
@@ -437,10 +437,10 @@ export default function ProposalWizard() {
 
         return id;
       }
-      toast.error(res.error?.message || 'Failed to create proposal');
+      toast.error(res.error?.message || 'Could not create proposal');
       return null;
     } catch (e: any) {
-      toast.error(e.message || 'Failed to create proposal');
+      toast.error(e.message || 'Could not create proposal');
       return null;
     } finally {
       setSaving(false);
@@ -470,7 +470,7 @@ export default function ProposalWizard() {
       toast.success('Proposal sent successfully');
       navigate(`/proposals/${id}`);
     } catch (e: any) {
-      toast.error(e.message || 'Failed to send proposal');
+      toast.error(e.message || 'Could not send proposal');
     } finally {
       setSending(false);
     }
@@ -500,7 +500,7 @@ export default function ProposalWizard() {
           <ul className="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
             {autoFitResult.services.map((s) => (
               <li key={s.serviceId}>
-                <strong>{s.name}</strong> — {formatCurrency(s.displayPrice)} (
+                <strong>{s.name}</strong> - {formatCurrency(s.displayPrice)} (
                 {s.billingFrequency.replace(/_/g, ' ').toLowerCase()})
                 <span className="block text-slate-500">{s.rationale}</span>
               </li>
@@ -533,12 +533,12 @@ export default function ProposalWizard() {
       <div
         key={section}
         className={`rounded-xl border p-4 transition-colors ${
-          decision === 'accepted'
-            ? 'border-green-300 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20'
-            : decision === 'rejected'
-              ? 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 opacity-70'
-              : 'border-primary-200 dark:border-primary-800 bg-white/70 dark:bg-slate-900/50'
-        }`}
+ decision === 'accepted'
+ ? 'border-green-300 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20'
+ : decision === 'rejected'
+ ? 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 opacity-70'
+ : 'border-primary-200 dark:border-primary-800 bg-white/70 dark:bg-slate-900/50'
+ }`}
       >
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-xs font-semibold text-primary-700 dark:text-primary-300">
@@ -547,10 +547,10 @@ export default function ProposalWizard() {
           {decision !== 'pending' && (
             <span
               className={`text-[10px] px-2 py-0.5 rounded-full ${
-                decision === 'accepted'
-                  ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
-                  : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
-              }`}
+ decision === 'accepted'
+ ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
+ : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+ }`}
             >
               {decision === 'accepted' ? 'Accepted' : 'Rejected'}
             </span>
@@ -614,12 +614,12 @@ export default function ProposalWizard() {
               onClick={() => s.id < step && setStep(s.id)}
               disabled={s.id > step}
               className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                step === s.id
-                  ? 'bg-primary-600 text-white'
-                  : s.id < step
-                    ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-200 cursor-pointer hover:bg-primary-200'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-              }`}
+ step === s.id
+ ? 'neu neu-convex shadow-[var(--neon-glow)] text-[var(--neon-ink)]'
+ : s.id < step
+ ? 'neu-pressed cursor-pointer'
+ : 'neu-pressed text-slate-400'
+ }`}
             >
               <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
                 {s.id < step ? <CheckIcon className="h-3 w-3" /> : s.id}
@@ -628,7 +628,7 @@ export default function ProposalWizard() {
             </button>
             {idx < WIZARD_STEPS.length - 1 && (
               <div
-                className={`w-4 sm:w-8 h-0.5 mx-0.5 ${s.id < step ? 'bg-primary-400' : 'bg-slate-200 dark:bg-slate-700'}`}
+                className={`w-4 sm:w-8 h-0.5 mx-0.5 ${s.id < step ? 'bg-[var(--neon)]' : 'bg-slate-200 dark:bg-slate-700'}`}
               />
             )}
           </div>
@@ -674,8 +674,8 @@ export default function ProposalWizard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto">
                   {filteredClients.length === 0 ? (
                     <p className="text-sm text-slate-500 col-span-2 py-8 text-center">
-                      No clients found — create one to continue
-                    </p>
+ No clients found - create one to continue
+ </p>
                   ) : (
                     filteredClients.map((c) => (
                       <button
@@ -683,10 +683,10 @@ export default function ProposalWizard() {
                         type="button"
                         onClick={() => selectClient(c)}
                         className={`text-left rounded-xl border p-4 transition-all hover:border-primary-400 hover:shadow-sm ${
-                          selectedClient?.id === c.id
-                            ? 'border-primary-500 bg-primary-50/50 dark:bg-primary-950/20'
-                            : 'border-slate-200 dark:border-slate-700'
-                        }`}
+ selectedClient?.id === c.id
+ ? 'border-primary-500 bg-primary-50/50 dark:bg-primary-950/20'
+ : 'border-slate-200 dark:border-slate-700'
+ }`}
                       >
                         <p className="font-medium text-slate-900 dark:text-white">{c.name}</p>
                         <p className="text-xs text-slate-500 mt-1">
@@ -740,8 +740,8 @@ export default function ProposalWizard() {
                   {AI_COPILOT.name}&apos;s suggested proposal for {selectedClient.name}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                  Accept or reject each section — nothing is applied without your consent
-                </p>
+ Accept or reject each section - nothing is applied without your consent
+ </p>
               </div>
             </div>
 
@@ -1072,8 +1072,8 @@ export default function ProposalWizard() {
                   </button>
                   {emailApproved && (
                     <span className="text-xs text-green-600 dark:text-green-400 self-center">
-                      Approved — ready to send
-                    </span>
+ Approved - ready to send
+ </span>
                   )}
                 </div>
               </>,
@@ -1123,7 +1123,7 @@ export default function ProposalWizard() {
             {regulatoryAlerts.length > 0 && (
               <div className="text-left p-3 rounded-lg border border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 text-xs text-amber-800 dark:text-amber-200">
                 <strong>Note:</strong> {regulatoryAlerts.length} regulatory alert
-                {regulatoryAlerts.length === 1 ? '' : 's'} flagged — review on the proposal detail
+                {regulatoryAlerts.length === 1 ? '' : 's'} flagged - review on the proposal detail
                 page after sending.
               </div>
             )}

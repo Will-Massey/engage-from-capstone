@@ -38,7 +38,7 @@ const TABS = [
 
 /**
  * Bottom tab bar for the phone chrome. Hidden on the web, and hidden on
- * iPad / large screens where the persistent sidebar replaces it — a tab bar
+ * iPad / large screens where the persistent sidebar replaces it - a tab bar
  * stretched across an iPad is the phone UI at the wrong size.
  */
 export default function NativeTabBar() {

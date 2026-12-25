@@ -109,7 +109,7 @@ export interface ApprovalQueueParams {
   limit?: number;
 }
 
-/** Renewal wizard — GET /api/proposals/renewal-candidates */
+/** Renewal wizard - GET /api/proposals/renewal-candidates */
 export interface RenewalCandidate {
   clientId: string;
   clientName: string;
@@ -177,7 +177,7 @@ export interface BulkRenewalResult {
   };
 }
 
-/** POST /api/proposals/loe-only — route may not be wired; shape matches loeOnlyProposalService */
+/** POST /api/proposals/loe-only - route may not be wired; shape matches loeOnlyProposalService */
 export interface CreateLoeOnlyProposalPayload {
   clientId: string;
   serviceIds: string[];

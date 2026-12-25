@@ -53,9 +53,9 @@ interface FeeBenchmarkChipsProps {
   category?: string;
   /** Selected proposal lines to compare against the market median (R3.2) */
   lines?: BenchmarkServiceLine[];
-  /** Selected client's annual turnover — picks the matching benchmark band */
+  /** Selected client's annual turnover - picks the matching benchmark band */
   clientTurnover?: number | null;
-  /** When false, skip fetching — parent already knows opt-in is off */
+  /** When false, skip fetching - parent already knows opt-in is off */
   enabled?: boolean;
   className?: string;
 }
@@ -169,7 +169,7 @@ export default function FeeBenchmarkChips({
     if ((data.suppressedCategories ?? 0) > 0) {
       return (
         <p className={`text-xs text-slate-500 dark:text-slate-400 ${className}`}>
-          Some categories withheld — need at least {data.kAnonymityMinTenants} contributing
+          Some categories withheld - need at least {data.kAnonymityMinTenants} contributing
           practices.
         </p>
       );

@@ -28,7 +28,7 @@ const StripePaymentForm = ({ priceId, onSuccess, onCancel }: StripePaymentFormPr
       // Create payment method
       const { error: submitError } = await elements.submit();
       if (submitError) {
-        toast.error(submitError.message || 'Payment failed');
+        toast.error(submitError.message || 'Payment could not complete');
         setIsLoading(false);
         return;
       }
@@ -39,7 +39,7 @@ const StripePaymentForm = ({ priceId, onSuccess, onCancel }: StripePaymentFormPr
       });
 
       if (pmError || !paymentMethod) {
-        toast.error(pmError?.message || 'Failed to create payment method');
+        toast.error(pmError?.message || 'Could not create payment method');
         setIsLoading(false);
         return;
       }
@@ -58,7 +58,7 @@ const StripePaymentForm = ({ priceId, onSuccess, onCancel }: StripePaymentFormPr
           );
 
           if (confirmError) {
-            toast.error(confirmError.message || 'Payment confirmation failed');
+            toast.error(confirmError.message || 'Payment confirmation could not complete');
             setIsLoading(false);
             return;
           }
@@ -68,7 +68,7 @@ const StripePaymentForm = ({ priceId, onSuccess, onCancel }: StripePaymentFormPr
         onSuccess();
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create subscription');
+      toast.error(error.message || 'Could not create subscription');
     } finally {
       setIsLoading(false);
     }

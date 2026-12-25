@@ -1,4 +1,4 @@
-/** Zero-token local routing — runs before any LLM call */
+/** Zero-token local routing - runs before any LLM call */
 
 export type QuickIntentResult =
   | { handled: true; message: string; path?: string }

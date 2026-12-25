@@ -37,26 +37,27 @@ const NavItemLink = ({
       end={item.href === '/'}
       onClick={onNavigate}
       title={item.description}
-      className={`group flex items-center min-h-[2.5rem] px-3 py-2 text-sm font-medium rounded-xl border transition-colors duration-150 cursor-pointer ${
-        active
-          ? 'text-emerald-800 dark:text-emerald-200 bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/25 dark:border-emerald-500/30 shadow-sm'
-          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 border-transparent'
-      }`}
+      className={`group relative flex items-center min-h-[2.5rem] px-3 py-2 text-sm font-medium rounded-xl border transition-colors duration-150 cursor-pointer ${
+ active
+ ? 'neu-nav-active neu-state-sink text-slate-900 dark:text-slate-100'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border-transparent'
+ }`}
+      aria-current={active ? 'page' : undefined}
     >
       <item.icon
         className={`mr-2.5 h-5 w-5 flex-shrink-0 transition-colors ${
-          active
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
-        }`}
+ active
+ ? 'text-[var(--neon-ink)]'
+ : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
+ }`}
         aria-hidden
       />
       <span className="truncate flex-1">{item.name}</span>
       {badge != null && badge > 0 && (
         <span
           className={`ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white ${
-            item.href === '/jobs' ? 'bg-rose-500' : 'bg-amber-500'
-          }`}
+ item.href === '/jobs' ? 'bg-rose-500' : 'bg-amber-500'
+ }`}
           aria-label={`${badge} pending`}
         >
           {badge > 99 ? '99+' : badge}
@@ -152,7 +153,7 @@ const SidebarNavItems = ({ pathname, onNavigate }: SidebarNavItemsProps) => {
       <Link
         to={PRIMARY_CREATE.href}
         onClick={onNavigate}
-        className="mx-1 flex items-center justify-center gap-2 w-[calc(100%-0.5rem)] btn-primary py-3 shadow-md shadow-emerald-600/15"
+        className="mx-1 flex items-center justify-center gap-2 w-[calc(100%-0.5rem)] btn-primary py-3"
         data-tour="create-proposal"
       >
         <PlusIcon className="h-5 w-5" aria-hidden />
@@ -165,12 +166,12 @@ const SidebarNavItems = ({ pathname, onNavigate }: SidebarNavItemsProps) => {
           openAi();
           onNavigate?.();
         }}
-        className="mx-1 flex min-h-[2.5rem] items-center justify-center gap-2 w-[calc(100%-0.5rem)] py-2.5 rounded-xl text-sm font-semibold cursor-pointer bg-gradient-to-r from-emerald-600/12 to-teal-500/10 hover:from-emerald-600/20 hover:to-teal-500/15 border border-emerald-400/35 text-emerald-800 dark:text-emerald-200 transition-colors"
+        className="mx-1 flex min-h-[2.5rem] items-center justify-center gap-2 w-[calc(100%-0.5rem)] py-2.5 rounded-xl text-sm font-semibold cursor-pointer neu neu-convex"
       >
         <SparklesIcon className="h-5 w-5" aria-hidden />
         {AI_COPILOT.name}
         <span
-          className={`ml-auto h-2 w-2 rounded-full ${aiConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`}
+          className={`ml-auto h-2 w-2 rounded-full ${aiConfigured ? 'bg-[var(--neon)] shadow-[0_0_8px_var(--neon-soft)]' : 'bg-amber-500'}`}
           title={aiConfigured ? 'Clara ready' : 'Clara needs configuration'}
           aria-hidden
         />

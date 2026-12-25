@@ -34,7 +34,7 @@ export default function RecurringRevenueWidget() {
         const response = (await apiClient.get('/analytics/recurring')) as any;
         if (response.success) setData(response.data);
       } catch {
-        // widget is informational — fail quiet
+        // widget is informational - fail quiet
       } finally {
         setLoading(false);
       }
@@ -115,7 +115,7 @@ export default function RecurringRevenueWidget() {
           }
           hint={
             data.failedLast30Days > 0
-              ? 'Failed recurring payments (30d)'
+              ? 'Recurring payments needing attention (30d)'
               : `${data.unpaidAcceptedCount || 0} accepted unpaid`
           }
           icon={dunning ? <ExclamationTriangleIcon className="h-4 w-4 text-rose-600" /> : undefined}
@@ -151,7 +151,7 @@ export default function RecurringRevenueWidget() {
 
       {data.activeSubscriptions === 0 && mrr === 0 && data.paidLast30DaysPence === 0 && (
         <p className="text-sm text-slate-500">
-          No recurring engagements yet — monthly/quarterly/annual proposal lines create
+          No recurring engagements yet - monthly/quarterly/annual proposal lines create
           subscriptions when the client pays.
         </p>
       )}

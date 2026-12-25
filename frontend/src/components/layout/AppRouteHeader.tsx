@@ -5,7 +5,7 @@ import PageHeader from './PageHeader';
 /**
  * Automatic breadcrumbs from the current path (hidden on dashboard home).
  * Practice pages that own a full page chrome (Jobs, Workload, Letters) only
- * show breadcrumbs — avoids double H1 titles.
+ * show breadcrumbs - avoids double H1 titles.
  */
 const AppRouteHeader = () => {
   const { pathname } = useLocation();
@@ -15,7 +15,7 @@ const AppRouteHeader = () => {
     return null;
   }
 
-  // Pages that render their own H1 — only show breadcrumbs to avoid double titles
+  // Pages that render their own H1 - only show breadcrumbs to avoid double titles
   const ownsChrome =
     pathname === '/jobs' ||
     pathname === '/jobs/workload' ||

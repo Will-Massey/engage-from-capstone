@@ -37,7 +37,7 @@ export function collectSignatureValidationErrors(form: SignatureFormInput): stri
 
 /**
  * The consent sentence shown next to the single checkbox AND stored on the
- * signature record as consentText — it must name every accepted document.
+ * signature record as consentText - it must name every accepted document.
  */
 export function buildCombinedConsentText(
   clientName: string | undefined,

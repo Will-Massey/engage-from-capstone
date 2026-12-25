@@ -17,7 +17,7 @@ const benefits = [
   {
     icon: SparklesIcon,
     title: 'Co-branded onboarding',
-    body: 'Your logo on the client journey — white-label portal and proposal links for Enterprise partners.',
+    body: 'Your logo on the client journey - white-label portal and proposal links for Enterprise partners.',
     tone: 'sky' as const,
   },
   {
@@ -46,7 +46,7 @@ export default function PartnerProgramme() {
               Partner programme
             </h1>
             <p className="mt-2 max-w-lg text-sm text-slate-600 dark:text-slate-300">
-              Refer practices, earn commission, and co-brand the Engage journey — independent of
+              Refer practices, earn commission, and co-brand the Engage journey - independent of
               TaxCalc distribution.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">

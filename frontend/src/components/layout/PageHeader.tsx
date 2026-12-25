@@ -74,7 +74,7 @@ const PageHeader = ({ title, description, breadcrumbs, backTo, actions }: PageHe
               </Link>
             )}
             {title && (
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+              <h1 className="text-xl sm:text-[1.65rem] font-semibold tracking-tight">
                 {title}
               </h1>
             )}

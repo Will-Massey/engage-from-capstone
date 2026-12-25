@@ -20,7 +20,7 @@ export default function LoeOnlyModal({ clientId, clientName, onClose }: LoeOnlyM
   const navigate = useNavigate();
   const [services, setServices] = useState<ServiceOption[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [title, setTitle] = useState(`Letter of engagement — ${clientName}`);
+  const [title, setTitle] = useState(`Letter of engagement - ${clientName}`);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -31,7 +31,7 @@ export default function LoeOnlyModal({ clientId, clientName, onClose }: LoeOnlyM
         const list = (res.data || res || []) as ServiceOption[];
         setServices(Array.isArray(list) ? list : []);
       } catch {
-        toast.error('Failed to load services catalogue');
+        toast.error('Could not load services catalogue');
       } finally {
         setLoading(false);
       }
@@ -60,13 +60,13 @@ export default function LoeOnlyModal({ clientId, clientName, onClose }: LoeOnlyM
       })) as any;
 
       const proposalId = res?.data?.id;
-      toast.success('Engagement letter draft created — no pricing attached');
+      toast.success('Engagement letter draft created - no pricing attached');
       onClose();
       if (proposalId) {
         navigate(`/proposals/${proposalId}`);
       }
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || 'Failed to create engagement letter');
+      toast.error(e?.response?.data?.error?.message || 'Could not create engagement letter');
     } finally {
       setSubmitting(false);
     }

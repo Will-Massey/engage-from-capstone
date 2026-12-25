@@ -51,11 +51,11 @@ By instructing us or accepting our services (including by providing information 
 
 2.1 We are required to comply with the Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (as amended) ("MLR 2017"), the Proceeds of Crime Act 2002 (POCA), and related guidance (including CCAB AML Guidance for the Accountancy Sector).
 
-2.2 We will request and retain identification evidence for you, beneficial owners, and persons acting on your behalf (including electronic database checks). We may make searches of appropriate databases. You agree to provide such information promptly. Failure to do so may prevent us from acting.
+2.2 We will request and retain identification evidence for you, beneficial owners, and persons acting on your behalf (including electronic database checks). We may make searches of appropriate databases. You agree to provide such information promptly. If you do not do so, we may be unable to act.
 
 2.3 We have a statutory duty under POCA s.330 to report suspicions of money laundering or terrorist financing to the National Crime Agency (NCA). We cannot inform you if we make such a report (tipping-off offence). We will not undertake work solely to identify suspicions.
 
-2.4 We comply with the Criminal Finances Act 2017 (corporate offence of failure to prevent facilitation of tax evasion) and the Bribery Act 2010.
+2.4 We comply with the Criminal Finances Act 2017 (corporate offence of not preventing facilitation of tax evasion) and the Bribery Act 2010.
 
 3. YOUR RESPONSIBILITIES
 
@@ -66,7 +66,7 @@ You agree to:
 • Keep proper records (e.g., 5+ years for tax purposes).
 • Ensure any information you supply to HMRC or others is correct.
 
-We will not be liable for any loss arising from incomplete, inaccurate, or misleading information you (or others) provide, or from your failure to act on our advice or reply promptly.
+We will not be liable for any loss arising from incomplete, inaccurate, or misleading information you (or others) provide, or from you not acting on our advice or not replying promptly.
 
 4. USE OF ARTIFICIAL INTELLIGENCE
 
@@ -139,7 +139,7 @@ Services are limited to those expressly set out in the Engagement Letter and Sch
 11.1 We provide services with reasonable care and skill. Our total liability to you (or any third party) for any loss, damage, or claim arising from our engagement is limited to the higher of 5× our fees for the relevant services or the limit of our professional indemnity insurance.
 
 11.2 We exclude liability for:
-• Losses caused by your acts/omissions, incomplete information, or failure to act on advice.
+• Losses caused by your acts/omissions, incomplete information, or not acting on advice.
 • Indirect, consequential, or special losses.
 • Circumstances beyond our reasonable control (force majeure).
 • Any third-party advice or services.

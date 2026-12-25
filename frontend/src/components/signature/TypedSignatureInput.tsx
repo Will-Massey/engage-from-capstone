@@ -21,7 +21,7 @@ const TypedSignatureInput = ({ onSave, onClear, height = 160 }: TypedSignatureIn
   useEffect(() => {
     let cancelled = false;
     // Preload the cursive face so the first render is already styled.
-    // document.fonts is undefined in some test environments — treat as ready.
+    // document.fonts is undefined in some test environments - treat as ready.
     const fonts = (document as { fonts?: FontFaceSet }).fonts;
     if (!fonts) {
       setFontReady(true);

@@ -22,7 +22,7 @@ export default function PaymentCollectionTerms() {
         <ul className="list-disc pl-5 space-y-2">
           <li>You remain the supplier of accountancy services to your client.</li>
           <li>
-            Capstone acts as a commercial collection agent — not as the provider of professional
+            Capstone acts as a commercial collection agent - not as the provider of professional
             services to your client.
           </li>
           <li>
@@ -82,7 +82,7 @@ export default function PaymentCollectionTerms() {
         <h2 className="text-xl font-semibold text-slate-900 dark:text-white">6. Data protection</h2>
         <p>
           Your bank and identity details are collected and held by Stripe during onboarding. We do
-          not store card numbers — card data is handled by Stripe. See our Privacy Policy for
+          not store card numbers - card data is handled by Stripe. See our Privacy Policy for
           subprocessors and retention.
         </p>
       </section>

@@ -1,4 +1,4 @@
-/** Xero/QuickBooks sync settings helpers (R4.1) — pure logic for the Settings panels. */
+/** Xero/QuickBooks sync settings helpers (R4.1) - pure logic for the Settings panels. */
 
 import type {
   UpdateQuickBooksSettingsPayload,
@@ -17,7 +17,7 @@ export const XERO_SYNC_MODE_OPTIONS: XeroSyncModeOption[] = [
     value: 'repeating_draft',
     label: 'Draft repeating invoices',
     description:
-      'On acceptance, create DRAFT repeating invoice templates in Xero for review. Approving them while Stripe also collects the fees will double-bill — use this when Xero is your billing source.',
+      'On acceptance, create DRAFT repeating invoice templates in Xero for review. Approving them while Stripe also collects the fees will double-bill - use this when Xero is your billing source.',
   },
   {
     value: 'paid_invoices',

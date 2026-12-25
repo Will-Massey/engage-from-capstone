@@ -19,7 +19,7 @@ export default function LetterEsignPanel({ letterId, metaJson }: Props) {
       const res = await apiClient.post(`/practice-letters/${letterId}/sign-link`);
       const url = res.data?.data?.url ?? res.data?.url;
       setLink(url);
-      toast.success('Sign link ready — copy it before you leave this page');
+      toast.success('Sign link ready - copy it before you leave this page');
     } catch (e: unknown) {
       const err = e as { response?: { data?: { error?: { message?: string } } } };
       toast.error(err.response?.data?.error?.message || 'Could not create a sign link');
@@ -60,7 +60,7 @@ export default function LetterEsignPanel({ letterId, metaJson }: Props) {
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">E-sign</p>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        Send a link. The client signs in the browser — we do not email it yet.
+        Send a link. The client signs in the browser - we do not email it yet.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button

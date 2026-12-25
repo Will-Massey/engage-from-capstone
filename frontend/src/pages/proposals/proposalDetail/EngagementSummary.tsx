@@ -1,5 +1,5 @@
 /**
- * EngagementSummary — post-sign payment collection status, client engagement
+ * EngagementSummary - post-sign payment collection status, client engagement
  * at-a-glance chips, and the Proposal / Access & Signature tab bar. JSX verbatim
  * from the ProposalDetail monolith; state comes from useProposalDetail().
  */
@@ -20,7 +20,7 @@ const paymentStatusConfig: Record<string, { label: string; color: string; bg: st
   PENDING: { label: 'Pending setup', color: 'text-amber-800', bg: 'bg-amber-100' },
   ACTIVE: { label: 'Mandate active', color: 'text-emerald-800', bg: 'bg-emerald-100' },
   PAID: { label: 'Paid', color: 'text-emerald-800', bg: 'bg-emerald-100' },
-  FAILED: { label: 'Failed', color: 'text-red-800', bg: 'bg-red-100' },
+  FAILED: { label: 'Needs attention', color: 'text-red-800', bg: 'bg-red-100' },
   CANCELLED: { label: 'Cancelled', color: 'text-slate-700', bg: 'bg-slate-100' },
   SKIPPED: { label: 'Skipped by client', color: 'text-slate-600', bg: 'bg-slate-100' },
 };

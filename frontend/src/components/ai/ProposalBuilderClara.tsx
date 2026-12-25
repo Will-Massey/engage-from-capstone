@@ -212,7 +212,7 @@ export default function ProposalBuilderClara({
         </div>
         <p className="text-xs text-slate-600 dark:text-slate-400 mb-3">
           Co-pilot for <span className="font-medium">{clientName}</span>
-          {step === 2 ? ' — services' : step === 3 ? ' — review before send' : ''}
+          {step === 2 ? ' - services' : step === 3 ? ' - review before send' : ''}
         </p>
 
         {step === 2 && (
@@ -267,7 +267,7 @@ export default function ProposalBuilderClara({
               {titleSuggestion && (
                 <div className="space-y-2">
                   <p className="text-[10px] uppercase tracking-wide text-primary-600 dark:text-primary-400 font-medium">
-                    Suggested title — review before applying
+                    Suggested title - review before applying
                   </p>
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-100 rounded-lg bg-white/80 dark:bg-slate-900/60 p-3 border border-primary-100 dark:border-primary-900">
                     {titleSuggestion}
@@ -299,7 +299,7 @@ export default function ProposalBuilderClara({
 
             <AiPanel
               title="Cover letter"
-              description="Template loads automatically — ask Clara only to revise your draft"
+              description="Template loads automatically - ask Clara only to revise your draft"
               configured={configured}
               loading={coverLoading}
               onAction={onDraftCoverLetter}

@@ -8,9 +8,9 @@ export const AI_COPILOT = {
   tagline: 'Your Engage proposal co-pilot',
   productLabel: 'Engage Assistant',
   welcomeMessage:
-    "Hi, I'm Clara — your Engage proposal co-pilot. I can suggest services, draft cover letters, check proposal health, and help with follow-ups. Try a quick action below or ask me a short question.",
+    "Hi, I'm Clara - your Engage proposal co-pilot. I can suggest services, draft cover letters, check proposal health, and help with follow-ups. Try a quick action below or ask me a short question.",
   unavailableMessage:
-    "Clara isn't available right now. Your practice administrator can enable the assistant in server settings — quick navigation still works below.",
+    "Clara isn't available right now. Your practice administrator can enable the assistant in server settings - quick navigation still works below.",
   offlineSubtitle: 'Temporarily unavailable',
   onlineSubtitle: 'Ready to help',
   askPlaceholder: 'Ask Clara anything about proposals…',
@@ -20,5 +20,5 @@ export const AI_COPILOT = {
 } as const;
 
 export function copilotUnavailableToast() {
-  return `${AI_COPILOT.name} isn't available — ask your administrator to enable the Engage assistant.`;
+  return `${AI_COPILOT.name} isn't available - ask your administrator to enable the Engage assistant.`;
 }

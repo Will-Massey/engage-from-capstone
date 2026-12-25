@@ -177,7 +177,7 @@ export default function FirmInbox() {
           setSelectedMail((prev) => (prev ? page.find((m) => m.id === prev.id) || prev : null));
         }
       } catch (e: any) {
-        setError(e?.response?.data?.error?.message || e?.message || 'Failed to load mailbox');
+        setError(e?.response?.data?.error?.message || e?.message || 'Could not load mailbox');
         if (!append) setMessages([]);
       } finally {
         if (append) setLoadingMore(false);
@@ -252,7 +252,7 @@ export default function FirmInbox() {
       setItems(data?.items || []);
       setSummary(data?.summary || { emailLast7d: 0, portalLast7d: 0, shown: 0 });
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Failed to load inbox');
+      setError(e?.response?.data?.error?.message || e?.message || 'Could not load inbox');
       setItems([]);
     } finally {
       setLoading(false);
@@ -278,7 +278,7 @@ export default function FirmInbox() {
   }, [channel, loadConnection, loadUnreadCount, loadAiDrafts]);
 
   // Auto-sync once per mailbox visit when it opens empty. Failures are
-  // swallowed here (no toast loop) — the health banner picks up the
+  // swallowed here (no toast loop) - the health banner picks up the
   // resulting lastSyncOk/lastSyncError from the connection reload below.
   const autoSyncedRef = useRef(false);
   useEffect(() => {
@@ -308,7 +308,7 @@ export default function FirmInbox() {
       const res = (await apiClient.post('/comms/mailbox/sync', {})) as any;
       setSyncMsg(res?.message || res?.data?.message || 'Synced');
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Sync failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Sync could not complete');
     } finally {
       setSyncing(false);
       await Promise.all([fetchMessages(), loadConnection(), loadUnreadCount()]);
@@ -320,7 +320,7 @@ export default function FirmInbox() {
 
     // If the composer is holding an edited AI draft for this conversation,
     // sending must go through the approve endpoint (with the edited text)
-    // so the draft row is marked decided — never the plain send endpoint,
+    // so the draft row is marked decided - never the plain send endpoint,
     // which never touches the draft and lets it resurface. The conversation
     // check guards an abandoned edit from attaching itself to whatever
     // thread happens to be selected when the user eventually hits send.
@@ -333,7 +333,7 @@ export default function FirmInbox() {
         })) as any;
         const data = res?.data ?? res;
         if (data?.sent === false) {
-          setError(data?.error || 'Approved but the send failed');
+          setError(data?.error || 'Approved but the send could not complete');
         } else {
           setSyncMsg('Reviewed reply sent');
           setEditingDraftId(null);
@@ -342,7 +342,7 @@ export default function FirmInbox() {
         }
         await Promise.all([loadAiDrafts(), fetchMessages(), refreshThread(selectedMail.id)]);
       } catch (e: any) {
-        // The approve call itself failed — most commonly a colleague already
+        // The approve call itself failed - most commonly a colleague already
         // decided this draft in a shared mailbox (409). Refetch the drafts
         // rather than trusting the stale local copy: if this draft is no
         // longer pending, the edit can never be safely resent through
@@ -355,9 +355,9 @@ export default function FirmInbox() {
           setEditingDraftId(null);
           setReplyBody('');
           setReplyCc('');
-          setError('Someone else already handled this reply — your edit was not sent.');
+          setError('Someone else already handled this reply - your edit was not sent.');
         } else {
-          setError(e?.response?.data?.error?.message || e?.message || 'Send failed');
+          setError(e?.response?.data?.error?.message || e?.message || 'Send could not complete');
         }
       } finally {
         setSending(false);
@@ -366,7 +366,7 @@ export default function FirmInbox() {
     }
 
     // The DTO's from/to fields are flattened display strings (e.g. "Emma
-    // Wilson Design Studio <emma@ewdesign.co.uk>"), not bare addresses —
+    // Wilson Design Studio <emma@ewdesign.co.uk>"), not bare addresses  - 
     // /mailbox/send's z.string().email() 400s on those, so replies never
     // sent. Extract the bare address before posting.
     const to = extractEmailAddress(
@@ -391,7 +391,7 @@ export default function FirmInbox() {
       setReplyCc('');
       await Promise.all([fetchMessages(), refreshThread(selectedMail.id)]);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Send failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Send could not complete');
     } finally {
       setSending(false);
     }
@@ -402,7 +402,7 @@ export default function FirmInbox() {
     try {
       const res = (await apiClient.post(`/comms/mailbox/ai-drafts/${draftId}/approve`, {})) as any;
       const data = res?.data ?? res;
-      if (data?.sent === false) setError(data?.error || 'Approved but the send failed');
+      if (data?.sent === false) setError(data?.error || 'Approved but the send could not complete');
       else setSyncMsg('Suggested reply sent');
       await Promise.all([
         loadAiDrafts(),
@@ -410,7 +410,7 @@ export default function FirmInbox() {
         ...(selectedMail ? [refreshThread(selectedMail.id)] : []),
       ]);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Approve failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Approve could not complete');
     } finally {
       setAiDraftBusy(false);
     }
@@ -431,7 +431,7 @@ export default function FirmInbox() {
       await apiClient.post(`/comms/mailbox/ai-drafts/${draftId}/dismiss`, {});
       await loadAiDrafts();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Dismiss failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Dismiss could not complete');
     } finally {
       setAiDraftBusy(false);
     }
@@ -439,7 +439,7 @@ export default function FirmInbox() {
 
   async function handleCompose() {
     // compose.to is free-typed, so it can carry the same "Name <email>" trap
-    // if a user pastes a display-form address — run it through the same
+    // if a user pastes a display-form address - run it through the same
     // extractor as the reply path rather than trusting it's already bare.
     const to = extractEmailAddress(compose.to);
     if (!to || !compose.subject.trim() || !compose.body.trim()) return;
@@ -457,7 +457,7 @@ export default function FirmInbox() {
       setComposeOpen(false);
       await fetchMessages();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Send failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Send could not complete');
     } finally {
       setSending(false);
     }
@@ -489,7 +489,7 @@ export default function FirmInbox() {
     setMailContext(null);
     setReplyCc('');
     // An in-progress AI-draft edit must never carry over to a different
-    // conversation — drop both the editing flag and the composer text it
+    // conversation - drop both the editing flag and the composer text it
     // was holding so it can't be sent, unlabelled, against the wrong thread.
     if (editingDraftId) {
       setEditingDraftId(null);
@@ -588,7 +588,7 @@ export default function FirmInbox() {
             )}
           </h1>
           <p className="mt-0.5 max-w-xl text-sm text-slate-500">
-            Two-way mailbox — reply in-thread, sync Gmail/M365, or use local threads until OAuth is
+            Two-way mailbox - reply in-thread, sync Gmail/M365, or use local threads until OAuth is
             connected.
           </p>
         </div>
@@ -657,7 +657,7 @@ export default function FirmInbox() {
             <>
               <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden />
               <span>
-                Local / platform mode — connect <strong>Gmail</strong> or{' '}
+                Local / platform mode - connect <strong>Gmail</strong> or{' '}
                 <strong>Microsoft 365</strong> in Settings for live two-way sync.
               </span>
             </>
@@ -943,7 +943,7 @@ export default function FirmInbox() {
                               await fetchMessages();
                               await openMail({ ...selectedMail, clientId: linkClientId });
                             } catch (e: any) {
-                              setError(e?.message || 'Link failed');
+                              setError(e?.message || 'Link could not complete');
                             }
                           }}
                         >
@@ -986,7 +986,7 @@ export default function FirmInbox() {
                               );
                               setSyncMsg('Portal task created from email');
                             } catch (e: any) {
-                              setError(e?.message || 'Task failed');
+                              setError(e?.message || 'Task could not complete');
                             }
                           }}
                         >
@@ -1004,7 +1004,7 @@ export default function FirmInbox() {
                                 );
                                 setSyncMsg(`Form assigned: ${formTemplates[0].name}`);
                               } catch (e: any) {
-                                setError(e?.message || 'Assign failed');
+                                setError(e?.message || 'Assign could not complete');
                               }
                             }}
                           >

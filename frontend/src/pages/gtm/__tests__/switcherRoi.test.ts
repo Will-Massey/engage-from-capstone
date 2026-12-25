@@ -25,7 +25,7 @@ describe('calculateSwitcherRoi', () => {
         engagerPerClient: 9,
         engageMonthly: 149,
       }).paybackWeeks
-    ).toBe('—');
+    ).toBe(' - ');
   });
 });
 

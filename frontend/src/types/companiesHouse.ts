@@ -1,4 +1,4 @@
-/** Companies House API types — aligned with backend routes and enrichment service. */
+/** Companies House API types - aligned with backend routes and enrichment service. */
 
 import type { AiCompaniesHouseContext } from './ai';
 

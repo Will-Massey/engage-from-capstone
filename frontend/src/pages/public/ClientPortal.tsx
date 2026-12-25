@@ -187,7 +187,7 @@ function ProposalCard({
   const canView = proposal.canView;
   const isActionable = proposal.status === 'SENT' || proposal.status === 'VIEWED';
 
-  // Calculate monthly equivalent (one-offs excluded — shown separately below)
+  // Calculate monthly equivalent (one-offs excluded - shown separately below)
   const monthlyEquivalent = proposal.services.reduce(
     (sum: number, s) =>
       sum + monthlyEquivalentFor(s.grossTotal || 0, s.billingFrequency || 'MONTHLY'),
@@ -226,7 +226,7 @@ function ProposalCard({
         navigate(response.data.viewPath);
       }
     } catch {
-      // Link unavailable or expired — leave the card as-is
+      // Link unavailable or expired - leave the card as-is
     } finally {
       setIsOpening(false);
     }
@@ -393,7 +393,7 @@ export default function ClientPortal() {
         if (response.success) {
           setPortalData(response.data);
         } else {
-          setError('Failed to load portal');
+          setError('Could not load portal');
         }
         setIsLoading(false);
       } catch (err: any) {
@@ -514,7 +514,7 @@ export default function ClientPortal() {
       )) as any;
       const sub = res?.data?.submission ?? res?.submission;
       setFormSubmittedAt(sub?.submittedAt || new Date().toISOString());
-      setFormMsg('Thank you — your records pack answers were sent to the practice.');
+      setFormMsg('Thank you - your records pack answers were sent to the practice.');
     } catch (e: any) {
       setFormMsg(e?.message || 'Could not submit form');
     } finally {
@@ -543,9 +543,9 @@ export default function ClientPortal() {
       // refresh portal
       const response = (await apiClient.get(`/proposals/portal/${token}`)) as any;
       if (response.success) setPortalData(response.data);
-      setUploadMsg('File uploaded — thank you.');
+      setUploadMsg('File uploaded - thank you.');
     } catch (e: any) {
-      setUploadMsg(e?.message || 'Upload failed');
+      setUploadMsg(e?.message || 'Upload could not complete');
     } finally {
       setUploading(false);
     }
@@ -553,7 +553,7 @@ export default function ClientPortal() {
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] dark:bg-slate-900">
-      {/* Header — soft metal chrome */}
+      {/* Header - soft metal chrome */}
       <header className="metal-tile metal-tile--soft sticky top-0 z-10 rounded-none border-x-0 border-t-0">
         <span className="metal-specular" aria-hidden />
         <div className="relative z-[1] mx-auto max-w-5xl px-4 py-4 sm:px-6">
@@ -593,7 +593,7 @@ export default function ClientPortal() {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        {/* 3 things for you — clearance portal home */}
+        {/* 3 things for you - clearance portal home */}
         {threeThings.length > 0 && (
           <section className="mb-8 overflow-hidden rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm dark:border-emerald-900 dark:from-emerald-950/40 dark:to-slate-900">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">
@@ -603,7 +603,7 @@ export default function ClientPortal() {
               {threeThings.length} thing{threeThings.length === 1 ? '' : 's'} to finish
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              {practice.name} is waiting on these — complete them here securely.
+              {practice.name} is waiting on these - complete them here securely.
             </p>
             <ol className="mt-4 space-y-2">
               {threeThings.map((item, i) => (
@@ -668,7 +668,7 @@ export default function ClientPortal() {
           </div>
         </div>
 
-        {/* Portal OS — tasks + messages */}
+        {/* Portal OS - tasks + messages */}
         <div className="mb-10 grid gap-4 lg:grid-cols-2">
           <div className="metal-tile metal-tile--soft p-5">
             <span className="metal-specular" aria-hidden />
@@ -678,7 +678,7 @@ export default function ClientPortal() {
                 Tasks from {practice.name}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Tick items off as you complete them — your accountant sees progress live.
+                Tick items off as you complete them - your accountant sees progress live.
               </p>
               <ul className="mt-4 max-h-64 space-y-2 overflow-y-auto">
                 {portalTasks.length === 0 && (
@@ -770,7 +770,7 @@ export default function ClientPortal() {
                 Talk to {practice.name}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Secure thread — not email. Staff see this in the firm inbox and client Comms tab.
+                Secure thread - not email. Staff see this in the firm inbox and client Comms tab.
               </p>
               <ul className="mt-4 max-h-48 space-y-2 overflow-y-auto">
                 {portalMessages.length === 0 && (
@@ -826,7 +826,7 @@ export default function ClientPortal() {
           </div>
         </div>
 
-        {/* Onboarding Journey teaser — ties the new automated touchpoint workflow into the client portal */}
+        {/* Onboarding Journey teaser - ties the new automated touchpoint workflow into the client portal */}
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -843,14 +843,14 @@ export default function ClientPortal() {
           </div>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             You’ll receive timely emails at each stage of working with {practice.name}. No need to
-            chase — we’ll guide you.
+            chase - we’ll guide you.
           </p>
         </motion.div>
 
         <div className="metal-tile metal-tile--soft metal-tile--mint mb-8 p-4 text-sm text-slate-600 dark:text-slate-300">
           <span className="metal-specular" aria-hidden />
           <p className="relative z-[1]">
-            Secure client hub — proposals, delivery progress, and document exchange with{' '}
+            Secure client hub - proposals, delivery progress, and document exchange with{' '}
             <strong className="text-slate-800 dark:text-white">{practice.name}</strong>.
           </p>
         </div>
@@ -864,7 +864,7 @@ export default function ClientPortal() {
                 Forms to complete
               </h2>
               <p className="text-sm text-slate-500">
-                Secure questionnaires from {practice.name} — your answers go straight to the team.
+                Secure questionnaires from {practice.name} - your answers go straight to the team.
               </p>
             </div>
             {assignedForms.map((af) => {
@@ -1175,7 +1175,7 @@ export default function ClientPortal() {
                 Documents requested
               </h2>
               <p className="text-xs text-slate-500">
-                {practice.name} has asked for the documents below — upload each one and the list
+                {practice.name} has asked for the documents below - upload each one and the list
                 ticks itself off.
               </p>
             </div>

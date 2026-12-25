@@ -50,7 +50,7 @@ function statusTone(status: CeStatus): 'success' | 'info' | 'warning' | 'neutral
 
 /**
  * Partner due-diligence pack. Headings stable for e2e:
- * "Trust & UK residency", "Cyber Essentials — prep map"
+ * "Trust & UK residency", "Cyber Essentials - prep map"
  */
 export default function TrustPack() {
   const remaining = countCeRemaining();
@@ -69,7 +69,7 @@ export default function TrustPack() {
               Trust &amp; UK residency
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Cyber Essentials preparation and a UK residency story you can show a partner — without
+              Cyber Essentials preparation and a UK residency story you can show a partner - without
               claiming a certificate or UK-only hosting we do not have.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -113,7 +113,7 @@ export default function TrustPack() {
             Tenant isolation
           </p>
           <p className="relative z-[1] mt-1 text-xs text-slate-500">
-            Every query scoped by tenant — multi-practice ready.
+            Every query scoped by tenant - multi-practice ready.
           </p>
         </article>
         <article className="metal-tile metal-tile--sky p-4">
@@ -143,7 +143,7 @@ export default function TrustPack() {
           <div className="flex items-center gap-2">
             <ShieldCheckIcon className="h-5 w-5 text-emerald-600" aria-hidden />
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Cyber Essentials — prep map
+              Cyber Essentials - prep map
             </h2>
           </div>
           <StatusChip tone="warning">Not a certificate</StatusChip>
@@ -244,11 +244,11 @@ export default function TrustPack() {
           <ul className="mt-3 space-y-2 text-sm text-slate-700 dark:text-slate-200">
             <li className="flex gap-2">
               <DocumentCheckIcon className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
-              Proposal Audit tab — signature certificate PDF + JSON (hash, IP, UA, consent)
+              Proposal Audit tab - signature certificate PDF + JSON (hash, IP, UA, consent)
             </li>
             <li className="flex gap-2">
               <ClockIcon className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
-              Public status page — component health for sales &amp; clients
+              Public status page - component health for sales &amp; clients
             </li>
             <li className="flex gap-2">
               <LockClosedIcon className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
@@ -280,7 +280,7 @@ export default function TrustPack() {
           </a>
         </p>
         <p className="mt-2 text-2xs text-slate-400">
-          Practice builds use mock AccountFlow mesh — production AF is never contacted until
+          Practice builds use mock AccountFlow mesh - production AF is never contacted until
           explicit cutover.
         </p>
       </div>

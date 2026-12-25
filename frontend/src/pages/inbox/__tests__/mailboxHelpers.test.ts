@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 // happy-dom's DOM implementation doesn't support DOMPurify's traversal well
 // enough to exercise real sanitization in this test environment (it silently
 // stops stripping tags DOMPurify strips fine in an actual browser), so this
-// mocks the library to verify sanitizeMailHtml's own logic — the null-input
+// mocks the library to verify sanitizeMailHtml's own logic - the null-input
 // short-circuit and delegating to DOMPurify.sanitize with the right allowlist.
 const sanitizeMock = vi.fn((html: string, _opts?: unknown) => `sanitized:${html}`);
 vi.mock('dompurify', () => ({
@@ -31,7 +31,7 @@ describe('sanitizeMailHtml', () => {
         ALLOWED_ATTR: expect.arrayContaining(['href', 'class']),
       })
     );
-    // The allowlist must not include script/iframe/img — that's what keeps this safe.
+    // The allowlist must not include script/iframe/img - that's what keeps this safe.
     const [, opts] = sanitizeMock.mock.calls[0] as [string, { ALLOWED_TAGS: string[] }];
     expect(opts.ALLOWED_TAGS).not.toContain('script');
     expect(opts.ALLOWED_TAGS).not.toContain('iframe');
@@ -99,13 +99,13 @@ describe('formatSyncHealth', () => {
     ).toEqual({ tone: 'neutral', message: 'Not yet synced' });
   });
 
-  it('reports a warning with the error when the last sync failed', () => {
+  it('reports a warning with the error when the last sync could not complete', () => {
     const result = formatSyncHealth(
       { lastSyncAt: '2026-08-06T11:00:00.000Z', lastSyncOk: false, lastSyncError: 'Token expired' },
       now
     );
     expect(result.tone).toBe('warning');
-    expect(result.message).toBe('Sync failing: Token expired — reconnect in Settings → Email');
+    expect(result.message).toBe('Sync needs attention: Token expired - reconnect in Settings → Email');
   });
 
   it('omits the colon when there is no error message', () => {
@@ -113,7 +113,7 @@ describe('formatSyncHealth', () => {
       { lastSyncAt: '2026-08-06T11:00:00.000Z', lastSyncOk: false, lastSyncError: null },
       now
     );
-    expect(result.message).toBe('Sync failing');
+    expect(result.message).toBe('Sync needs attention');
   });
 
   /**
@@ -123,7 +123,7 @@ describe('formatSyncHealth', () => {
    * wasted the practice's time and taught them to distrust the banner. Only
    * offer the reconnect when the error actually looks like an auth problem.
    */
-  it('offers reconnecting only when the failure looks like an auth problem', () => {
+  it('offers reconnecting only when the problem looks like an auth problem', () => {
     const authErrors = [
       'Token expired',
       'invalid_grant',
@@ -135,7 +135,7 @@ describe('formatSyncHealth', () => {
         { lastSyncAt: '2026-08-06T11:00:00.000Z', lastSyncOk: false, lastSyncError: err },
         now
       );
-      expect(result.message).toBe(`Sync failing: ${err} — reconnect in Settings → Email`);
+      expect(result.message).toBe(`Sync needs attention: ${err} - reconnect in Settings → Email`);
     }
   });
 

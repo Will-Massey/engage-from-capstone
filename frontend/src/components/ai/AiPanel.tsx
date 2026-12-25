@@ -100,7 +100,7 @@ export function AiDraftPreview({
             <span className="inline-block w-1 h-3 bg-primary-600 animate-pulse ml-0.5" />
           </>
         ) : (
-          'Draft from Clara — review before using'
+          'Draft from Clara - review before using'
         )}
       </p>
       <div className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap max-h-48 overflow-y-auto rounded-lg bg-white/80 dark:bg-slate-900/60 p-3 border border-primary-100 dark:border-primary-900">
@@ -146,7 +146,7 @@ export function AiDraftPreview({
 
       {isStreaming && (
         <p className="text-[10px] text-primary-500 dark:text-primary-400">
-          Live preview — you can Apply at any time or wait for Clara to finish.
+          Live preview - you can Apply at any time or wait for Clara to finish.
         </p>
       )}
       {showActions && onDiscard && (

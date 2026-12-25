@@ -3,14 +3,14 @@ import { ENGAGE_TIERS } from './packagingValue';
 export const ONE_PAGER_HEADLINE = 'Engager runs the job. Engage wins it, signs it, and collects.';
 
 export const ONE_PAGER_PROBLEM =
-  'TaxCalc Engager is a strong practice board. Cash and AI sit in partner add-ons, and the story still points you at TaxCalc. Engage is the money loop plus Clara — independent of that stack.';
+  'TaxCalc Engager is a strong practice board. Cash and AI sit in partner add-ons, and the story still points you at TaxCalc. Engage is the money loop plus Clara - independent of that stack.';
 
 export const ONE_PAGER_LOOP = ['Win', 'Sign', 'Collect', 'Deliver', 'Renew'] as const;
 
 export const ONE_PAGER_DIFFERENTIATORS = [
   {
     title: 'Collect at sign',
-    line: 'UK cards via Stripe. The practice pays Stripe (about 1.5% + 20p) plus a 0.25% platform fee. BACS Direct Debit is coming soon — we do not pretend a bank-debit rail is live.',
+    line: 'UK cards via Stripe. The practice pays Stripe (about 1.5% + 20p) plus a 0.25% platform fee. BACS Direct Debit is coming soon - we do not pretend a bank-debit rail is live.',
   },
   {
     title: 'Clara drafts, never sends',
@@ -50,7 +50,7 @@ export function formatEngageLadder(): string {
 
 /** Plain-text leave-behind for email or paste into a partner note. */
 export function formatCompetitorOnePager(): string {
-  const diffs = ONE_PAGER_DIFFERENTIATORS.map((d) => `• ${d.title} — ${d.line}`).join('\n');
+  const diffs = ONE_PAGER_DIFFERENTIATORS.map((d) => `• ${d.title} - ${d.line}`).join('\n');
   const rows = ONE_PAGER_ROWS.map(
     (r) => `• ${r.capability}: Engager ${r.engager} · Engage ${r.engage}`
   ).join('\n');
@@ -68,6 +68,6 @@ ${rows}
 
 Pack: ${formatEngageLadder()} / month. Do not race to £9/client.
 
-Next: ${ONE_PAGER_CTA} — 12-minute walkthrough on the battle card (Partner kit).
-Illustrative only — not a quote. Clara never sends. We do not claim Cyber Essentials certified or UK-only hosting.`;
+Next: ${ONE_PAGER_CTA} - 12-minute walkthrough on the battle card (Partner kit).
+Illustrative only - not a quote. Clara never sends. We do not claim Cyber Essentials certified or UK-only hosting.`;
 }

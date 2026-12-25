@@ -143,7 +143,7 @@ describe('tokensFromAuthResponse', () => {
 describe('retryOnTransientFailure', () => {
   // The bug this guards: launching against a cold-starting Render API used to
   // read as a rejected session, signing the user out and wiping their tokens.
-  it('retries a network failure and succeeds', async () => {
+  it('retries a network problem and succeeds', async () => {
     const call = vi
       .fn()
       .mockRejectedValueOnce({ code: 'NETWORK_ERROR' })
@@ -154,12 +154,12 @@ describe('retryOnTransientFailure', () => {
     expect(call).toHaveBeenCalledTimes(3);
   });
 
-  it('retries a 5xx, which is the server failing rather than answering', async () => {
+  it('retries a 5xx, which is the server needs attention rather than answering', async () => {
     const call = vi.fn().mockRejectedValueOnce({ status: 503 }).mockResolvedValue('ok');
     await expect(retryOnTransientFailure(call, 3, 0)).resolves.toBe('ok');
   });
 
-  it('does NOT retry an auth rejection — that is a real answer', async () => {
+  it('does NOT retry an auth rejection - that is a real answer', async () => {
     const call = vi.fn().mockRejectedValue({ code: 'UNAUTHORIZED', status: 401 });
     await expect(retryOnTransientFailure(call, 3, 0)).rejects.toMatchObject({ status: 401 });
     expect(call).toHaveBeenCalledTimes(1);

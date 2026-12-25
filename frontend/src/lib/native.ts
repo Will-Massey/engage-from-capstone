@@ -25,7 +25,7 @@ export function nativePortalPath(token: string): string {
 }
 
 /**
- * Initialise native plugins — safe to call on web (no-ops when plugins unavailable).
+ * Initialise native plugins - safe to call on web (no-ops when plugins unavailable).
  */
 export async function initNativeShell(): Promise<void> {
   if (!isNativeApp()) return;

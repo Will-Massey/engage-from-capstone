@@ -164,7 +164,7 @@ describe('api axios interceptors', () => {
       });
       mock.onPost('/auth/refresh').reply(401, {
         success: false,
-        error: { code: 'INVALID_REFRESH_TOKEN', message: 'Refresh failed' },
+        error: { code: 'INVALID_REFRESH_TOKEN', message: 'Refresh could not complete' },
       });
 
       await expect(api.get('/proposals')).rejects.toMatchObject({

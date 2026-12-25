@@ -1,5 +1,5 @@
 /**
- * Shared AML status badge styling — used by the client AML panel and the
+ * Shared AML status badge styling - used by the client AML panel and the
  * proposal detail header when the AML send gate is enabled.
  */
 
@@ -8,7 +8,7 @@ export const AML_STATUS_LABELS: Record<string, string> = {
   PENDING: 'Pending',
   CLEAR: 'Clear',
   REFER: 'Refer',
-  FAILED: 'Failed',
+  FAILED: 'Needs attention',
 };
 
 export const AML_STATUS_COLOURS: Record<string, string> = {

@@ -8,7 +8,7 @@ import { isNativeApp } from './lib/native';
 import { nativeSessionReady, retryOnTransientFailure } from './lib/nativeSession';
 import NativeDeepLinkBridge from './components/layout/NativeDeepLinkBridge';
 
-// Layouts (kept eager — lightweight shells shared across routes)
+// Layouts (kept eager - lightweight shells shared across routes)
 import DashboardLayout from './components/layout/DashboardLayout';
 import AuthLayout from './components/layout/AuthLayout';
 import { PageSuspense } from './components/layout/PageSuspense';
@@ -721,7 +721,7 @@ function App() {
         return;
       }
 
-      // Native restores from persisted bearer tokens, not cookies — the first
+      // Native restores from persisted bearer tokens, not cookies - the first
       // request must not go out before they are loaded.
       const native = isNativeApp();
       if (native) await nativeSessionReady();
@@ -731,7 +731,7 @@ function App() {
       try {
         // The API is a Render service that cold-starts. On the web a slow first
         // response just delays the page, but on a phone the launch request is
-        // the session check — treating a timeout as a rejection would sign the
+        // the session check - treating a timeout as a rejection would sign the
         // user out (and wipe their stored refresh token) for a network blip.
         // Retry transient failures; only a real auth rejection ends the session.
         const response = (await (native

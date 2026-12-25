@@ -78,7 +78,7 @@ const Login = () => {
       const message =
         err && typeof err === 'object' && 'message' in err
           ? String((err as { message?: string }).message)
-          : 'Sign-in failed. Please check your email and password.';
+          : 'Sign-in could not complete. Please check your email and password.';
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -112,7 +112,7 @@ const Login = () => {
       const message =
         err && typeof err === 'object' && 'message' in err
           ? String((err as { message?: string }).message)
-          : 'Verification failed. Please try again.';
+          : 'Verification could not complete. Please try again.';
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -344,8 +344,8 @@ const Login = () => {
       </form>
 
       {import.meta.env.DEV && (
-        <div className="mt-6 p-4 bg-primary-50 rounded-lg border border-primary-100">
-          <p className="text-sm text-primary-800">
+        <div className="neu-pressed mt-6 p-4 rounded-lg">
+          <p className="text-sm">
             <strong>Demo credentials:</strong>
             <br />
             Email: admin@demo.practice

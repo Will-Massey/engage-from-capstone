@@ -108,7 +108,7 @@ export default function CompetitorOnePager() {
         </div>
       </div>
       <p className="border-t border-slate-200 px-6 py-2 text-[10px] leading-relaxed text-slate-500 dark:border-slate-800 sm:px-8">
-        Illustrative only — not a quote. Clara never sends. We do not claim Cyber Essentials
+        Illustrative only - not a quote. Clara never sends. We do not claim Cyber Essentials
         certified or UK-only hosting.
       </p>
     </section>

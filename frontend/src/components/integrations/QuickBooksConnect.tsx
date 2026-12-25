@@ -24,7 +24,7 @@ interface QuickBooksStatus {
 
 const QuickBooksConnect = () => {
   // Connect/disconnect/import are all authorize('ADMIN','PARTNER','MANAGER')
-  // on the backend (quickbooks.ts) — mirror it here so a SENIOR sees the
+  // on the backend (quickbooks.ts) - mirror it here so a SENIOR sees the
   // read-only status instead of buttons that 403.
   const canManage = isApprover(useAuthStore((s) => s.user?.role));
   const [status, setStatus] = useState<QuickBooksStatus | null>(null);
@@ -59,7 +59,7 @@ const QuickBooksConnect = () => {
     const error = urlParams.get('error');
 
     if (error && provider === 'quickbooks') {
-      toast.error(`QuickBooks connection failed: ${error}`);
+      toast.error(`QuickBooks connection did not complete: ${error}`);
       window.history.replaceState({}, document.title, '/integrations');
       return;
     }
@@ -78,10 +78,10 @@ const QuickBooksConnect = () => {
       if (response.success && response.data?.url) {
         window.location.href = response.data.url;
       } else {
-        toast.error('Failed to get QuickBooks authorisation URL');
+        toast.error('Could not get QuickBooks authorisation URL');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to start QuickBooks connection');
+      toast.error(error.response?.data?.error?.message || 'Could not start QuickBooks connection');
     } finally {
       setIsConnecting(false);
     }
@@ -95,7 +95,7 @@ const QuickBooksConnect = () => {
         setStatus({ connected: false, configured: status?.configured ?? false });
       }
     } catch {
-      toast.error('Failed to disconnect QuickBooks');
+      toast.error('Could not disconnect QuickBooks');
     }
   };
 
@@ -114,7 +114,7 @@ const QuickBooksConnect = () => {
         setPaymentAccountId(response.data?.paymentAccountId ?? paymentAccountId);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to save QuickBooks settings');
+      toast.error(error.response?.data?.error?.message || 'Could not save QuickBooks settings');
     } finally {
       setIsSavingSettings(false);
     }
@@ -129,7 +129,7 @@ const QuickBooksConnect = () => {
         loadStatus();
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Client import failed');
+      toast.error(error.response?.data?.error?.message || 'Client import could not complete');
     } finally {
       setIsImporting(false);
     }
@@ -238,7 +238,7 @@ const QuickBooksConnect = () => {
                   <p className="mt-3 text-xs opacity-70">
                     Recurring payments collected by Stripe are mirrored automatically as QuickBooks
                     invoices, so your books always match the money actually collected. TaxCalc is
-                    not connected — Engage stays independent of it.
+                    not connected - Engage stays independent of it.
                   </p>
                 </>
               ) : (

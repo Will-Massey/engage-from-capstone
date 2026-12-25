@@ -18,6 +18,7 @@ function getSystemIsDark(): boolean {
 }
 
 function applyDocumentTheme(isDark: boolean) {
+  document.documentElement.classList.add('neu-ground');
   if (isDark) {
     document.documentElement.classList.add('dark');
   } else {

@@ -1,4 +1,4 @@
-/** Pricing methodology and AI pricing-advisor API types — aligned with backend schemas. */
+/** Pricing methodology and AI pricing-advisor API types - aligned with backend schemas. */
 
 export type PricingTurnoverBand =
   | 'UNDER_50K'

@@ -102,7 +102,7 @@ const TAB_REDIRECTS: Record<string, string> = {
 };
 
 // AI mailbox autoreply can auto-send email to clients once in 'auto' mode, so it is gated to
-// the same senior roles the backend enforces (ADMIN, PARTNER, MD) — mirrors the pattern in
+// the same senior roles the backend enforces (ADMIN, PARTNER, MD) - mirrors the pattern in
 // frontend/src/pages/proposals/proposalDetail/ProposalDetailContext.tsx.
 const MAIL_AUTOREPLY_ROLES = new Set(['ADMIN', 'PARTNER', 'MD']);
 
@@ -125,7 +125,7 @@ const Settings = () => {
   const [firmGroupAssigned, setFirmGroupAssigned] = useState(false);
   // Whether the firm-group assignment fetch below has resolved. The correction
   // effect further down must not act on the pre-fetch default (assigned:
-  // false) — a MANAGER deep-linking into an *assigned* practice would get
+  // false) - a MANAGER deep-linking into an *assigned* practice would get
   // bounced off the tab before the real answer arrives.
   const [firmGroupLoaded, setFirmGroupLoaded] = useState(false);
   const visibleTabs = useMemo(
@@ -198,14 +198,14 @@ const Settings = () => {
     },
   });
 
-  // Clara autopilot form state (agentic drafting — default OFF)
+  // Clara autopilot form state (agentic drafting - default OFF)
   const [claraForm, setClaraForm] = useState({
     agenticDraftingEnabled: false,
     draftRenewals: true,
     renewalUpliftPercent: 0,
   });
 
-  // AI mailbox autoreply form state (opt-in, senior-role gated — default OFF/draft)
+  // AI mailbox autoreply form state (opt-in, senior-role gated - default OFF/draft)
   const [mailAutoReplyForm, setMailAutoReplyForm] = useState({
     enabled: false,
     mode: 'draft' as 'draft' | 'auto',
@@ -321,7 +321,7 @@ const Settings = () => {
 
   // The Integrations tab's content now lives on the /integrations hub page,
   // which mounts the same Xero/QuickBooks connect widgets and webhook settings
-  // — send old links/bookmarks there instead of dropping the user on an
+  // - send old links/bookmarks there instead of dropping the user on an
   // unrelated tab. Keep the other
   // query params (e.g. oauth=success&provider=xero from the OAuth callback
   // redirect) so XeroConnect/QuickBooksConnect on the hub page still see them.
@@ -336,7 +336,7 @@ const Settings = () => {
 
   // Clean up the URL for old ?tab=appearance / ?tab=security links once
   // resolved to their merged tab, so the address bar matches what's shown.
-  // Rewrite only the tab param — anything that arrived alongside it (oauth
+  // Rewrite only the tab param - anything that arrived alongside it (oauth
   // callback flags, for example) has to survive the rewrite.
   useEffect(() => {
     if (rawTabFromUrl && TAB_REDIRECTS[rawTabFromUrl]) {
@@ -368,7 +368,7 @@ const Settings = () => {
   // know about firm-group's assignment-dependent visibility, and the
   // assignment answer isn't available until the fetch above resolves anyway.
   // Once it has, re-validate a firm-group deep link the same way visibleTabs
-  // does — otherwise a role that can't create a group renders the panel with
+  // does - otherwise a role that can't create a group renders the panel with
   // no tab highlighted on an unassigned practice.
   useEffect(() => {
     if (activeTab !== 'firm-group' || !firmGroupLoaded) return;
@@ -403,7 +403,7 @@ const Settings = () => {
           setAiBudgetError('No budget data');
         }
       } catch (e: any) {
-        setAiBudgetError(e?.message || 'Failed to load AI status');
+        setAiBudgetError(e?.message || 'Could not load AI status');
       } finally {
         setAiBudgetLoading(false);
       }
@@ -725,14 +725,14 @@ const Settings = () => {
         setUsers(response.data || []);
       }
     } catch (error) {
-      toast.error('Failed to load team members');
+      toast.error('Could not load team members');
     } finally {
       setIsLoading(false);
     }
   };
 
   // Chase settings, proposal defaults, and proposal terms each have their own
-  // Save button but share this one form object — send only the fields the
+  // Save button but share this one form object - send only the fields the
   // calling button owns so an abandoned edit in another section never gets
   // silently persisted alongside it (see settingsCommunicationsHelpers.ts).
   const handleSaveCommunications = async (section: 'chase' | 'proposalDefaults' | 'terms') => {
@@ -748,10 +748,10 @@ const Settings = () => {
       if (response.success) {
         toast.success('Communication settings saved');
       } else {
-        toast.error(response.error?.message || 'Failed to save settings');
+        toast.error(response.error?.message || 'Could not save settings');
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to save settings');
+      toast.error(error.message || 'Could not save settings');
     } finally {
       setIsSaving(null);
     }
@@ -766,16 +766,16 @@ const Settings = () => {
       if (response.success) {
         toast.success('Clara autopilot settings saved');
       } else {
-        toast.error(response.error?.message || 'Failed to save settings');
+        toast.error(response.error?.message || 'Could not save settings');
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to save settings');
+      toast.error(error.message || 'Could not save settings');
     } finally {
       setIsSaving(null);
     }
   };
 
-  // Saves the AI mailbox autoreply block immediately on toggle (no separate Save button) —
+  // Saves the AI mailbox autoreply block immediately on toggle (no separate Save button)  - 
   // mirrors the automation-schedule opt-in in PracticeAutomations.tsx. Returns whether the
   // save succeeded so the auto-send confirm dialog only closes on success.
   const saveMailAutoReply = async (
@@ -792,10 +792,10 @@ const Settings = () => {
         toast.success('AI mailbox reply settings saved');
         return true;
       }
-      toast.error(response.error?.message || 'Failed to save settings');
+      toast.error(response.error?.message || 'Could not save settings');
       return false;
     } catch (error: any) {
-      toast.error(error.message || 'Failed to save settings');
+      toast.error(error.message || 'Could not save settings');
       return false;
     } finally {
       setMailAutoReplySaving(false);
@@ -817,7 +817,7 @@ const Settings = () => {
         setSession(response.data.user, tenant!);
         toast.success('Profile saved successfully');
       } else {
-        toast.error(response.error?.message || 'Failed to save profile');
+        toast.error(response.error?.message || 'Could not save profile');
       }
     } catch (error: any) {
       toast.error(error.message || 'Network error');
@@ -867,7 +867,7 @@ const Settings = () => {
         }
         toast.success('Practice settings saved successfully');
       } else {
-        toast.error(response.error?.message || 'Failed to save settings');
+        toast.error(response.error?.message || 'Could not save settings');
       }
     } catch (error: any) {
       toast.error(error.message || 'Network error');
@@ -927,12 +927,12 @@ const Settings = () => {
         toast.error(
           payoutResponse.error?.message ||
             vatResponse.error?.message ||
-            'Failed to save billing settings'
+            'Could not save billing settings'
         );
       }
     } catch (error: any) {
       toast.error(
-        error.response?.data?.error?.message || error.message || 'Failed to save billing settings'
+        error.response?.data?.error?.message || error.message || 'Could not save billing settings'
       );
     } finally {
       setIsSaving(null);
@@ -961,7 +961,7 @@ const Settings = () => {
         toast.success('Branding saved successfully');
       }
     } catch (error) {
-      toast.error('Failed to save branding');
+      toast.error('Could not save branding');
     } finally {
       setIsSaving(null);
     }
@@ -1009,10 +1009,10 @@ const Settings = () => {
         toast.success('Password changed successfully');
         setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       } else {
-        toast.error(response.error?.message || 'Failed to change password');
+        toast.error(response.error?.message || 'Could not change password');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to change password');
+      toast.error(error.response?.data?.error?.message || 'Could not change password');
     } finally {
       setIsSaving(null);
     }
@@ -1031,7 +1031,7 @@ const Settings = () => {
       setDisable2FAPassword('');
       toast.success('Two-factor authentication disabled');
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to disable 2FA');
+      toast.error(error.response?.data?.error?.message || 'Could not disable 2FA');
     } finally {
       setIsDisabling2FA(false);
     }
@@ -1062,10 +1062,10 @@ const Settings = () => {
         });
         loadUsers();
       } else {
-        toast.error(response.error?.message || 'Failed to create user');
+        toast.error(response.error?.message || 'Could not create user');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to create user');
+      toast.error(error.response?.data?.error?.message || 'Could not create user');
     } finally {
       setIsSaving(null);
     }
@@ -1121,10 +1121,10 @@ const Settings = () => {
           setSession({ ...user!, ...response.data }, tenant!);
         }
       } else {
-        toast.error(response.error?.message || 'Failed to update user');
+        toast.error(response.error?.message || 'Could not update user');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to update user');
+      toast.error(error.response?.data?.error?.message || 'Could not update user');
     } finally {
       setIsSaving(null);
     }
@@ -1140,7 +1140,7 @@ const Settings = () => {
         loadUsers();
       }
     } catch (error) {
-      toast.error('Failed to remove user');
+      toast.error('Could not remove user');
     }
   };
 
@@ -1195,7 +1195,7 @@ const Settings = () => {
         {/* Content */}
         <div className="flex-1 space-y-8">
           {/* MY ACCOUNT TAB - personal settings: profile info, theme, password & 2FA.
-              Merged from the old Profile + Appearance + Security tabs — all three are
+              Merged from the old Profile + Appearance + Security tabs - all three are
               personal (per-user), not practice-wide, and none of them save through
               PUT /tenants/settings, so this merge doesn't touch role gating. */}
           {activeTab === 'profile' && (
@@ -1406,7 +1406,7 @@ const Settings = () => {
                       {aiBudget.usedThisMonth?.toLocaleString?.() ?? aiBudget.usedThisMonth} /{' '}
                       {aiBudget.budgetMonthly?.toLocaleString?.() ?? aiBudget.budgetMonthly} tokens
                       used (remaining {aiBudget.remaining?.toLocaleString?.() ?? aiBudget.remaining}
-                      ). Calls: {aiBudget.aiCallsThisMonth ?? '—'}
+                      ). Calls: {aiBudget.aiCallsThisMonth ?? ' - '}
                       {typeof aiBudget.callsWithLoggedTokens === 'number' && (
                         <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
                           {aiBudget.callsWithLoggedTokens} with logged provider tokens
@@ -1721,7 +1721,7 @@ const Settings = () => {
                         placeholder="e.g., 12"
                       />
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Used by Clara when drafting cover letters — left blank, no tenure is
+                        Used by Clara when drafting cover letters - left blank, no tenure is
                         claimed.
                       </p>
                     </div>
@@ -1973,7 +1973,7 @@ const Settings = () => {
                 </div>
               </div>
 
-              {/* AI replies to client email — opt-in, senior-role gated */}
+              {/* AI replies to client email - opt-in, senior-role gated */}
               {canManageMailAutoReply && (
                 <div className="glass-tile overflow-hidden">
                   <div className="px-8 py-5 border-b border-slate-200 dark:border-slate-700 bg-white/40 dark:bg-slate-800/30">
@@ -2149,7 +2149,7 @@ const Settings = () => {
                       </span>
                       <span className="block text-xs text-slate-500 dark:text-slate-300 mt-1">
                         Drafts appear in the approval queue for a partner to approve or reject.
-                        Prices always come from your service library — never from AI.
+                        Prices always come from your service library - never from AI.
                       </span>
                     </span>
                   </label>
@@ -2429,7 +2429,7 @@ const Settings = () => {
                     </p>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">
                       BACS Direct Debit is coming soon. Today collection is UK cards via Stripe only
-                      — we will not pretend a bank-debit rail is live.
+                      - we will not pretend a bank-debit rail is live.
                     </p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -2583,7 +2583,7 @@ const Settings = () => {
                   {isSaving === 'billing' ? 'Saving…' : 'Save billing settings'}
                 </button>
 
-                {/* MTD explainer — how clauses appear in generated letters */}
+                {/* MTD explainer - how clauses appear in generated letters */}
                 <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
                   <div className="flex items-start gap-3">
                     <SparklesIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 shrink-0 mt-0.5" />
@@ -2605,7 +2605,7 @@ const Settings = () => {
                           record-keeping, quarterly updates, and end-of-period statements.
                         </p>
                         <p>
-                          Use the <strong>5-minute proposal wizard</strong> or proposal builder —
+                          Use the <strong>5-minute proposal wizard</strong> or proposal builder  - 
                           Clara will suggest MTD services for eligible clients. You can review and
                           accept each section before it is applied; nothing is overwritten without
                           your approval.
@@ -2798,7 +2798,7 @@ const Settings = () => {
                     Proposal templates
                   </h2>
                   <p className="text-sm text-slate-500 dark:text-slate-300 mt-1">
-                    Pre-made service bundles with fixed fees — start proposals in seconds.
+                    Pre-made service bundles with fixed fees - start proposals in seconds.
                   </p>
                 </div>
                 <div className="p-6">
@@ -2931,7 +2931,7 @@ const Settings = () => {
               <div className="px-8 py-5 border-b border-slate-200 dark:border-slate-700 bg-white/40 dark:bg-slate-800/30">
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Firm group</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-300">
-                  Link practices across offices — owner practice admins manage membership
+                  Link practices across offices - owner practice admins manage membership
                 </p>
               </div>
               <div className="p-6">
@@ -3225,9 +3225,9 @@ const LIFECYCLE_STAGES = [
 ] as const;
 
 const STAGE_LABELS: Record<(typeof LIFECYCLE_STAGES)[number], string> = {
-  PROPOSAL_ACCEPTED: 'Proposal accepted — welcome',
+  PROPOSAL_ACCEPTED: 'Proposal accepted - welcome',
   AML_PENDING: 'AML verification pending',
-  AML_COMPLETE: 'AML complete — thank you',
+  AML_COMPLETE: 'AML complete - thank you',
   ENGAGEMENT_LETTER_SENT: 'Engagement letter sent',
   ENGAGEMENT_LETTER_SIGNED: 'Engagement letter signed',
   INFO_REQUESTED: 'Information requested',
@@ -3324,7 +3324,7 @@ function AutomationTab() {
       setEditing(null);
       await loadData();
     } catch (e) {
-      toast.error('Failed to save template');
+      toast.error('Could not save template');
     }
   };
 
@@ -3334,7 +3334,7 @@ function AutomationTab() {
       toast.success('Approved and sent');
       await loadData();
     } catch (e) {
-      toast.error('Approval failed');
+      toast.error('Approval could not complete');
     }
   };
 
@@ -3344,7 +3344,7 @@ function AutomationTab() {
       toast.success('Engine run triggered');
       await loadData();
     } catch (e) {
-      toast.error('Failed to run engine');
+      toast.error('Could not run engine');
     }
   };
 
@@ -3409,7 +3409,7 @@ function AutomationTab() {
             <h2 className="text-xl font-semibold">Automated Client Touchpoints</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-300 max-w-prose">
               Once a proposal is accepted, Engage automatically sends warm, timely messages at every
-              stage — welcome, AML chase, engagement letters, info requests, milestone reminders,
+              stage - welcome, AML chase, engagement letters, info requests, milestone reminders,
               and annual reviews. You stay in control with per-stage templates, human approval
               gates, and the ability to pause any client.
             </p>
@@ -3487,7 +3487,7 @@ function AutomationTab() {
                       </span>
                     </div>
                     <div className="mt-1 text-xs text-slate-500 dark:text-slate-300 line-clamp-2">
-                      {t?.subject || 'Engage default — loading…'}
+                      {t?.subject || 'Engage default - loading…'}
                     </div>
                   </div>
 
@@ -3582,7 +3582,7 @@ function AutomationTab() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="glass-tile w-full max-w-2xl p-6 rounded-2xl">
             <h3 className="text-lg font-semibold mb-1">
-              Edit template —{' '}
+              Edit template  - {' '}
               {STAGE_LABELS[editing.stage as (typeof LIFECYCLE_STAGES)[number]] || editing.stage}
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
@@ -3668,19 +3668,19 @@ function AutomationTab() {
                 </div>
                 <div className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 rounded-xl p-3">
                   <div>
-                    <code>{'{{client_name}}'}</code> — company
+                    <code>{'{{client_name}}'}</code> - company
                   </div>
                   <div>
-                    <code>{'{{contact_name}}'}</code> — person
+                    <code>{'{{contact_name}}'}</code> - person
                   </div>
                   <div>
-                    <code>{'{{practice_name}}'}</code> — your firm
+                    <code>{'{{practice_name}}'}</code> - your firm
                   </div>
                   <div>
-                    <code>{'{{next_step}}'}</code> — recommended action
+                    <code>{'{{next_step}}'}</code> - recommended action
                   </div>
                   <div>
-                    <code>{'{{due_date}}'}</code> — when relevant
+                    <code>{'{{due_date}}'}</code> - when relevant
                   </div>
                 </div>
               </div>

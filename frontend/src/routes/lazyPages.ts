@@ -1,6 +1,6 @@
 import { lazy, type LazyExoticComponent, type ComponentType } from 'react';
 
-/** Client-facing routes — must not pull the staff app builder into the initial chunk. */
+/** Client-facing routes - must not pull the staff app builder into the initial chunk. */
 export const PublicProposalView = lazy(() => import('../pages/public/ProposalView'));
 export const ClientPortal = lazy(() => import('../pages/public/ClientPortal'));
 export const AmlOnboarding = lazy(() => import('../pages/public/AmlOnboarding'));
@@ -69,7 +69,7 @@ export const PrivacyPolicy = lazy(() => import('../pages/legal/PrivacyPolicy'));
 export const AiDisclosure = lazy(() => import('../pages/legal/AiDisclosure'));
 export const Soc2Controls = lazy(() => import('../pages/legal/Soc2Controls'));
 
-/** Every route page in App.tsx — used by tests to ensure lazy coverage stays complete. */
+/** Every route page in App.tsx - used by tests to ensure lazy coverage stays complete. */
 export const ROUTE_LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType<unknown>>> = {
   Login,
   Onboarding,

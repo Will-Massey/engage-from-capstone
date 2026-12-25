@@ -1,4 +1,4 @@
-/** Client-side logo preparation — matches backend/pdf limits. */
+/** Client-side logo preparation - matches backend/pdf limits. */
 export const TENANT_LOGO_MAX_BYTES = 512 * 1024;
 export const TENANT_LOGO_MAX_DIMENSION_PX = 800;
 

@@ -39,7 +39,7 @@ export default function ProposalTermsSettings({
         setEngageDefaultText(preview);
       }
     } catch {
-      toast.error('Failed to load default terms');
+      toast.error('Could not load default terms');
     } finally {
       setLoadingDefaults(false);
     }
@@ -71,7 +71,7 @@ export default function ProposalTermsSettings({
 
   const handleRevertToDefault = () => {
     if (!engageDefaultText) {
-      toast.error('Default terms not loaded yet — try again in a moment');
+      toast.error('Default terms not loaded yet - try again in a moment');
       return;
     }
     setEditorText(engageDefaultText);

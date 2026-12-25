@@ -67,7 +67,7 @@ export function editIsForSelectedConversation(
 }
 
 /**
- * True only while the draft being edited is still pending — i.e. still safe
+ * True only while the draft being edited is still pending - i.e. still safe
  * to approve-with-edits. False once it's missing from the list or has moved
  * to any decided status (approved/dismissed/sent/failed elsewhere, e.g. a
  * colleague in a shared mailbox). Used after a failed approve attempt to

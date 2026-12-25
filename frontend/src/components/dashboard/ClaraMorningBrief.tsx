@@ -55,7 +55,7 @@ function kindTone(kind: string): 'mint' | 'info' | 'warning' | 'danger' | 'neutr
 }
 
 /**
- * Clara — “what should I do this morning?”
+ * Clara - “what should I do this morning?”
  */
 export default function ClaraMorningBrief() {
   const [brief, setBrief] = useState<MorningBrief | null>(null);
@@ -127,7 +127,7 @@ export default function ClaraMorningBrief() {
               id="clara-morning-heading"
               className="text-base font-bold text-slate-900 dark:text-white"
             >
-              {brief.greeting} — here&apos;s your focus
+              {brief.greeting} - here&apos;s your focus
             </h2>
             <p className="mt-0.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
               {brief.summary}

@@ -1,8 +1,8 @@
 /**
- * Proposal Builder — compact, editable service selection and pricing.
+ * Proposal Builder - compact, editable service selection and pricing.
  *
  * Key features:
- * 1. Compact service selection — more services visible at once
+ * 1. Compact service selection - more services visible at once
  * 2. Inline editing of price, quantity, discount, and VAT
  * 3. Clear pricing display with edit capability (billing cycles)
  */
@@ -96,24 +96,24 @@ function ProposalBuilderShell() {
             >
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${
-                  currentStep === step.id
-                    ? 'bg-primary-600 text-white'
-                    : currentStep > step.id
-                      ? 'bg-green-500 text-white'
-                      : 'bg-slate-200 text-slate-500 dark:text-slate-300'
-                }`}
+ currentStep === step.id
+ ? 'neu neu-convex shadow-[var(--neon-glow)] text-[var(--neon-ink)]'
+ : currentStep > step.id
+ ? 'neu-pressed text-[var(--neon-ink)]'
+ : 'neu-pressed text-slate-500 dark:text-slate-300'
+ }`}
               >
                 {currentStep > step.id ? <CheckIcon className="w-5 h-5" /> : step.id}
               </div>
               <span
-                className={`text-xs mt-2 ${currentStep === step.id ? 'text-primary-600 font-medium' : 'text-slate-500 dark:text-slate-300'}`}
+                className={`text-xs mt-2 ${currentStep === step.id ? 'text-[var(--neon-ink)] font-medium' : 'text-slate-500 dark:text-slate-300'}`}
               >
                 {step.name}
               </span>
             </div>
             {index < STEPS.length - 1 && (
               <div
-                className={`w-16 h-0.5 mx-2 ${currentStep > step.id ? 'bg-green-500' : 'bg-slate-200'}`}
+                className={`w-16 h-0.5 mx-2 ${currentStep > step.id ? 'bg-[var(--neon)]' : 'bg-slate-200'}`}
               />
             )}
           </div>
@@ -146,10 +146,10 @@ function ProposalBuilderShell() {
             data-testid="toggle-client-preview-pane"
             onClick={() => toggleLivePreviewPane()}
             className={`btn-secondary text-sm inline-flex items-center gap-2 ${
-              showLivePreviewPane
-                ? 'border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
-                : ''
-            }`}
+ showLivePreviewPane
+ ? 'border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
+ : ''
+ }`}
           >
             {showLivePreviewPane ? (
               <EyeSlashIcon className="h-4 w-4" aria-hidden="true" />

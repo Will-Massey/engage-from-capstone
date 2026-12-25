@@ -1,5 +1,5 @@
 /**
- * ProposalBuilderProvider — owns every piece of proposal-builder state, all effects,
+ * ProposalBuilderProvider - owns every piece of proposal-builder state, all effects,
  * handlers, and derived values. Extracted verbatim from the ProposalBuilder monolith;
  * the context value is a plain object literal recreated each render, preserving the
  * monolith's re-render semantics.
@@ -169,7 +169,7 @@ const formatPriceWithFrequency = (price: number, frequency: string): string => {
 const calculateAnnualEquivalent = (price: number, frequency: string): number =>
   annualEquivalentFor(price, frequency || 'MONTHLY');
 
-// Approximate monthly cash flow (catalog list only — not mixed into proposal totals)
+// Approximate monthly cash flow (catalog list only - not mixed into proposal totals)
 const calculateMonthlyEquivalent = (price: number, frequency: string): number =>
   monthlyEquivalentFor(price, frequency || 'MONTHLY');
 
@@ -597,7 +597,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [proposalId]);
 
-  // Per-client draft restore — each client gets an isolated in-progress proposal
+  // Per-client draft restore - each client gets an isolated in-progress proposal
   useEffect(() => {
     if (isEditMode || !selectedClient) return;
     const clientId = selectedClient.id;
@@ -756,14 +756,14 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       setCurrentStep(preselectedClientId ? 2 : 1);
       if (!proposalTitle.trim()) {
         const entityLabel = suggestion.inputs.entityType.replace(/_/g, ' ').toLowerCase();
-        setProposalTitle(`Engagement proposal — ${entityLabel}`);
+        setProposalTitle(`Engagement proposal - ${entityLabel}`);
       }
       toast.success(`Applied ${lines.length} priced service(s) from calculator`);
     }
 
     if (skipped > 0) {
       toast(
-        `${skipped} suggested service(s) not found in your catalogue — add them from UK templates`,
+        `${skipped} suggested service(s) not found in your catalogue - add them from UK templates`,
         { icon: 'ℹ️', duration: 6000 }
       );
     }
@@ -852,7 +852,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
         setAutoFitResult(res.data);
       }
     } catch {
-      // User-triggered only — avoid error popups unless they asked for suggestions
+      // User-triggered only - avoid error popups unless they asked for suggestions
     } finally {
       if (autoFitClientRef.current === clientId) setAutoFitLoading(false);
     }
@@ -877,7 +877,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buildMode, selectedClient?.id, guidedParam, aiConfigured, isEditMode, proposalId]);
 
-  // Changing client in Clara mode clears stale suggestions — no background API call (W2.1)
+  // Changing client in Clara mode clears stale suggestions - no background API call (W2.1)
   useEffect(() => {
     if (buildMode !== 'clara') return;
     setAutoFitDismissed(false);
@@ -965,7 +965,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
         }
       }
     } catch (error) {
-      toast.error('Failed to load clients');
+      toast.error('Could not load clients');
     }
   };
 
@@ -980,7 +980,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       }));
       setServices(mappedServices);
     } catch (error) {
-      toast.error('Failed to load services');
+      toast.error('Could not load services');
     }
   };
 
@@ -1345,7 +1345,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     }
     if (!coverLetter.trim()) {
       toast.error(
-        'Add or load a cover letter first — Clara revises your template, she does not draft from scratch'
+        'Add or load a cover letter first - Clara revises your template, she does not draft from scratch'
       );
       return;
     }
@@ -1360,7 +1360,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       )) as any;
       if (res.success && res.data?.revisedBody) {
         setCoverLetter(res.data.revisedBody);
-        toast.success(`${AI_COPILOT.name} revised your cover letter — review before sending`);
+        toast.success(`${AI_COPILOT.name} revised your cover letter - review before sending`);
       }
     } catch (e) {
       showAiError(e);
@@ -1417,7 +1417,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       if (res?.success && res.data?.explanation) {
         setCoverLetter(res.data.explanation);
         coverLetterServicesKeyRef.current = servicesKey;
-        toast.success('Client proposal letter ready — review and edit before sending');
+        toast.success('Client proposal letter ready - review and edit before sending');
       }
     } catch (e) {
       showAiError(e);
@@ -1475,7 +1475,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     applyAutoFitSection('coverLetter');
     applyAutoFitSection('validUntil');
     applyAutoFitSection('pricing');
-    toast.success(`${AI_COPILOT.name}'s suggestions applied — review before sending`);
+    toast.success(`${AI_COPILOT.name}'s suggestions applied - review before sending`);
     setAutoFitDismissed(true);
     setAutoFitResult(null);
   };
@@ -1586,7 +1586,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
   const clearAllServices = () => {
     if (selectedServices.length === 0) return;
     setSelectedServices([]);
-    toast.success('All services removed — pick from the catalogue');
+    toast.success('All services removed - pick from the catalogue');
   };
 
   const taxServiceLines = useMemo(
@@ -1615,7 +1615,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     );
     if (appliedNames.length === 0) {
       toast(
-        "No catalogue formulas applied — add rules on the service, or set the client's turnover or staff count."
+        "No catalogue formulas applied - add rules on the service, or set the client's turnover or staff count."
       );
       return;
     }
@@ -1818,13 +1818,13 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
 
       if (missing.length > 0) {
         toast(
-          `${missing.length} service(s) from this template are no longer in your catalogue — the rest were applied`
+          `${missing.length} service(s) from this template are no longer in your catalogue - the rest were applied`
         );
       } else {
         toast.success(`Template "${t.name}" applied`);
       }
     } catch {
-      toast.error('Failed to apply template');
+      toast.error('Could not apply template');
       if (isDeepLinkApply) preselectedTemplateAppliedRef.current = false;
     } finally {
       setApplyingTemplateId(null);
@@ -1852,7 +1852,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       setProposalTitle(p.title || '');
       const legacySummary = (p.proposalSummary || '').trim();
       const letter = (p.coverLetter || '').trim();
-      // The letter already carries the greeting — strip any salutation opening
+      // The letter already carries the greeting - strip any salutation opening
       // the legacy summary so the merged text never greets the client twice.
       setCoverLetter(
         legacySummary && letter
@@ -1933,7 +1933,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       }
       setRequireTwoSigners((cf.requiredSigners ?? 1) >= 2);
     } catch {
-      toast.error('Failed to load proposal for editing');
+      toast.error('Could not load proposal for editing');
     } finally {
       setIsLoading(false);
     }
@@ -1944,7 +1944,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
     if (Array.isArray(details) && details.length > 0) {
       return details.map((d: any) => d.message || d.path?.join('.')).join('; ');
     }
-    return error?.response?.data?.error?.message || error.message || 'Request failed';
+    return error?.response?.data?.error?.message || error.message || 'Request could not complete';
   };
 
   const collectValidationErrors = (): string[] =>
@@ -2003,7 +2003,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
           navigate(`/proposals/${savedId}`);
         }
       } else {
-        toast.error(response.error?.message || 'Failed to save proposal');
+        toast.error(response.error?.message || 'Could not save proposal');
       }
     } catch (error: any) {
       toast.error(parseApiError(error));
@@ -2025,7 +2025,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
       toast.success('PDF downloaded');
     } catch {
       toast.dismiss();
-      toast.error('Could not generate PDF — save the proposal and try again');
+      toast.error('Could not generate PDF - save the proposal and try again');
     }
   };
 
@@ -2531,7 +2531,7 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
               }}
               className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
             >
-              + Catch-up fee — client behind on these?
+              + Catch-up fee - client behind on these?
             </button>
           ))}
       </div>
@@ -2545,10 +2545,10 @@ export function ProposalBuilderProvider({ proposalId, children }: ProposalBuilde
   }));
 
   const showPreviewPane = Boolean(selectedClient && currentStep >= 2 && showLivePreviewPane);
-  /** Services step needs full builder width — preview stacks below instead of squeezing the edit column. */
+  /** Services step needs full builder width - preview stacks below instead of squeezing the edit column. */
   const sideBySidePreview = showPreviewPane && currentStep !== 2;
 
-  // Plain object literal, recreated each render — same re-render semantics as the monolith.
+  // Plain object literal, recreated each render - same re-render semantics as the monolith.
   const value: ProposalBuilderContextValue = {
     proposalId,
     isEditMode,

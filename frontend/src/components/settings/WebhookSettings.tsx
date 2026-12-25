@@ -11,12 +11,12 @@ const FORMAT_OPTIONS: Array<{ value: WebhookFormat; label: string; hint: string 
   {
     value: 'default',
     label: 'Engage default',
-    hint: 'Nested JSON with proposal and services arrays — suitable for custom endpoints.',
+    hint: 'Nested JSON with proposal and services arrays - suitable for custom endpoints.',
   },
   {
     value: 'zapier',
     label: 'Zapier / Make (flat)',
-    hint: 'Flat key-value fields including services_json — easiest for no-code automations.',
+    hint: 'Flat key-value fields including services_json - easiest for no-code automations.',
   },
   {
     value: 'hubspot',
@@ -39,7 +39,7 @@ const VALID_FORMATS = new Set(FORMAT_OPTIONS.map((o) => o.value));
 
 export default function WebhookSettings() {
   // Save and test-webhook are both authorize('ADMIN','PARTNER','MANAGER') on
-  // the backend (tenants/settings.ts) — mirror it here so a SENIOR sees the
+  // the backend (tenants/settings.ts) - mirror it here so a SENIOR sees the
   // configured URL read-only instead of controls that 403.
   const canManage = isApprover(useAuthStore((s) => s.user?.role));
   const [webhookUrl, setWebhookUrl] = useState('');
@@ -79,7 +79,7 @@ export default function WebhookSettings() {
         toast.success('Webhook URL saved');
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to save webhook URL');
+      toast.error(e?.message || 'Could not save webhook URL');
     } finally {
       setSaving(false);
     }
@@ -164,7 +164,7 @@ export default function WebhookSettings() {
                   toast.success('Test event sent to your webhook');
                 }
               } catch (e: any) {
-                toast.error(e?.message || 'Test webhook failed — save a URL first');
+                toast.error(e?.message || 'Test webhook could not complete - save a URL first');
               } finally {
                 setTesting(false);
               }

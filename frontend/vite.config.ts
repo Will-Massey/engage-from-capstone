@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { injectBuildTime } from './src/plugins/injectBuildTime';
 
-// PWA disabled — client portal and public proposal links must not prompt "Install app".
+// PWA disabled - client portal and public proposal links must not prompt "Install app".
 // Staff use Engage in the browser; a standalone PWA confuses clients receiving proposal links.
 
 const isCapacitorBuild = process.env.CAPACITOR === 'true' || process.env.VITE_CAPACITOR === 'true';
@@ -35,7 +35,7 @@ export default defineConfig({
     port: devPort,
     proxy: apiProxy,
   },
-  // vite preview inherits server.proxy only in some versions — set explicitly for CI
+  // vite preview inherits server.proxy only in some versions - set explicitly for CI
   preview: {
     port: 5173,
     proxy: apiProxy,
@@ -47,7 +47,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
-          // Core React stack — keep stable across route chunks (order matters: react-router contains "react")
+          // Core React stack - keep stable across route chunks (order matters: react-router contains "react")
           if (
             id.includes('node_modules/react-router') ||
             id.includes('node_modules/react-dom') ||

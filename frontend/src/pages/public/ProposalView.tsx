@@ -146,7 +146,7 @@ const SIGN_PAGE_FAQS: Array<{ question: string; answer: string }> = [
   {
     question: 'Who can I contact for help?',
     answer:
-      'For questions about fees, scope, or timing, contact your accountant directly. You can also ask Clara below — answers are based only on this proposal.',
+      'For questions about fees, scope, or timing, contact your accountant directly. You can also ask Clara below - answers are based only on this proposal.',
   },
 ];
 
@@ -235,7 +235,7 @@ const PublicProposalView = () => {
           );
         }
       } catch {
-        // Ignore — proposal load will show authoritative payment status
+        // Ignore - proposal load will show authoritative payment status
       } finally {
         params.delete('payment');
         const query = params.toString();
@@ -285,7 +285,7 @@ const PublicProposalView = () => {
           setError('Proposal not found or link expired');
         }
       } catch (error: any) {
-        setError(error.response?.data?.error?.message || 'Failed to load proposal');
+        setError(error.response?.data?.error?.message || 'Could not load proposal');
       } finally {
         setIsLoading(false);
       }
@@ -307,7 +307,7 @@ const PublicProposalView = () => {
           }
         }
       } catch {
-        // Non-blocking — summary is helpful but not required to sign
+        // Non-blocking - summary is helpful but not required to sign
       } finally {
         setSigningSummaryLoading(false);
       }
@@ -392,7 +392,7 @@ const PublicProposalView = () => {
         toast.error('Payment checkout is not available right now');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to set up payment');
+      toast.error(error.response?.data?.error?.message || 'Could not set up payment');
     } finally {
       setIsSettingUpPayment(false);
     }
@@ -408,7 +408,7 @@ const PublicProposalView = () => {
       }
       toast.error('Billing portal is not available right now');
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to open billing portal');
+      toast.error(error.response?.data?.error?.message || 'Could not open billing portal');
     }
   };
 
@@ -424,7 +424,7 @@ const PublicProposalView = () => {
       );
       toast('You can set up payment with your accountant later', { icon: 'ℹ️' });
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to skip payment setup');
+      toast.error(error.response?.data?.error?.message || 'Could not skip payment setup');
     }
   };
 
@@ -475,14 +475,14 @@ const PublicProposalView = () => {
         if (response.data?.paymentRequired && payment?.paymentRequired) {
           setPaymentPending(true);
           setSigningStep('payment');
-          toast.success('Proposal accepted — please complete payment');
+          toast.success('Proposal accepted - please complete payment');
         } else {
           setSigningStep('confirmation');
           toast.success('Proposal accepted successfully');
         }
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to submit signature');
+      toast.error(error.response?.data?.error?.message || 'Could not submit signature');
     } finally {
       setIsSubmitting(false);
     }
@@ -582,7 +582,7 @@ const PublicProposalView = () => {
                   </div>
                   <div className="flex-1">
                     <p className="font-semibold text-emerald-900 dark:text-emerald-200 text-lg">
-                      Thank you — Proposal accepted!
+                      Thank you - Proposal accepted!
                     </p>
                     <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
                       Your automated client onboarding journey has started. Expect a warm welcome
@@ -664,7 +664,7 @@ const PublicProposalView = () => {
                 >
                   <CheckCircleIcon className="h-5 w-5 text-emerald-600 shrink-0" />
                   <p className="text-sm text-emerald-800 dark:text-emerald-200 flex-1">
-                    Payment received — thank you for completing your engagement fees.
+                    Payment received - thank you for completing your engagement fees.
                   </p>
                   {paymentConfig.billingPortalAvailable && (
                     <button
@@ -839,7 +839,7 @@ const PublicProposalView = () => {
             </div>
           </div>
 
-          {/* Package selection — Bronze / Silver / Gold / Platinum */}
+          {/* Package selection - Bronze / Silver / Gold / Platinum */}
           {!isAccepted && !isExpired && tiersEnabled && !awaitingAdditionalSigner && (
             <div className="border-t pt-6" data-testid="tier-selection-section">
               <h3 className="text-sm font-medium text-slate-600 uppercase tracking-wide">
@@ -963,7 +963,7 @@ const PublicProposalView = () => {
             </p>
           </div>
 
-          {/* Static FAQs — UK English */}
+          {/* Static FAQs - UK English */}
           {!isAccepted && !isExpired && (
             <div
               className={`border-t pt-6 ${isMobileSign ? 'space-y-1' : ''}`}
@@ -1049,7 +1049,7 @@ const PublicProposalView = () => {
             </div>
           )}
 
-          {/* Live Q&A — Clara answers from proposal content only */}
+          {/* Live Q&A - Clara answers from proposal content only */}
           {!isAccepted && !isExpired && (
             <div className="border-t pt-6">
               <button
@@ -1067,7 +1067,7 @@ const PublicProposalView = () => {
                       Ask {AI_COPILOT.name} about this proposal
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
-                      Answers come only from this proposal — not general tax advice
+                      Answers come only from this proposal - not general tax advice
                     </p>
                   </div>
                 </div>
@@ -1166,8 +1166,8 @@ const PublicProposalView = () => {
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-800 dark:bg-emerald-950/30">
                 <p className="font-semibold text-emerald-900 dark:text-emerald-200">
                   {paymentComplete || !paymentConfig?.paymentRequired
-                    ? 'All done — thank you!'
-                    : 'Proposal signed — payment still pending'}
+                    ? 'All done - thank you!'
+                    : 'Proposal signed - payment still pending'}
                 </p>
                 <p className="mt-2 text-sm text-emerald-800 dark:text-emerald-300">
                   Your accountant has been notified and your onboarding journey will begin shortly.
@@ -1200,7 +1200,7 @@ const PublicProposalView = () => {
                     </p>
                   )}
 
-                  {/* Documents — collapsed by default, full text in-page */}
+                  {/* Documents - collapsed by default, full text in-page */}
                   <div className="space-y-2">
                     <div className="rounded-xl border border-slate-200 dark:border-slate-600 overflow-hidden">
                       <button
@@ -1251,7 +1251,7 @@ const PublicProposalView = () => {
                     )}
                   </div>
 
-                  {/* Identity — prefilled from the proposal's client contact */}
+                  {/* Identity - prefilled from the proposal's client contact */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -1294,7 +1294,7 @@ const PublicProposalView = () => {
                     </div>
                   </div>
 
-                  {/* One combined consent tick — the rendered sentence IS the stored consentText */}
+                  {/* One combined consent tick - the rendered sentence IS the stored consentText */}
                   <label className="flex items-start gap-2 text-sm text-slate-800 dark:text-slate-200">
                     <input
                       data-testid="consent-checkbox"
@@ -1311,7 +1311,7 @@ const PublicProposalView = () => {
                     </span>
                   </label>
 
-                  {/* Signature — Draw / Type tabs */}
+                  {/* Signature - Draw / Type tabs */}
                   <div>
                     <div className="flex gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 w-fit mb-3">
                       <button
@@ -1439,7 +1439,7 @@ const PublicProposalView = () => {
             </div>
           )}
 
-          {/* Terms & Conditions — browse mode (not in step flow) */}
+          {/* Terms & Conditions - browse mode (not in step flow) */}
           {!isAccepted && !isExpired && !inSigningFlow && (
             <div className="border-t pt-6">
               <h3 className="text-sm font-medium text-slate-600 uppercase tracking-wide">
@@ -1475,7 +1475,7 @@ const PublicProposalView = () => {
             </div>
           )}
 
-          {/* Signing summary — browse mode helper */}
+          {/* Signing summary - browse mode helper */}
           {!isAccepted && !isExpired && !inSigningFlow && termsAccepted && (
             <div data-testid="signing-summary-card" className="border-t pt-6">
               <div className="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/70 p-5">
@@ -1587,7 +1587,7 @@ const PublicProposalView = () => {
             </div>
           )}
 
-          {/* Actions — browse mode */}
+          {/* Actions - browse mode */}
           {!isAccepted && !isExpired && !inSigningFlow && !showDecline && (
             <div className="border-t pt-6 flex flex-col sm:flex-row gap-3">
               <button
@@ -1615,7 +1615,7 @@ const PublicProposalView = () => {
                   Decline proposal
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                  Help us improve — let us know why this proposal isn&apos;t right for you.
+                  Help us improve - let us know why this proposal isn&apos;t right for you.
                 </p>
               </div>
 
@@ -1705,11 +1705,11 @@ const PublicProposalView = () => {
                         reason: declineReasonText.trim() || undefined,
                         declinedBy: signerName || undefined,
                       });
-                      toast.success('Proposal declined — the practice has been notified');
+                      toast.success('Proposal declined - the practice has been notified');
                       setShowDecline(false);
                       setSigningStep(null);
                     } catch (err: any) {
-                      toast.error(err?.response?.data?.error?.message || 'Failed to decline');
+                      toast.error(err?.response?.data?.error?.message || 'Could not decline');
                     } finally {
                       setIsDeclining(false);
                     }

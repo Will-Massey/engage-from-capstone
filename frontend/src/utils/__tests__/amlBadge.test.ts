@@ -13,7 +13,7 @@ describe('amlStatusLabel', () => {
     expect(amlStatusLabel('PENDING')).toBe('Pending');
     expect(amlStatusLabel('CLEAR')).toBe('Clear');
     expect(amlStatusLabel('REFER')).toBe('Refer');
-    expect(amlStatusLabel('FAILED')).toBe('Failed');
+    expect(amlStatusLabel('FAILED')).toBe('Needs attention');
   });
 
   it('echoes unknown statuses unchanged', () => {

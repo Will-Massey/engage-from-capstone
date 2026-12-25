@@ -161,7 +161,7 @@ export default function FeeBenchmarkWidget({
       {data.yourFee && (
         <div className="mb-4 rounded-lg border border-primary-100 dark:border-primary-800/50 bg-primary-50 dark:bg-primary-900/20 px-3 py-2 text-xs text-primary-900 dark:text-primary-100">
           Your {formatServiceCategory(data.yourFee.category)} fee:{' '}
-          <span className="font-semibold">{formatGbp(data.yourFee.fee)}/mo</span> — ~
+          <span className="font-semibold">{formatGbp(data.yourFee.fee)}/mo</span> - ~
           {ordinal(data.yourFee.percentile)} percentile for{' '}
           {data.yourFee.scope === 'category_band' && data.yourFee.turnoverBand
             ? `${TURNOVER_BAND_LABELS[data.yourFee.turnoverBand]} clients`

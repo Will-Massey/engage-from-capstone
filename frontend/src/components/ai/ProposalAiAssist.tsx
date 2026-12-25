@@ -63,7 +63,7 @@ export default function ProposalAiAssist({ proposal, onUpdated }: ProposalAiAssi
     const text = `Subject: ${followUpDraft.subject}\n\n${followUpDraft.body}`;
     try {
       await navigator.clipboard.writeText(text);
-      toast.success('Follow-up copied — paste into your email client');
+      toast.success('Follow-up copied - paste into your email client');
     } catch {
       toast.error('Could not copy to clipboard');
     }
@@ -142,11 +142,11 @@ export default function ProposalAiAssist({ proposal, onUpdated }: ProposalAiAssi
         coverLetter: renewalDraft.coverLetter,
       })) as any;
       if (res.success && res.data?.id) {
-        toast.success('Renewal proposal created — review before sending');
+        toast.success('Renewal proposal created - review before sending');
         setRenewalDraft(null);
         navigate(`/proposals/${res.data.id}`);
       } else {
-        toast.error(res.error?.message || 'Failed to create renewal proposal');
+        toast.error(res.error?.message || 'Could not create renewal proposal');
       }
     } catch (e: any) {
       showAiError(e);
@@ -182,7 +182,7 @@ export default function ProposalAiAssist({ proposal, onUpdated }: ProposalAiAssi
       {showFollowUp && (
         <AiPanel
           title="Follow-up email"
-          description="Draft a reminder for an unsigned proposal — you send it manually"
+          description="Draft a reminder for an unsigned proposal - you send it manually"
           configured={configured}
           loading={followUpLoading}
           onAction={generateFollowUp}
@@ -222,7 +222,7 @@ export default function ProposalAiAssist({ proposal, onUpdated }: ProposalAiAssi
 
       <AiPanel
         title="Engagement letter"
-        description="Assembled from your approved clause library — no AI unless you opt in below"
+        description="Assembled from your approved clause library - no AI unless you opt in below"
         configured={configured}
         loading={engagementLoading}
         onAction={() => generateEngagementLetter(false)}
@@ -236,7 +236,7 @@ export default function ProposalAiAssist({ proposal, onUpdated }: ProposalAiAssi
             className="mt-0.5 rounded border-slate-300"
           />
           <span>
-            Add a short introduction from {AI_COPILOT.name} (uses extra tokens — clause body stays
+            Add a short introduction from {AI_COPILOT.name} (uses extra tokens - clause body stays
             from your library)
           </span>
         </label>
@@ -270,7 +270,7 @@ export default function ProposalAiAssist({ proposal, onUpdated }: ProposalAiAssi
       {showRenewal && (
         <AiPanel
           title="Renewal draft"
-          description="Create next year's proposal — ask Clara for an uplift or reduction (e.g. 10% or -10%)"
+          description="Create next year's proposal - ask Clara for an uplift or reduction (e.g. 10% or -10%)"
           configured={configured}
           loading={renewalLoading}
           onAction={generateRenewal}

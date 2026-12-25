@@ -1,5 +1,5 @@
 /**
- * Base-path-aware default brand logos — Metal Mint wordmark.
+ * Base-path-aware default brand logos - Metal Mint wordmark.
  *
  * Light = white-field metal (login, light chrome)
  * Dark  = charcoal-field metal (dark mode sidebar / night UI)
@@ -9,7 +9,7 @@
 
 const base = import.meta.env.BASE_URL;
 
-/** Full metal wordmark on light field — primary default */
+/** Full metal wordmark on light field - primary default */
 export const DEFAULT_LOGO_URL = `${base}images/engage-logo-metal-light.jpg`;
 
 /** Full metal wordmark on dark field */

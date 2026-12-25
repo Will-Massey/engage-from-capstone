@@ -91,7 +91,7 @@ export default function AmlPartnerPanel({
         setStatus(res.data);
       }
     } catch {
-      // Non-blocking — panel still usable for recording a manual clear
+      // Non-blocking - panel still usable for recording a manual clear
     } finally {
       setLoadingStatus(false);
     }
@@ -240,7 +240,7 @@ export default function AmlPartnerPanel({
 
       {amlCompletedAt ? (
         <p className="text-sm text-emerald-700 dark:text-emerald-300">
-          AML complete — {new Date(amlCompletedAt).toLocaleDateString('en-GB')}.
+          AML complete - {new Date(amlCompletedAt).toLocaleDateString('en-GB')}.
         </p>
       ) : amlSubmittedAt ? (
         <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="aml-review-needed">

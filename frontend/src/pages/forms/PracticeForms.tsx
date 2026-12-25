@@ -91,7 +91,7 @@ export default function PracticeForms() {
       const cl = cliRes?.data || cliRes || [];
       setClients(Array.isArray(cl) ? cl : cl.data || []);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Failed to load forms');
+      setError(e?.response?.data?.error?.message || e?.message || 'Could not load forms');
     } finally {
       setLoading(false);
     }
@@ -167,7 +167,7 @@ export default function PracticeForms() {
       if (saved?.id) setSelectedTemplateId(saved.id);
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Save failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Save could not complete');
     } finally {
       setBusy(false);
     }
@@ -183,7 +183,7 @@ export default function PracticeForms() {
       if (!isActive && selectedTemplateId === template.id) setSelectedTemplateId('');
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Update failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Update could not complete');
     } finally {
       setBusy(false);
     }
@@ -219,7 +219,7 @@ export default function PracticeForms() {
       setSelectedClientIds(new Set());
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Assign failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Assign could not complete');
     } finally {
       setBusy(false);
     }
@@ -238,7 +238,7 @@ export default function PracticeForms() {
       setMsg(res?.message || 'Bulk assign complete');
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Bulk assign failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Bulk assign could not complete');
     } finally {
       setBusy(false);
     }
@@ -257,7 +257,7 @@ export default function PracticeForms() {
       setMsg(res?.message || 'Re-sent');
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Resend failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Resend could not complete');
     } finally {
       setBusy(false);
     }
@@ -271,7 +271,7 @@ export default function PracticeForms() {
       setMsg(res?.message || 'Reminders recorded');
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Remind failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Remind could not complete');
     } finally {
       setBusy(false);
     }
@@ -302,7 +302,7 @@ export default function PracticeForms() {
             Forms
           </h1>
           <p className="mt-0.5 max-w-xl text-sm text-slate-500">
-            UK form packs — assign to many clients at once. Clients complete them in the portal.
+            UK form packs - assign to many clients at once. Clients complete them in the portal.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

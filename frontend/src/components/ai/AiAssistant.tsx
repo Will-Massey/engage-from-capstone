@@ -174,7 +174,7 @@ export default function AiAssistant() {
     if (!configured) {
       addMessage({
         role: 'assistant',
-        content: `${AI_COPILOT.name} isn't available right now — try the quick actions above, or ask your administrator to enable the Engage assistant.`,
+        content: `${AI_COPILOT.name} isn't available right now - try the quick actions above, or ask your administrator to enable the Engage assistant.`,
       });
       return;
     }
@@ -192,7 +192,7 @@ export default function AiAssistant() {
     }
   };
 
-  // Focused creation flows keep their primary CTA bottom-right — the floating
+  // Focused creation flows keep their primary CTA bottom-right - the floating
   // launcher would sit on top of it. Clara stays reachable from the sidebar.
   const isFocusedFlow =
     location.pathname.startsWith('/proposals/wizard') ||

@@ -10,7 +10,7 @@ export type EngageTier = {
   proposalsPerMonth: number | null;
 };
 
-/** GTM ladder — matches landing copy. Do not race these down to £9/client. */
+/** GTM ladder - matches landing copy. Do not race these down to £9/client. */
 export const ENGAGE_TIERS: EngageTier[] = [
   {
     id: 'STARTER',
@@ -53,21 +53,21 @@ export function recommendEngageTier(opts: { clients: number; users: number }): {
   const reasons: string[] = [];
 
   if (clients > 250 || users > 10) {
-    if (clients > 250) reasons.push('More than 250 clients — Professional caps the book.');
-    if (users > 10) reasons.push('More than 10 users — Professional caps seats.');
+    if (clients > 250) reasons.push('More than 250 clients - Professional caps the book.');
+    if (users > 10) reasons.push('More than 10 users - Professional caps seats.');
     reasons.push('Enterprise is the unlimited-users answer, not a per-client discount.');
     return { tier: ENGAGE_TIERS[2], reasons };
   }
 
   if (clients > 50 || users > 3) {
-    if (clients > 50) reasons.push('More than 50 clients — Starter is too small.');
-    if (users > 3) reasons.push('More than 3 users — Starter only includes three seats.');
+    if (clients > 50) reasons.push('More than 50 clients - Starter is too small.');
+    if (users > 3) reasons.push('More than 3 users - Starter only includes three seats.');
     reasons.push('Professional is the default growing-practice pack. Clara lives here.');
     return { tier: ENGAGE_TIERS[1], reasons };
   }
 
   reasons.push('Fits Starter: up to 50 clients and 3 users.');
-  reasons.push('Do not quote a per-client fee — the pack is the practice, not the book size.');
+  reasons.push('Do not quote a per-client fee - the pack is the practice, not the book size.');
   return { tier: ENGAGE_TIERS[0], reasons };
 }
 
@@ -127,8 +127,8 @@ export function formatPackagingPitch(opts: {
 Recommended: ${comparison.recommended.name} at £${comparison.recommended.monthly}/mo (${perClient}).
 Engager-class: £${comparison.engagerMonthly}/mo at £${comparison.engagerPerClient}/client.
 ${sticker}
-We do not race to £8/client. The pack is the money loop + Clara + unlimited-feeling users inside the tier — not a cheaper practice-management seat.
-(Not a quote — Founding Practice Professional is £${FOUNDING_PROFESSIONAL_MONTHLY}/mo for 12 months, first 20 firms.)`;
+We do not race to £8/client. The pack is the money loop + Clara + unlimited-feeling users inside the tier - not a cheaper practice-management seat.
+(Not a quote - Founding Practice Professional is £${FOUNDING_PROFESSIONAL_MONTHLY}/mo for 12 months, first 20 firms.)`;
 }
 
 function formatDelta(n: number): string {

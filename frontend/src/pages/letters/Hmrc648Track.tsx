@@ -68,7 +68,7 @@ export default function Hmrc648Track({ letterId, metaJson, onUpdated }: Props) {
       </div>
       <ComingSoonCallout title="Live HMRC agent authorisation" testId="hmrc-64-8-api-soon">
         HMRC does not offer a public 64-8 or Agent Services API we can call. Track the pack here
-        until a partner gateway exists — do not pretend a submission went through.
+        until a partner gateway exists - do not pretend a submission went through.
       </ComingSoonCallout>
     </div>
   );

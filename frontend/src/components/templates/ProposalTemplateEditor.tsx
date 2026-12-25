@@ -103,7 +103,7 @@ export default function ProposalTemplateEditor({
           );
         }
       })
-      .catch(() => toast.error('Failed to load services catalogue'))
+      .catch(() => toast.error('Could not load services catalogue'))
       .finally(() => setLoadingCatalogue(false));
   }, [open]);
 
@@ -214,10 +214,10 @@ export default function ProposalTemplateEditor({
         onSaved();
         onClose();
       } else {
-        toast.error(res.error?.message || 'Failed to save template');
+        toast.error(res.error?.message || 'Could not save template');
       }
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || e.message || 'Failed to save template');
+      toast.error(e?.response?.data?.error?.message || e.message || 'Could not save template');
     } finally {
       setSaving(false);
     }
@@ -241,7 +241,7 @@ export default function ProposalTemplateEditor({
               {mode === 'edit' ? 'Edit template' : 'New proposal template'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Bundle services, fees, and optional cover letter — reuse when creating proposals.
+              Bundle services, fees, and optional cover letter - reuse when creating proposals.
             </p>
           </div>
           <button
@@ -277,7 +277,7 @@ export default function ProposalTemplateEditor({
                 type="text"
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                placeholder="e.g. Engagement proposal — annual accounts"
+                placeholder="e.g. Engagement proposal - annual accounts"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-slate-800"
               />
             </div>

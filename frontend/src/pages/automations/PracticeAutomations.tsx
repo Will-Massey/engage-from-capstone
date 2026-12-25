@@ -53,10 +53,10 @@ function toneChip(tone: string) {
   return 'neutral' as const;
 }
 
-/** Settings JSON can hand back a number/string instead of number[] — never call .join blind. */
+/** Settings JSON can hand back a number/string instead of number[] - never call .join blind. */
 function asList(value: unknown): string {
-  if (Array.isArray(value)) return value.map(String).join(', ') || '—';
-  if (value == null || value === '') return '—';
+  if (Array.isArray(value)) return value.map(String).join(', ') || ' - ';
+  if (value == null || value === '') return ' - ';
   return String(value);
 }
 
@@ -80,7 +80,7 @@ const ACTIONS = [
   { id: 'resend_document_request', label: 'Re-send the document request email' },
 ];
 
-/** UK automation packs — install as firm rules (W2.2) */
+/** UK automation packs - install as firm rules (W2.2) */
 const UK_PACKS: Array<{
   id: string;
   name: string;
@@ -192,7 +192,7 @@ export default function PracticeAutomations() {
       setScheduleEnabled(enabled);
       setScheduleConfirmOpen(false);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e.message || 'Failed to update schedule');
+      setError(e?.response?.data?.error?.message || e.message || 'Could not update schedule');
     } finally {
       setScheduleBusy(false);
     }
@@ -225,7 +225,7 @@ export default function PracticeAutomations() {
       return true;
     } catch (e: any) {
       setServerSync('err');
-      setError(e?.response?.data?.error?.message || e.message || 'Failed to save rules');
+      setError(e?.response?.data?.error?.message || e.message || 'Could not save rules');
       return false;
     }
   }
@@ -244,7 +244,7 @@ export default function PracticeAutomations() {
       setPackMsg(
         ok
           ? `Installed ${pack.name} (+${added} rules) · saved to the firm`
-          : `Installed ${pack.name} in this session — firm save failed`
+          : `Installed ${pack.name} in this session - firm save did not complete`
       );
     });
   }
@@ -282,7 +282,7 @@ export default function PracticeAutomations() {
           .map(
             (r: { trigger?: string; matched?: number; acted?: number; details?: string[] }) =>
               `${r.trigger}: ${r.matched ?? 0} matched, ${r.acted ?? 0} acted${
-                r.details?.[0] ? ` — ${r.details[0]}` : ''
+                r.details?.[0] ? ` - ${r.details[0]}` : ''
               }`
           );
         setRunDetail(lines.join('\n'));
@@ -292,7 +292,7 @@ export default function PracticeAutomations() {
       setServerSync('ok');
       await loadRunHistory();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e.message || 'Rule run failed');
+      setError(e?.response?.data?.error?.message || e.message || 'Rule run could not complete');
     } finally {
       setRunning(null);
     }
@@ -317,12 +317,12 @@ export default function PracticeAutomations() {
         if (migratedFromLocal) {
           const ok = await persistRules(loaded, 'legacy-local');
           if (ok) {
-            setPackMsg('Moved browser-only rules onto the firm — they now run for everyone');
+            setPackMsg('Moved browser-only rules onto the firm - they now run for everyone');
           }
         }
         await loadRunHistory();
       } catch (e: any) {
-        setError(e?.response?.data?.error?.message || e.message || 'Failed to load automations');
+        setError(e?.response?.data?.error?.message || e.message || 'Could not load automations');
       } finally {
         setLoading(false);
       }
@@ -342,7 +342,7 @@ export default function PracticeAutomations() {
       const msg = (res as any)?.message || (res as any)?.data?.message || 'Run completed';
       setRunMsg(msg);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e.message || 'Run failed');
+      setError(e?.response?.data?.error?.message || e.message || 'Run could not complete');
     } finally {
       setRunning(null);
     }
@@ -371,7 +371,7 @@ export default function PracticeAutomations() {
           </h1>
           <p className="mt-0.5 max-w-xl text-sm text-slate-500">
             UK chase packs, scheduled follow-ups, and a visual rule builder synced to the firm
-            server — dry-run or execute against live jobs.
+            server - dry-run or execute against live jobs.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -384,7 +384,7 @@ export default function PracticeAutomations() {
         </div>
       </div>
 
-      {/* Scheduled runs — opt-in */}
+      {/* Scheduled runs - opt-in */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -392,16 +392,16 @@ export default function PracticeAutomations() {
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {scheduleEnabled
-              ? `On — server runs your enabled rules every 24h with a 3-day per-client cooldown.${
+              ? `On - server runs your enabled rules every 24h with a 3-day per-client cooldown.${
                   scheduleLastRun
                     ? ` Last run ${new Date(scheduleLastRun).toLocaleString('en-GB')}${
                         scheduleLastSummary
-                          ? ` — ${scheduleLastSummary.replace('Scheduled automation run: ', '')}`
+                          ? ` - ${scheduleLastSummary.replace('Scheduled automation run: ', '')}`
                           : ''
                       }.`
                     : ' No run yet.'
                 }`
-              : 'Off — rules only run when you press Execute. Turn on to chase records and deadlines automatically.'}
+              : 'Off - rules only run when you press Execute. Turn on to chase records and deadlines automatically.'}
           </p>
         </div>
         <button
@@ -462,7 +462,7 @@ export default function PracticeAutomations() {
               UK automation packs
             </h2>
             <p className="text-xs text-slate-400">
-              One-click install onto the firm — VAT, SA, MTD, proposal warm-up
+              One-click install onto the firm - VAT, SA, MTD, proposal warm-up
             </p>
           </div>
           {packMsg && <StatusChip tone="success">{packMsg}</StatusChip>}
@@ -650,7 +650,7 @@ export default function PracticeAutomations() {
           ))}
           {rules.length === 0 && (
             <p className="text-sm text-slate-500">
-              No firm rules yet — install a UK pack or add a When → Then pair above.
+              No firm rules yet - install a UK pack or add a When → Then pair above.
             </p>
           )}
         </div>
@@ -774,7 +774,7 @@ export default function PracticeAutomations() {
               <p className="mt-1 text-sm text-slate-500">
                 Default validity{' '}
                 <span className="font-medium text-slate-700 dark:text-slate-200">
-                  {settings?.proposalExpiry?.defaultExpiryDays ?? '—'} days
+                  {settings?.proposalExpiry?.defaultExpiryDays ?? ' - '} days
                 </span>
                 · remind{' '}
                 <span className="font-medium text-slate-700 dark:text-slate-200">

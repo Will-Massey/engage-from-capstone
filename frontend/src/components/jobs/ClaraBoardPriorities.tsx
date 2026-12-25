@@ -119,7 +119,7 @@ export default function ClaraBoardPriorities() {
                 Prioritise this board
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                {summary || 'Board looks calm — no high-risk open jobs.'}
+                {summary || 'Board looks calm - no high-risk open jobs.'}
               </p>
             </div>
           </div>

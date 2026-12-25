@@ -22,7 +22,7 @@ export function saveBlobAsFile(blob: Blob, fileName: string): void {
 /**
  * Staff download of a job/portal file.
  * Uses the authenticated API client (Bearer token + session cookie, with the
- * configured API base) — the same contract as the job-page file download and
+ * configured API base) - the same contract as the job-page file download and
  * the AML View/Download buttons. A plain root-relative link cannot send the
  * Authorization header and misses the `/engage` prefix.
  */

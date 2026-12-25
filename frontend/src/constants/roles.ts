@@ -1,4 +1,4 @@
-/** Mirrors backend/src/constants/roles.ts — keep in sync. */
+/** Mirrors backend/src/constants/roles.ts - keep in sync. */
 export const FULL_ACCESS_ROLES = new Set(['ADMIN', 'MD']);
 
 export const APPROVER_ROLES = new Set(['ADMIN', 'PARTNER', 'MD', 'MANAGER']);
@@ -13,7 +13,7 @@ export function isApprover(role?: string | null): boolean {
   return !!role && APPROVER_ROLES.has(role);
 }
 
-/** Roles that see operational/analytical sidebar items — hidden from JUNIOR to keep their nav focused on delivery. */
+/** Roles that see operational/analytical sidebar items - hidden from JUNIOR to keep their nav focused on delivery. */
 export const STAFF_NAV_ROLES = ['ADMIN', 'PARTNER', 'MD', 'MANAGER', 'SENIOR'];
 
 /** Whether `role` can see a nav item. No `allowedRoles` list means visible to everyone. */

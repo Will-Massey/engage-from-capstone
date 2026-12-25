@@ -3,7 +3,7 @@ import type { TenantProposalSettings, UpdateTenantSettingsPayload } from '../typ
 /**
  * The Communications and Documents & terms tabs share one form object
  * (`communicationsForm.proposals`) across three independently-labelled save
- * buttons — chase settings, proposal defaults, and proposal terms — but the
+ * buttons - chase settings, proposal defaults, and proposal terms - but the
  * backend PUT merges by top-level key (`proposals` replaces the whole
  * sub-object, see backend/src/routes/tenants/settings.ts). Sending the
  * entire form on every click meant an abandoned edit in one section was
@@ -32,7 +32,7 @@ export function buildProposalDefaultsPayload(
       renewalReminderDays: proposals.renewalReminderDays,
       cancellationNoticeDays: proposals.cancellationNoticeDays,
       benchmarksOptIn: proposals.benchmarksOptIn,
-      // Partner AML checks are paused (Credas review) — never persist a send-gate.
+      // Partner AML checks are paused (Credas review) - never persist a send-gate.
       blockSendUntilAmlCleared: false,
     },
   };

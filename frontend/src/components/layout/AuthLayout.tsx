@@ -11,7 +11,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
   const practiceName = tenant?.name || 'Capstone Engage';
 
   return (
-    <div className="auth-shell relative min-h-screen bg-slate-50">
+    <div className="auth-shell neu-ground neu-app relative min-h-screen">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-600/40 to-transparent" />
 
       <aside className="auth-brand">
@@ -50,7 +50,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         </div>
 
         <div className="auth-form relative mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-          <div className="border border-slate-200 bg-white px-6 py-8 shadow-[0_1px_2px_0_rgba(10,10,10,0.04),0_12px_32px_-12px_rgba(10,10,10,0.12)] sm:rounded-2xl sm:px-10">
+          <div className="neu px-6 py-8 sm:rounded-2xl sm:px-10">
             {children}
           </div>
         </div>

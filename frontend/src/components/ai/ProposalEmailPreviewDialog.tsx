@@ -173,8 +173,8 @@ export default function ProposalEmailPreviewDialog({
         });
         toast.error(
           streamAttempted
-            ? `${AI_COPILOT.name} could not draft the email — try Redraft or check AI settings`
-            : 'Email preview is unavailable — check AI configuration'
+            ? `${AI_COPILOT.name} could not draft the email - try Redraft or check AI settings`
+            : 'Email preview is unavailable - check AI configuration'
         );
       }
     } catch (e) {
@@ -311,7 +311,7 @@ export default function ProposalEmailPreviewDialog({
         setEmailIssues([]);
       }
     } catch {
-      // cheap background call — fail silently (low token, avoid noisy toasts)
+      // cheap background call - fail silently (low token, avoid noisy toasts)
       setEmailIssues([]);
     } finally {
       setAnalyzingEmail(false);
@@ -400,7 +400,7 @@ export default function ProposalEmailPreviewDialog({
                     Client email preview
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
-                    Drafted by {AI_COPILOT.name} — approve before your client receives it
+                    Drafted by {AI_COPILOT.name} - approve before your client receives it
                   </p>
                 </div>
               </div>
@@ -475,7 +475,7 @@ export default function ProposalEmailPreviewDialog({
                   )}
                 </div>
 
-                {/* Prominent Clara email analysis section (after body) — checklist with warning icons + per-issue "Fix this with Clara" */}
+                {/* Prominent Clara email analysis section (after body) - checklist with warning icons + per-issue "Fix this with Clara" */}
                 {body && !loading && (
                   <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 p-3">
                     <div className="flex items-center gap-1.5 mb-1.5">
@@ -658,7 +658,7 @@ export default function ProposalEmailPreviewDialog({
                 {approved && (
                   <div className="flex items-center gap-2 text-xs text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900/50 rounded-lg px-3 py-2">
                     <CheckIcon className="h-4 w-4 shrink-0" />
-                    Approved — ready to send to your client
+                    Approved - ready to send to your client
                   </div>
                 )}
               </>

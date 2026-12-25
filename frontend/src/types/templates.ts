@@ -1,4 +1,4 @@
-/** Cover letter and proposal template API types — aligned with backend Zod schemas. */
+/** Cover letter and proposal template API types - aligned with backend Zod schemas. */
 
 import type { AiCoverLetterTone } from './ai';
 
@@ -34,7 +34,7 @@ export interface CoverLetterMergeField {
   example: string;
 }
 
-/** POST cover-letter preview body — aligned with backend previewSchema */
+/** POST cover-letter preview body - aligned with backend previewSchema */
 export interface CoverLetterPreviewPayload {
   clientName?: string;
   companyName?: string;

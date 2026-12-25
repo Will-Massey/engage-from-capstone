@@ -1,4 +1,4 @@
-/** Engagement clause library API types — aligned with backend routes and service shapes. */
+/** Engagement clause library API types - aligned with backend routes and service shapes. */
 
 export interface EngagementLibraryVersionRef {
   id: string;
@@ -37,7 +37,7 @@ export interface EngagementLibraryQuarterlySchedule {
   isReviewDayToday: boolean;
 }
 
-/** POST /engagement-library/publish body — aligned with backend publishSchema */
+/** POST /engagement-library/publish body - aligned with backend publishSchema */
 export interface PublishEngagementLibraryVersionPayload {
   versionLabel: string;
   changelog?: string;

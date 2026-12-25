@@ -513,7 +513,7 @@ const WinLossSection = ({
         <div className="glass-tile p-5">
           <p className="text-sm text-slate-600 dark:text-slate-400">Top loss driver</p>
           <p className="text-lg font-bold text-slate-900 dark:text-white mt-1">
-            {data.byReason[0]?.label || '—'}
+            {data.byReason[0]?.label || ' - '}
           </p>
           <p className="text-xs text-slate-500 mt-1">
             {data.byReason[0] ? `${data.byReason[0].declined} declines` : 'No tagged losses yet'}
@@ -807,7 +807,7 @@ const Analytics = () => {
       if (winLossRes.success) setWinLoss(normalizeWinLoss(winLossRes.data));
       if (proposalFunnelRes.success) setProposalFunnel(proposalFunnelRes.data);
     } catch (error) {
-      console.error('Failed to load analytics:', error);
+      console.error('Could not load analytics:', error);
     } finally {
       setIsLoading(false);
     }

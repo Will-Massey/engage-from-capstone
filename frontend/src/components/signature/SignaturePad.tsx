@@ -138,7 +138,7 @@ const SignaturePad = ({
     setIsDrawing(false);
     setHasSignature(true);
     if (hideConfirm) {
-      // No internal confirm button — hand the signature to the parent after
+      // No internal confirm button - hand the signature to the parent after
       // every stroke so its own confirm action can take over.
       const canvas = canvasRef.current;
       if (canvas) onSave(canvas.toDataURL('image/png'));

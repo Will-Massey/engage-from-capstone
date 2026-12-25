@@ -204,7 +204,7 @@ export default function Assistant() {
         setError('A voice message could not be read.');
       }
     };
-    socket.onerror = () => setError('The voice connection failed.');
+    socket.onerror = () => setError('The voice connection could not complete.');
     socket.onclose = () => {
       setStatus('Off');
       setHolding(false);

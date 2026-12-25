@@ -27,20 +27,20 @@ export default function PrivacyPolicy() {
         <p>Depending on how you use Engage, we may process:</p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Practice account data</strong> — firm name, subdomain, user names, email
+            <strong>Practice account data</strong> - firm name, subdomain, user names, email
             addresses, roles, authentication logs, and security settings (including MFA).
           </li>
           <li>
-            <strong>Client and proposal data</strong> — client names, contact details, company
+            <strong>Client and proposal data</strong> - client names, contact details, company
             information, proposal content, signatures, audit trails, and communications you send via
             the platform.
           </li>
           <li>
-            <strong>Billing data</strong> — subscription status and payment references processed by
+            <strong>Billing data</strong> - subscription status and payment references processed by
             Stripe (we do not store full card numbers).
           </li>
           <li>
-            <strong>Technical data</strong> — IP addresses, device/browser information, and usage
+            <strong>Technical data</strong> - IP addresses, device/browser information, and usage
             logs for security and reliability.
           </li>
         </ul>
@@ -51,19 +51,19 @@ export default function PrivacyPolicy() {
         <p>We rely on the following UK GDPR lawful bases:</p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Contract</strong> — to provide Engage, authenticate users, and deliver features
+            <strong>Contract</strong> - to provide Engage, authenticate users, and deliver features
             you subscribe to.
           </li>
           <li>
-            <strong>Legitimate interests</strong> — to secure the platform, prevent abuse, improve
+            <strong>Legitimate interests</strong> - to secure the platform, prevent abuse, improve
             reliability, and support customers (balanced against your rights).
           </li>
           <li>
-            <strong>Legal obligation</strong> — where we must retain records for tax, accounting, or
+            <strong>Legal obligation</strong> - where we must retain records for tax, accounting, or
             regulatory purposes.
           </li>
           <li>
-            <strong>Consent</strong> — where required for optional marketing or non-essential
+            <strong>Consent</strong> - where required for optional marketing or non-essential
             cookies (where applicable).
           </li>
         </ul>

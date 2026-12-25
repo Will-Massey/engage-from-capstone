@@ -181,7 +181,7 @@ describe('ProposalBuilderContext actions', () => {
       });
       expect(errors).toContain('The valid until date must be on or after the quote date.');
       expect(errors).toContain(
-        'Proposal letter is very short — regenerate with Clara or expand it'
+        'Proposal letter is very short - regenerate with Clara or expand it'
       );
     });
 

@@ -261,7 +261,7 @@ const Services = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
 
-  // Form states — basePrice kept as string so price fields accept free typing
+  // Form states - basePrice kept as string so price fields accept free typing
   const [formData, setFormData] = useState<ServiceFormData>({
     name: '',
     description: '',
@@ -286,7 +286,7 @@ const Services = () => {
       const response = (await apiClient.getServices()) as any;
       setServices(response.data || []);
     } catch (error) {
-      toast.error('Failed to load services');
+      toast.error('Could not load services');
     } finally {
       setIsLoading(false);
     }

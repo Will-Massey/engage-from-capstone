@@ -98,7 +98,7 @@ const EmailSettings = () => {
     'untested'
   );
   const [showAdvanced, setShowAdvanced] = useState(false);
-  // What the server actually returned for smtp.host — used to tell "the user
+  // What the server actually returned for smtp.host - used to tell "the user
   // typed a new host" apart from "this field was pre-populated from a leftover
   // stored value". Only the former is intent to switch off a connected mailbox.
   const [savedSmtpHost, setSavedSmtpHost] = useState('');
@@ -155,7 +155,7 @@ const EmailSettings = () => {
     try {
       // Advanced settings are SMTP-only now; OAuth mailboxes connect via
       // MailboxConnect above. Never assert 'smtp' unless the practice actually
-      // typed a mail server in this session — a leftover host pre-filled from
+      // typed a mail server in this session - a leftover host pre-filled from
       // the server doesn't count as intent to switch off a connected mailbox.
       const isHostDirty = (config.smtp?.host || '').trim() !== savedSmtpHost.trim();
       const response = (await apiClient.put('/email/config', {
@@ -166,13 +166,13 @@ const EmailSettings = () => {
         toast.success('Email settings saved');
         setConnectionStatus(response.data.connectionTest.success ? 'success' : 'error');
         if (!response.data.connectionTest.success) {
-          toast.error(`Connection failed: ${response.data.connectionTest.error}`);
+          toast.error(`Connection did not complete: ${response.data.connectionTest.error}`);
         }
         const statusRes = (await apiClient.get('/email/status')) as any;
         if (statusRes.success) setPlatform(statusRes.data);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to save settings');
+      toast.error(error.response?.data?.error?.message || 'Could not save settings');
     } finally {
       setIsSaving(false);
     }
@@ -194,7 +194,7 @@ const EmailSettings = () => {
         if (statusRes.success) setPlatform(statusRes.data);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to save Reply-To');
+      toast.error(error.response?.data?.error?.message || 'Could not save Reply-To');
     } finally {
       setIsSaving(false);
     }
@@ -211,12 +211,12 @@ const EmailSettings = () => {
       const response = (await apiClient.post('/email/test', { testEmail })) as any;
       if (response.success) {
         toast.success(
-          `Test email sent via ${response.data.provider || 'platform'} — check your inbox`
+          `Test email sent via ${response.data.provider || 'platform'} - check your inbox`
         );
         await loadLogs();
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to send test email');
+      toast.error(error.response?.data?.error?.message || 'Could not send test email');
     } finally {
       setIsTesting(false);
     }
@@ -235,7 +235,7 @@ const EmailSettings = () => {
 
   return (
     <div className="space-y-6">
-      {/* Connect the practice mailbox — the primary, intended path */}
+      {/* Connect the practice mailbox - the primary, intended path */}
       <div>
         <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
           Connect your mailbox
@@ -331,7 +331,7 @@ const EmailSettings = () => {
         </div>
       </div>
 
-      {/* Test send — always available when transport is ready */}
+      {/* Test send - always available when transport is ready */}
       {canSend && (
         <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
           <h4 className="font-medium text-gray-900 dark:text-gray-100 mb-2">Send test email</h4>
@@ -442,7 +442,7 @@ const EmailSettings = () => {
           {isOAuthMailboxProvider(config.provider) && (
             <div className="p-3 rounded-lg bg-amber-50 text-amber-800 text-sm dark:bg-amber-900/20 dark:text-amber-300">
               Your mailbox is connected. Entering a new mail server here and saving switches
-              outgoing email to SMTP and stops two-way Inbox sync — leave the host as-is (or blank)
+              outgoing email to SMTP and stops two-way Inbox sync - leave the host as-is (or blank)
               to keep the connection.
             </div>
           )}
@@ -581,7 +581,7 @@ const EmailSettings = () => {
               <span>
                 {connectionStatus === 'success'
                   ? 'Custom connection verified'
-                  : 'Connection failed — check your settings'}
+                  : 'Connection could not complete - check your settings'}
               </span>
             </div>
           )}

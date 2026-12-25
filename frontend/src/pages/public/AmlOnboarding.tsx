@@ -114,7 +114,7 @@ function FileUploadField({
       const meta = await readFileAsDataUrl(file);
       onChange(meta);
     } catch (err: any) {
-      toast.error(err?.message || 'Upload failed');
+      toast.error(err?.message || 'Upload could not complete');
     }
   };
 
@@ -275,7 +275,7 @@ export default function AmlOnboarding() {
         toast.success('Documents uploaded. Thank you.');
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.error?.message || err?.message || 'Submission failed');
+      toast.error(err?.response?.data?.error?.message || err?.message || 'Submission could not complete');
     } finally {
       setSubmitting(false);
     }

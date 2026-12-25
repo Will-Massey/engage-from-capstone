@@ -86,7 +86,7 @@ export function rememberClientDeepLink(path: string): void {
   try {
     localStorage.setItem(LAST_CLIENT_DEEP_LINK_KEY, path);
   } catch {
-    // Private mode / storage full — portal still opens this time
+    // Private mode / storage full - portal still opens this time
   }
 }
 
