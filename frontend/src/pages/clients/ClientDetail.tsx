@@ -524,11 +524,13 @@ const ClientDetail = () => {
 
       {/* MTD ITSA Alert */}
       {client.mtditsaEligible && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start">
-          <ClockIcon className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start dark:bg-[color-mix(in_oklch,var(--neu-surface)_82%,oklch(0.42_0.08_250))] dark:border-slate-600">
+          <ClockIcon className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0 dark:text-sky-300" />
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-blue-800">MTD ITSA Compliance Required</h3>
-            <p className="mt-1 text-sm text-blue-700">
+            <h3 className="text-sm font-medium text-blue-800 dark:text-slate-50">
+              MTD ITSA Compliance Required
+            </h3>
+            <p className="mt-1 text-sm text-blue-700 dark:text-slate-200">
               This client has an estimated income of £{client.mtditsaIncome?.toLocaleString()}
               and must comply with Making Tax Digital for Income Tax Self Assessment.
             </p>

@@ -110,8 +110,8 @@ export const EmptyServices = () => (
   <EmptyState
     icon="services"
     title="No services found"
-    description="Your service catalog is empty. Add services to include in proposals."
-    claraTip="Seed your catalog with UK accountancy staples - annual accounts, corporation tax, and MTD ITSA if you serve sole traders."
+    description="Your service catalogue is empty. Add services to include in proposals."
+    claraTip="Seed your catalogue with UK accountancy staples - annual accounts, corporation tax, and MTD ITSA if you serve sole traders."
     context="services"
     action={{ label: 'Add Service', to: '/services' }}
   />

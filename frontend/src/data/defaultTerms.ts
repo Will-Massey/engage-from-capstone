@@ -55,7 +55,7 @@ By instructing us or accepting our services (including by providing information 
 
 2.3 We have a statutory duty under POCA s.330 to report suspicions of money laundering or terrorist financing to the National Crime Agency (NCA). We cannot inform you if we make such a report (tipping-off offence). We will not undertake work solely to identify suspicions.
 
-2.4 We comply with the Criminal Finances Act 2017 (corporate offence of not preventing facilitation of tax evasion) and the Bribery Act 2010.
+2.4 We comply with the Criminal Finances Act 2017 (corporate offence of failure to prevent facilitation of tax evasion) and the Bribery Act 2010.
 
 3. YOUR RESPONSIBILITIES
 
