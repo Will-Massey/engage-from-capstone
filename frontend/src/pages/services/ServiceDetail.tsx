@@ -95,7 +95,7 @@ const ServiceDetail = () => {
           navigate('/services');
         }
       } catch (error) {
-        toast.error('Failed to load service');
+        toast.error('Could not load service');
         navigate('/services');
       } finally {
         setIsLoading(false);
@@ -112,7 +112,7 @@ const ServiceDetail = () => {
       toast.success('Service deleted successfully');
       navigate('/services');
     } catch (error) {
-      toast.error('Failed to delete service');
+      toast.error('Could not delete service');
     } finally {
       setIsLoading(false);
       setShowDeleteConfirm(false);
@@ -128,7 +128,7 @@ const ServiceDetail = () => {
         navigate(`/services/${response.data.id}`);
       }
     } catch (error) {
-      toast.error('Failed to duplicate service');
+      toast.error('Could not duplicate service');
     } finally {
       setIsLoading(false);
     }
@@ -155,7 +155,7 @@ const ServiceDetail = () => {
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Header — back link + breadcrumbs come from the global page header */}
+      {/* Header - back link + breadcrumbs come from the global page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center space-x-3">

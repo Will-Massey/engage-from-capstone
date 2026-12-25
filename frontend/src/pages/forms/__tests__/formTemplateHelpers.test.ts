@@ -93,8 +93,8 @@ describe('formatAnswer', () => {
   it('renders booleans as Yes/No and empty values as a dash', () => {
     expect(formatAnswer({ id: 'a', type: 'boolean', label: 'Ready?' }, true)).toBe('Yes');
     expect(formatAnswer({ id: 'a', type: 'boolean', label: 'Ready?' }, false)).toBe('No');
-    expect(formatAnswer(undefined, '')).toBe('—');
-    expect(formatAnswer(undefined, null)).toBe('—');
+    expect(formatAnswer(undefined, '')).toBe(' - ');
+    expect(formatAnswer(undefined, null)).toBe(' - ');
   });
 
   it('formats date-field answers as en-GB and passes other values through', () => {

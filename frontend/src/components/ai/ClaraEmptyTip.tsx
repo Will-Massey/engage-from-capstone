@@ -35,7 +35,7 @@ export default function ClaraEmptyTip({ context, fallback, className = '' }: Cla
         }
       })
       .catch(() => {
-        // silent — fallback shown below
+        // silent - fallback shown below
       })
       .finally(() => setLoading(false));
   }, [context]);

@@ -66,7 +66,7 @@ describe('isSettingsTabVisibleForRole', () => {
 
 describe('visibleSettingsTabIds', () => {
   // Post-consolidation tab set (task-11): profile absorbed appearance and
-  // security, and the duplicated Integrations tab was deleted outright — see
+  // security, and the duplicated Integrations tab was deleted outright - see
   // frontend/src/pages/Settings.tsx and frontend/src/pages/integrations/IntegrationsHub.tsx.
   const CONSOLIDATED_TABS = [
     'profile',

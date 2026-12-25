@@ -135,7 +135,7 @@ export function buildWizardCatchUpPayload(
   const monthsLabel = catchUpMonthsLabel(draft.months);
   return {
     serviceId: source.serviceId,
-    name: `Catch-up — ${source.name} (${monthsLabel})`,
+    name: `Catch-up - ${source.name} (${monthsLabel})`,
     description: `One-off catch-up bringing ${monthsLabel} of ${source.name} up to date before the ongoing service begins.`,
     displayPrice: base,
     billingFrequency: 'ONE_TIME',

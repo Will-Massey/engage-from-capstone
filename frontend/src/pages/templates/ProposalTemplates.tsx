@@ -63,7 +63,7 @@ export default function ProposalTemplates() {
         setMeta(res.meta || null);
       }
     } catch {
-      if (!opts?.silent) toast.error('Failed to load templates');
+      if (!opts?.silent) toast.error('Could not load templates');
     } finally {
       if (!opts?.silent) setLoading(false);
     }
@@ -82,7 +82,7 @@ export default function ProposalTemplates() {
     [templates]
   );
 
-  // Library seeds on first GET — poll until Engage catalogue + templates are complete
+  // Library seeds on first GET - poll until Engage catalogue + templates are complete
   useEffect(() => {
     const expected = meta?.expectedLibraryCount ?? 0;
     const activeLibrary = meta?.libraryActive ?? libraryCount;
@@ -144,18 +144,18 @@ export default function ProposalTemplates() {
       });
       setEditorOpen(true);
     } catch {
-      toast.error('Failed to load template');
+      toast.error('Could not load template');
     }
   };
 
   const handleDelete = async (template: ProposalTemplateSummary) => {
     if (template.isLibraryTemplate) {
-      toast.error('Engage library templates cannot be deleted — create your own copy instead.');
+      toast.error('Engage library templates cannot be deleted - create your own copy instead.');
       return;
     }
     if (
       !confirm(
-        `Delete template "${template.name}"? Existing proposals are not affected — only this reusable bundle.`
+        `Delete template "${template.name}"? Existing proposals are not affected - only this reusable bundle.`
       )
     ) {
       return;
@@ -165,7 +165,7 @@ export default function ProposalTemplates() {
       toast.success('Template deleted');
       void loadTemplates();
     } catch {
-      toast.error('Failed to delete template');
+      toast.error('Could not delete template');
     }
   };
 

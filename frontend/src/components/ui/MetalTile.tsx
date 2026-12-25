@@ -11,7 +11,7 @@ const TONE_CLASS: Record<MetalTone, string> = {
   violet: 'metal-tile--violet',
 };
 
-/** Quiet left accent — solid pale, not metallic gradient */
+/** Quiet left accent - solid pale, not metallic gradient */
 const EDGE: Record<MetalTone, string> = {
   default: 'bg-slate-300 dark:bg-slate-600',
   mint: 'bg-emerald-300 dark:bg-emerald-700',

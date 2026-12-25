@@ -1,5 +1,5 @@
 /**
- * ProposalDetailProvider — owns every piece of proposal-detail state, all effects,
+ * ProposalDetailProvider - owns every piece of proposal-detail state, all effects,
  * handlers, derived values, and the loading / not-found early returns. Extracted
  * verbatim from the ProposalDetail monolith; the context value is a plain object
  * literal recreated each render, preserving the monolith's re-render semantics.
@@ -340,7 +340,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
       setShowSignaturePad(false);
       loadProposal();
     } catch (error) {
-      toast.error('Failed to submit signature');
+      toast.error('Could not submit signature');
     }
   };
 
@@ -379,7 +379,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
           printWindow.focus();
           printWindow.print();
         });
-        toast.success('PDF opened — use your browser print dialog');
+        toast.success('PDF opened - use your browser print dialog');
       } else {
         const a = document.createElement('a');
         a.href = url;
@@ -387,7 +387,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        toast.success('PDF downloaded — open it to print');
+        toast.success('PDF downloaded - open it to print');
       }
       setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
     } catch {
@@ -430,7 +430,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
     textBody: string;
     htmlBody?: string;
   }) => {
-    // Dismiss only our loading toast — toast.dismiss() with no id wipes the
+    // Dismiss only our loading toast - toast.dismiss() with no id wipes the
     // API interceptor's error toast too, leaving a failed send looking silent.
     const toastId = toast.loading('Sending proposal…');
     try {
@@ -450,7 +450,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
       // The interceptor already toasts the server message; add the friendlier
       // wording only for the email-transport config case.
       if (message?.includes('transport') || message?.includes('configured')) {
-        toast.error('Email is not configured on the server — contact your administrator');
+        toast.error('Email is not configured on the server - contact your administrator');
       }
     }
   };
@@ -514,7 +514,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
     try {
       setWithdrawLoading(true);
       await apiClient.withdrawProposal(id);
-      toast.success('Proposal rescinded — client can no longer sign. Edit and resend when ready.');
+      toast.success('Proposal rescinded - client can no longer sign. Edit and resend when ready.');
       setShowWithdrawModal(false);
       loadProposal();
       loadAuditTrail();
@@ -530,7 +530,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
     try {
       setArchiveLoading(true);
       await apiClient.archiveProposal(id);
-      toast.success('Proposal archived — it keeps its records but leaves your active pipeline');
+      toast.success('Proposal archived - it keeps its records but leaves your active pipeline');
       setShowArchiveModal(false);
       loadProposal();
       loadAuditTrail();
@@ -661,7 +661,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
       setCopyingLink(true);
       // Always go through the server: it reuses the existing link (so re-copying
       // never invalidates one already sent) and, for a DRAFT, marks the proposal
-      // SENT — under the same approval / AML / subscription guards as emailing it.
+      // SENT - under the same approval / AML / subscription guards as emailing it.
       const response = (await apiClient.post(`/proposals/${id}/share`, {
         expiryDays: 30,
       })) as any;
@@ -670,7 +670,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
         if (ok) {
           toast.success(
             wasDraft
-              ? 'Client link copied — proposal marked as sent'
+              ? 'Client link copied - proposal marked as sent'
               : 'Client link copied to clipboard'
           );
         } else {
@@ -681,11 +681,11 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
         loadProposal();
         loadAuditTrail();
       } else {
-        toast.error('Failed to generate share link');
+        toast.error('Could not generate share link');
       }
     } catch {
-      // The API interceptor already surfaces server errors here — e.g. awaiting
-      // partner approval, trial expired, or AML not cleared — so don't mask them.
+      // The API interceptor already surfaces server errors here - e.g. awaiting
+      // partner approval, trial expired, or AML not cleared - so don't mask them.
     } finally {
       setCopyingLink(false);
     }
@@ -702,7 +702,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
       })) as any;
 
       if (!response.success || !response.data?.portalUrl) {
-        toast.error('Failed to generate portal link');
+        toast.error('Could not generate portal link');
         return;
       }
 
@@ -717,7 +717,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
       }
     } catch (err: any) {
       console.error('[Portal Link] Error:', err);
-      toast.error(err?.message || 'Failed to generate portal link');
+      toast.error(err?.message || 'Could not generate portal link');
     } finally {
       setCopyingPortalLink(false);
     }
@@ -927,7 +927,7 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
   const signedAt = proposal.acceptedAt ? new Date(proposal.acceptedAt) : null;
   const auditEventCount = auditTrail.length;
 
-  // Plain object literal, recreated each render — matches the monolith's
+  // Plain object literal, recreated each render - matches the monolith's
   // "everything re-renders on any state change" semantics.
   const value: ProposalDetailContextValue = {
     id,

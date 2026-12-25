@@ -37,7 +37,7 @@ let memory: NativeTokens | null = null;
  * (it has to load the Preferences plugin before it can delete). Sign-in then
  * writes the new pair. If the clear's `remove` lands after the write, the
  * session just issued is deleted and the next launch is back at the login
- * screen — the request itself succeeded. One queue keeps a wipe that started
+ * screen - the request itself succeeded. One queue keeps a wipe that started
  * first from finishing last.
  */
 let tokenStoreTail: Promise<void> = Promise.resolve();
@@ -55,7 +55,7 @@ function enqueueTokenStore<T>(task: () => Promise<T>): Promise<T> {
  * Load the Preferences plugin, wrapped in a plain object.
  *
  * The wrapper is load-bearing. A Capacitor plugin is a Proxy that answers every
- * property access with a callable — including `then`. Returning one directly
+ * property access with a callable - including `then`. Returning one directly
  * from an async function makes the runtime treat it as a thenable and call
  * `Preferences.then(resolve, reject)`; Capacitor forwards that to a native
  * method named "then", which does not exist. The call rejects with
@@ -142,7 +142,7 @@ export function clearNativeSession(): Promise<void> {
         Preferences.remove({ key: REFRESH_KEY }),
       ]);
     } catch {
-      // ignore — memory is already cleared
+      // ignore - memory is already cleared
     }
   });
 }
@@ -167,7 +167,7 @@ export async function persistNativeTokens(data: unknown): Promise<void> {
   if (tokens) await saveNativeSession(tokens);
 }
 
-/** Transient (non-auth) API failures — worth retrying, never a reason to log out. */
+/** Transient (non-auth) API failures - worth retrying, never a reason to log out. */
 const TRANSIENT_CODES = new Set(['NETWORK_ERROR', 'TIMEOUT', 'UNKNOWN_ERROR']);
 
 function isTransientFailure(err: unknown): boolean {
@@ -201,7 +201,7 @@ export async function retryOnTransientFailure<T>(
   throw lastError;
 }
 
-/** Test seam — reset the in-memory mirror and any queued store work. */
+/** Test seam - reset the in-memory mirror and any queued store work. */
 export function __resetNativeSessionMemory(): void {
   memory = null;
   tokenStoreTail = Promise.resolve();

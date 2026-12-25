@@ -15,10 +15,7 @@ const QuickStart = () => {
   const openCommandPalette = useCommandPaletteStore((s) => s.open);
 
   return (
-    <section
-      className="card p-5 sm:p-6 border-emerald-200/70 dark:border-emerald-800/40 bg-gradient-to-br from-emerald-50/90 via-white to-sky-50/40 dark:from-emerald-950/25 dark:via-slate-900/60 dark:to-slate-900"
-      aria-labelledby="quick-start-heading"
-    >
+    <section className="card p-5 sm:p-6" aria-labelledby="quick-start-heading">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">
@@ -37,7 +34,7 @@ const QuickStart = () => {
         <button
           type="button"
           onClick={openCommandPalette}
-          className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg bg-white/80 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 ring-1 ring-slate-200/80 dark:ring-slate-700 hover:ring-emerald-300 transition-colors cursor-pointer"
+          className="btn-secondary inline-flex min-h-10 items-center gap-2 self-start px-3 py-2 text-sm cursor-pointer"
         >
           <CommandLineIcon className="h-4 w-4" aria-hidden />
           <span>
@@ -49,21 +46,21 @@ const QuickStart = () => {
       <div className="flex flex-col sm:flex-row gap-3 items-stretch">
         <Link
           to={PRIMARY_CREATE.href}
-          className="flex-1 group rounded-xl border border-emerald-700/20 bg-emerald-700 p-5 text-white shadow-lg shadow-emerald-700/20 hover:bg-emerald-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2"
+          className="neu neu-convex flex-1 group rounded-xl p-5 cursor-pointer focus-visible:outline-none"
         >
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-white/15 p-2.5">
+            <div className="neu-pressed rounded-xl p-2.5">
               <SparklesIcon className="h-6 w-6" aria-hidden />
             </div>
             <div>
               <p className="font-semibold text-lg">Start proposal wizard</p>
-              <p className="text-sm text-emerald-50/90 mt-0.5">
+              <p className="text-sm text-slate-500 mt-0.5">
                 Shortest path from blank page to sent letter
               </p>
             </div>
           </div>
-          <p className="mt-4 text-sm font-medium text-white/95 group-hover:translate-x-0.5 transition-transform inline-block">
-            Continue →
+          <p className="mt-4 text-sm font-medium text-[var(--neon-ink)] group-hover:translate-x-0.5 transition-transform inline-block">
+            Continue
           </p>
         </Link>
 

@@ -23,7 +23,7 @@ const TIER_ORDER = ['STARTER', 'PROFESSIONAL', 'ENTERPRISE'] as const;
  * App Store Review Guideline 3.1.1.
  *
  * An Engage subscription is a digital service, so inside the iOS app it may not
- * be sold by any mechanism other than in-app purchase — and 3.1.1 bars not just
+ * be sold by any mechanism other than in-app purchase - and 3.1.1 bars not just
  * a card form but "buttons, external links, or other calls to action" pointing
  * at an outside purchasing route. Linking out needs the External Purchase Link
  * entitlement, which Capstone does not hold.
@@ -33,7 +33,7 @@ const TIER_ORDER = ['STARTER', 'PROFESSIONAL', 'ENTERPRISE'] as const;
  * form, and the Stripe SDK is never even loaded. What remains is a statement of
  * the plan the practice already has, which is account status rather than a call
  * to action. The review notes must describe the app this way, and they will be
- * true — a mismatch between the notes and a live purchase surface is exactly
+ * true - a mismatch between the notes and a live purchase surface is exactly
  * what got The Forge rejected under 2.1(b).
  */
 const NATIVE_PURCHASE_DISABLED = true;
@@ -163,7 +163,7 @@ const Subscription = () => {
     );
   }
 
-  // Native gets status only — no tier storefront, no card form, no link out.
+  // Native gets status only - no tier storefront, no card form, no link out.
   if (isNativeApp() && NATIVE_PURCHASE_DISABLED) {
     return <NativeSubscriptionSummary subscription={currentSubscription} tiers={tiers} />;
   }

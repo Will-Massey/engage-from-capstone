@@ -36,10 +36,10 @@ export default function VoiceOfPracticeSettings() {
       if (res.success) {
         setStyleHints(res.data.styleHints);
         setUpdatedAt(res.data.updatedAt);
-        toast.success('Voice of practice saved — Clara will match your tone in cover letters');
+        toast.success('Voice of practice saved - Clara will match your tone in cover letters');
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to save voice of practice');
+      toast.error(e?.message || 'Could not save voice of practice');
     } finally {
       setSaving(false);
     }

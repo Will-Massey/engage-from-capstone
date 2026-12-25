@@ -1,5 +1,5 @@
 /**
- * AuditTab — access & signature compliance view: summary stats, signed-by
+ * AuditTab - access & signature compliance view: summary stats, signed-by
  * details, per-signature forensic audit, and the chronological access history
  * with CSV / clipboard export. JSX verbatim from the ProposalDetail monolith;
  * all state and handlers come from useProposalDetail().
@@ -71,19 +71,19 @@ export default function AuditTab() {
         </div>
         <div className="glass-tile p-4 text-center">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-            {firstViewedAt ? format(firstViewedAt, 'dd MMM HH:mm') : '—'}
+            {firstViewedAt ? format(firstViewedAt, 'dd MMM HH:mm') : ' - '}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">First opened</p>
         </div>
         <div className="glass-tile p-4 text-center">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-            {lastViewedAt ? formatDistanceToNow(lastViewedAt, { addSuffix: true }) : '—'}
+            {lastViewedAt ? formatDistanceToNow(lastViewedAt, { addSuffix: true }) : ' - '}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Last activity</p>
         </div>
         <div className="glass-tile p-4 text-center">
           <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-            {signedAt ? format(signedAt, 'dd MMM HH:mm') : '—'}
+            {signedAt ? format(signedAt, 'dd MMM HH:mm') : ' - '}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Signed</p>
         </div>
@@ -230,7 +230,7 @@ export default function AuditTab() {
         </div>
       )}
 
-      {/* Dedicated Access & Signature History — prominent compliance view */}
+      {/* Dedicated Access & Signature History - prominent compliance view */}
       <div className="glass-tile p-6">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>

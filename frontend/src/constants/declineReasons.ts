@@ -5,7 +5,7 @@ export type DeclineReason = (typeof DECLINE_REASONS)[number];
 export const DECLINE_REASON_LABELS: Record<DeclineReason, string> = {
   PRICE: 'Price / fees too high',
   SCOPE: 'Services or scope not right',
-  TIMING: 'Timing — not ready yet',
+  TIMING: 'Timing - not ready yet',
   COMPETITOR: 'Chose another provider',
   OTHER: 'Other reason',
 };

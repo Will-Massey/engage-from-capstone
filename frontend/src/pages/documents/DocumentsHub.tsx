@@ -152,7 +152,7 @@ export default function DocumentsHub() {
           showClient
           emptyText={
             statusFilter === 'OPEN'
-              ? 'No open document requests — every client is up to date.'
+              ? 'No open document requests - every client is up to date.'
               : 'Nothing here.'
           }
         />

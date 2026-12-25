@@ -9,7 +9,7 @@ export type CeControl = {
   href?: string;
 };
 
-/** Official Cyber Essentials five technical controls — prep only, not a certificate. */
+/** Official Cyber Essentials five technical controls - prep only, not a certificate. */
 export const CE_CONTROLS: CeControl[] = [
   {
     id: 'CE1',
@@ -48,7 +48,7 @@ export const CE_CONTROLS: CeControl[] = [
     title: 'Malware protection',
     status: 'Ops',
     evidence: 'Hosts are the managed Render / Cloudflare platforms.',
-    remaining: 'Endpoint AV on practice devices is the firm’s control — document it in the ISMS.',
+    remaining: 'Endpoint AV on practice devices is the firm’s control - document it in the ISMS.',
   },
 ];
 
@@ -65,12 +65,12 @@ export const RESIDENCY_FACTS: ResidencyFact[] = [
     href: '/legal/privacy',
   },
   {
-    title: 'UK-first product — not UK-only hosting',
+    title: 'UK-first product - not UK-only hosting',
     body: 'Engage is built for UK practices (UK English, MTD, Companies House). Hosting is Neon, Render, and Cloudflare. We do not claim every byte lives in the UK.',
   },
   {
     title: 'Transfers',
-    body: 'Where data leaves the UK we use UK IDTA (or equivalent) and ICO transfer-risk assessment — see the privacy policy.',
+    body: 'Where data leaves the UK we use UK IDTA (or equivalent) and ICO transfer-risk assessment - see the privacy policy.',
     href: '/legal/privacy',
   },
   {
@@ -82,7 +82,7 @@ export const RESIDENCY_FACTS: ResidencyFact[] = [
 
 export const SUB_PROCESSORS: Array<{ name: string; role: string; note: string }> = [
   { name: 'Render', role: 'Application hosting', note: 'Backend and frontend deploys' },
-  { name: 'Neon', role: 'Postgres', note: 'Primary database — region recorded at cutover' },
+  { name: 'Neon', role: 'Postgres', note: 'Primary database - region recorded at cutover' },
   { name: 'Cloudflare', role: 'Edge + email', note: '/engage worker on capstonesoftware.co.uk' },
   { name: 'Stripe', role: 'Payments', note: 'We do not store full card numbers' },
   { name: 'xAI', role: 'Clara inference', note: 'Only when the practice has AI enabled' },
@@ -94,16 +94,16 @@ export function countCeRemaining(controls: CeControl[] = CE_CONTROLS): number {
 
 export function buildDiligenceSummary(opts?: { remaining?: number }): string {
   const remaining = opts?.remaining ?? countCeRemaining();
-  return `Engage by Capstone — Trust & UK residency summary
+  return `Engage by Capstone - Trust & UK residency summary
 
 Entity: Capstone Software Ltd (UK), serving UK accountancy practices.
-Product: Engage — proposal → e-sign → collect → practice delivery (jobs, mailbox, forms, automations).
+Product: Engage - proposal → e-sign → collect → practice delivery (jobs, mailbox, forms, automations).
 Security: JWT + RBAC + MFA; tenant isolation; TLS; CSRF; encrypted secrets for OAuth.
 Evidence in product:
 • Forensic e-sign certificate (hash, IP, UA, consent) on proposal Audit tab
 • Public status page
 • Privacy, terms, AI disclosure, payment collection terms
-Cyber Essentials: prep map in product — not a certificate. ${remaining} of the five technical controls still need ops or firm-ISMS evidence before assessment.
+Cyber Essentials: prep map in product - not a certificate. ${remaining} of the five technical controls still need ops or firm-ISMS evidence before assessment.
 Residency: UK controller and UK-first product. Hosting is Neon + Render + Cloudflare. We do not claim UK-only data residency.
 AccountFlow mesh: mock-default in practice builds; production AF never contacted until explicit cutover.
 

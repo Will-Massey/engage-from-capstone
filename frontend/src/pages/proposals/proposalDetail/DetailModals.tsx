@@ -1,5 +1,5 @@
 /**
- * DetailModals — send email preview dialog plus the delete, rescind, mark-lost,
+ * DetailModals - send email preview dialog plus the delete, rescind, mark-lost,
  * and reject confirmation modals. JSX verbatim from the ProposalDetail monolith;
  * all state and handlers come from useProposalDetail().
  */
@@ -126,7 +126,7 @@ export default function DetailModals() {
             </h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               This moves the proposal out of your active pipeline and revokes any live client link.
-              Signatures and the audit trail are kept — archiving is the right way to tidy away
+              Signatures and the audit trail are kept - archiving is the right way to tidy away
               signed test or superseded proposals that cannot be deleted.
             </p>
             <div className="mt-4 flex justify-end gap-2">

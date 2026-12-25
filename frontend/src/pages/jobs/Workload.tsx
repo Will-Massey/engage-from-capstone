@@ -82,7 +82,7 @@ export default function Workload() {
         setTotals(data.totals || { open: 0, overdue: 0, feePence: 0 });
         if (data.capacityHours) setCapacityHours(data.capacityHours);
       } catch (e: any) {
-        setError(e?.response?.data?.error?.message || e.message || 'Failed to load workload');
+        setError(e?.response?.data?.error?.message || e.message || 'Could not load workload');
       } finally {
         setLoading(false);
       }
@@ -115,7 +115,7 @@ export default function Workload() {
             Workload
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Capacity vs open jobs · fee recovery · overdue heat — {capacityHours}h nominal week
+            Capacity vs open jobs · fee recovery · overdue heat - {capacityHours}h nominal week
           </p>
         </div>
         <div className="flex gap-2">
@@ -192,7 +192,7 @@ export default function Workload() {
 
       {staff.length === 0 ? (
         <div className="metal-tile p-10 text-center text-slate-500">
-          No open jobs — accept a proposal to spawn work.
+          No open jobs - accept a proposal to spawn work.
         </div>
       ) : (
         <div className="space-y-4">

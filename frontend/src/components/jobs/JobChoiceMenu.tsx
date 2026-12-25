@@ -4,7 +4,7 @@ import { shouldPersistChoice, type JobChoiceOption } from './jobChoice';
 
 /**
  * Optional job field (board column / assignee). Native &lt;select&gt; on Windows
- * and tablets is a picker you must complete — that trapped staff on job detail.
+ * and tablets is a picker you must complete - that trapped staff on job detail.
  * This menu closes on click-away, Escape, or the current value, and only
  * calls onChange when the value actually changes.
  */
@@ -58,7 +58,7 @@ export default function JobChoiceMenu({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="truncate">{current?.label || '—'}</span>
+        <span className="truncate">{current?.label || ' - '}</span>
         <ChevronDownIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
       </button>
       {open && (

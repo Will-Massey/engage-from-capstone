@@ -1,5 +1,5 @@
 /**
- * OverviewTab — client info, services list, cover letter (view/edit), full
+ * OverviewTab - client info, services list, cover letter (view/edit), full
  * terms & conditions, the electronic signature section, signed confirmation,
  * and notes. JSX verbatim from the ProposalDetail monolith; all state and
  * handlers come from useProposalDetail().
@@ -67,7 +67,7 @@ function DeliveryJobPanel({ proposalId }: { proposalId: string }) {
       await apiClient.post(`/jobs/spawn-from-proposal/${proposalId}`, {});
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Spawn failed');
+      setError(e?.response?.data?.error?.message || e?.message || 'Spawn could not complete');
     } finally {
       setSpawning(false);
     }
@@ -101,7 +101,7 @@ function DeliveryJobPanel({ proposalId }: { proposalId: string }) {
               </>
             ) : (
               <p className="mt-0.5 text-sm text-slate-500">
-                No job yet — spawn one to track phases, deadlines, and chases on the board.
+                No job yet - spawn one to track phases, deadlines, and chases on the board.
               </p>
             )}
             {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
@@ -138,7 +138,7 @@ function DeliveryJobPanel({ proposalId }: { proposalId: string }) {
                 /* ignore */
               }
             }}
-            title="Mock AccountFlow mesh — production AF untouched"
+            title="Mock AccountFlow mesh - production AF untouched"
           >
             AccountFlow mesh
           </button>
@@ -213,7 +213,7 @@ export default function OverviewTab() {
         </div>
       </div>
 
-      {/* Services — flat list, user decides frequency per service */}
+      {/* Services - flat list, user decides frequency per service */}
       <div className="glass-tile p-6">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">Services</h2>
 

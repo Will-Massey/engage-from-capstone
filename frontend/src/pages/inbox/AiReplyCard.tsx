@@ -12,7 +12,7 @@ type Props = {
 
 /**
  * Suggested-reply safety gate: renders a pending AI draft above the reply
- * composer. Nothing here is ever sent — the practice must click Approve
+ * composer. Nothing here is ever sent - the practice must click Approve
  * (or edit then send) before anything leaves the mailbox.
  */
 export function AiReplyCard({ draft, busy, onApprove, onEdit, onDismiss }: Props) {

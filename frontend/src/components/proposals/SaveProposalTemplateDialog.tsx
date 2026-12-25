@@ -43,10 +43,10 @@ export default function SaveProposalTemplateDialog({
         onSaved?.();
         onClose();
       } else {
-        toast.error(res.error?.message || 'Failed to save template');
+        toast.error(res.error?.message || 'Could not save template');
       }
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || e.message || 'Failed to save template');
+      toast.error(e?.response?.data?.error?.message || e.message || 'Could not save template');
     } finally {
       setSaving(false);
     }

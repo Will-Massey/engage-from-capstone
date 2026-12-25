@@ -266,7 +266,7 @@ export default function JobsBoard() {
         setJobs(data.jobs || []);
         setColumnsMeta(data.columns || []);
       } catch (e: any) {
-        setError(e?.response?.data?.error?.message || e.message || 'Failed to load jobs');
+        setError(e?.response?.data?.error?.message || e.message || 'Could not load jobs');
       } finally {
         if (!opts?.quiet) setLoading(false);
       }
@@ -383,7 +383,7 @@ export default function JobsBoard() {
       setSelectedIds(new Set());
       await load({ quiet: true });
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e.message || 'Bulk move failed');
+      setError(e?.response?.data?.error?.message || e.message || 'Bulk move could not complete');
     } finally {
       setBulkBusy(false);
     }
@@ -402,7 +402,7 @@ export default function JobsBoard() {
       setJobs((list) =>
         list.map((j) => (j.id === jobId ? { ...j, boardColumn: prev.boardColumn } : j))
       );
-      setError(e?.response?.data?.error?.message || 'Move failed');
+      setError(e?.response?.data?.error?.message || 'Move could not complete');
     } finally {
       setMovingId(null);
     }
@@ -654,7 +654,7 @@ export default function JobsBoard() {
           <BriefcaseIcon className="h-12 w-12 text-slate-300" />
           <p className="font-medium text-slate-600 dark:text-slate-300">No jobs yet</p>
           <p className="max-w-md text-sm text-slate-500">
-            When a client accepts a proposal, a job appears here with phases and checklists —
+            When a client accepts a proposal, a job appears here with phases and checklists -
             Engager-style delivery without leaving Capstone Engage.
           </p>
           <Link to="/proposals" className="btn-accent mt-2">
@@ -772,7 +772,7 @@ export default function JobsBoard() {
                         {due ? (
                           <StatusChip tone={due.tone}>{due.text}</StatusChip>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-400"> - </span>
                         )}
                       </td>
                       <td className="px-4 py-2.5">
@@ -791,7 +791,7 @@ export default function JobsBoard() {
                             lastName={job.assignee.lastName}
                           />
                         ) : (
-                          <span className="text-2xs text-slate-400">—</span>
+                          <span className="text-2xs text-slate-400"> - </span>
                         )}
                       </td>
                       <td className="px-4 py-2.5">

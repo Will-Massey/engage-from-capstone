@@ -1,71 +1,31 @@
-import { SunIcon, MoonIcon, ComputerDesktopIcon } from '@heroicons/react/24/outline';
-import { useState, useEffect, useRef } from 'react';
+import { SunIcon, MoonIcon } from '@heroicons/react/24/outline';
 import { useThemeStore } from '../../stores/themeStore';
 
-type Theme = 'light' | 'dark' | 'system';
-
 const ThemeToggle = () => {
-  const { theme, isDark, setTheme } = useThemeStore();
-  const [showMenu, setShowMenu] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setShowMenu(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const themes: { value: Theme; label: string; icon: React.ElementType }[] = [
-    { value: 'light', label: 'Light', icon: SunIcon },
-    { value: 'dark', label: 'Dark', icon: MoonIcon },
-    { value: 'system', label: 'System', icon: ComputerDesktopIcon },
-  ];
-
-  const CurrentIcon = themes.find((t) => t.value === theme)?.icon || SunIcon;
+  const { isDark, setTheme } = useThemeStore();
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="neu-mode-tray neu-pressed neu-concave" role="group" aria-label="Colour mode">
       <button
-        onClick={() => setShowMenu(!showMenu)}
-        className="theme-toggle"
-        aria-label="Toggle theme"
+        type="button"
+        aria-pressed={!isDark}
+        className={!isDark ? 'neu-state-cap neu-cap-lift-sm' : undefined}
+        data-state={!isDark ? 'on' : 'off'}
+        onClick={() => setTheme('light')}
       >
-        <CurrentIcon className="h-5 w-5" />
+        <SunIcon className="h-4 w-4" aria-hidden />
+        <span className="label hidden sm:inline">Light</span>
       </button>
-
-      {showMenu && (
-        <div className="absolute right-0 mt-2 w-44 rounded-xl overflow-hidden animate-scale-in z-50 border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl shadow-xl">
-          {themes.map((t) => {
-            const Icon = t.icon;
-            const isActive = theme === t.value;
-            return (
-              <button
-                key={t.value}
-                onClick={() => {
-                  setTheme(t.value);
-                  setShowMenu(false);
-                }}
-                className={`w-full flex items-center px-4 py-2.5 text-sm transition-colors ${
-                  isActive
-                    ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
-                }`}
-              >
-                <Icon className="h-4 w-4 mr-3" />
-                {t.label}
-                {isActive && (
-                  <span className="ml-auto w-2 h-2 rounded-full bg-primary-500 dark:bg-primary-400" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <button
+        type="button"
+        aria-pressed={isDark}
+        className={isDark ? 'neu-state-cap neu-cap-lift-sm' : undefined}
+        data-state={isDark ? 'on' : 'off'}
+        onClick={() => setTheme('dark')}
+      >
+        <MoonIcon className="h-4 w-4" aria-hidden />
+        <span className="label hidden sm:inline">Dark</span>
+      </button>
     </div>
   );
 };

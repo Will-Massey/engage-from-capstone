@@ -12,7 +12,7 @@ import { resolve } from 'path';
  * pointed at the wizard, so the manual builder was only reachable from a
  * client or service page. These files must keep sending people to the chooser.
  *
- * Surfaces that *name* the wizard are deliberately excluded — an honest,
+ * Surfaces that *name* the wizard are deliberately excluded - an honest,
  * labelled shortcut is a choice, not a trap.
  */
 const GENERIC_CREATE_SURFACES = [

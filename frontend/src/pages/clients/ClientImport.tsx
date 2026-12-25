@@ -57,7 +57,7 @@ export default function ClientImport() {
       setResult(data);
       toast.success(res?.message || `Imported ${data?.created ?? 0} clients`);
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || e.message || 'Import failed');
+      toast.error(e?.response?.data?.error?.message || e.message || 'Import could not complete');
     } finally {
       setBusy(false);
     }
@@ -84,7 +84,7 @@ export default function ClientImport() {
             Import clients
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            CSV switcher path from Engager-class tools — map name + email as a minimum.
+            CSV switcher path from Engager-class tools - map name + email as a minimum.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -126,7 +126,7 @@ export default function ClientImport() {
           </div>
           <p className="text-2xs text-slate-400">
             Columns: name, contactEmail (or email), contactName, contactPhone, companyNumber,
-            companyType, notes — max 200 rows.
+            companyType, notes - max 200 rows.
           </p>
           <textarea
             className="input-field min-h-[10rem] font-mono text-xs"
@@ -174,7 +174,7 @@ export default function ClientImport() {
                   <tr key={i}>
                     <td className="px-3 py-2 font-medium">{r.name}</td>
                     <td className="px-3 py-2">{r.contactEmail}</td>
-                    <td className="px-3 py-2">{r.contactName || '—'}</td>
+                    <td className="px-3 py-2">{r.contactName || ' - '}</td>
                     <td className="px-3 py-2">{r.companyType || 'LIMITED_COMPANY'}</td>
                   </tr>
                 ))}

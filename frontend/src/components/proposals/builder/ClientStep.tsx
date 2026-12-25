@@ -74,7 +74,7 @@ export default function ClientStep() {
           placeholder="Search clients..."
           value={clientSearch}
           onChange={(e) => setClientSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          className="input-field w-full pl-10 pr-4 py-3"
         />
         <MagnifyingGlassIcon className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
       </div>
@@ -162,7 +162,7 @@ export default function ClientStep() {
             How would you like to build this proposal?
           </h3>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            You can always add or remove services yourself — Clara suggestions are optional.
+            You can always add or remove services yourself - Clara suggestions are optional.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <button
@@ -185,7 +185,7 @@ export default function ClientStep() {
               >
                 <p className="font-semibold text-slate-900 dark:text-white">Use a saved template</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Start from a named bundle you saved before — adjust anything before sending.
+                  Start from a named bundle you saved before - adjust anything before sending.
                 </p>
               </button>
             )}
@@ -200,7 +200,7 @@ export default function ClientStep() {
                   Start with {AI_COPILOT.name} suggestions
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Optional starter bundle — accept, tweak, add, or remove anything before sending.
+                  Optional starter bundle - accept, tweak, add, or remove anything before sending.
                 </p>
               </button>
             )}
@@ -226,7 +226,7 @@ export default function ClientStep() {
             <p className="text-xs text-slate-500">Loading templates…</p>
           ) : proposalTemplates.length === 0 ? (
             <p className="text-xs text-slate-500">
-              No saved templates yet —{' '}
+              No saved templates yet -{' '}
               <Link
                 to="/templates"
                 className="text-emerald-700 dark:text-emerald-400 hover:underline"
@@ -258,7 +258,7 @@ export default function ClientStep() {
                   )}
                   <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
                     {tpl.serviceCount} service{tpl.serviceCount === 1 ? '' : 's'}
-                    {applyingTemplateId === tpl.id ? ' — applying…' : ''}
+                    {applyingTemplateId === tpl.id ? ' - applying…' : ''}
                   </p>
                 </button>
               ))}
@@ -271,12 +271,12 @@ export default function ClientStep() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {buildMode === 'manual'
-              ? 'Manual build — add services from your catalogue on the next step.'
+              ? 'Manual build - add services from your catalogue on the next step.'
               : buildMode === 'template'
                 ? selectedTemplateId
-                  ? 'Template applied — tweak services and pricing on the next step.'
+                  ? 'Template applied - tweak services and pricing on the next step.'
                   : 'Pick a template above, or change approach.'
-                : `${AI_COPILOT.name} may suggest a starter — you stay in control of every line item.`}
+                : `${AI_COPILOT.name} may suggest a starter - you stay in control of every line item.`}
             <button
               type="button"
               className="ml-2 text-primary-600 hover:underline"

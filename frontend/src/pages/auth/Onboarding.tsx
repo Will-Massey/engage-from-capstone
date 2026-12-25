@@ -79,7 +79,7 @@ async function persistClaraProfile(profile: ClaraOnboardingProfile) {
   try {
     await apiClient.updateTenantSettings({ claraOnboarding: profile });
   } catch {
-    // Tenant settings API may not accept claraOnboarding yet — localStorage is the fallback
+    // Tenant settings API may not accept claraOnboarding yet - localStorage is the fallback
   }
 }
 
@@ -155,7 +155,7 @@ const Onboarding = () => {
 
       if (response.success) {
         if (response.data.requiresVerification) {
-          // No session yet — the Clara profile stays in localStorage (written in
+          // No session yet - the Clara profile stays in localStorage (written in
           // step 2) and is persisted to tenant settings after first sign-in.
           setVerificationEmail(response.data.email || data.adminEmail);
           toast.success('Account created! Check your email to verify your address.');

@@ -73,7 +73,7 @@ function describeUpliftRules(rules: UpliftRules): string {
   if (rules.mode === 'cpi') {
     const c = rules.cpiPercent ?? 0;
     return c === 0
-      ? 'CPI adjustment set to 0% — fees unchanged.'
+      ? 'CPI adjustment set to 0% - fees unchanged.'
       : `CPI adjustment of ${c}% applied per line (highest of CPI, percent, or floor wins).`;
   }
   const floor = rules.minFeeGbp ?? 0;
@@ -251,15 +251,15 @@ export default function BulkRenewalWizard() {
         const { created, skipped, failed } = res.data.summary;
         if (created > 0) {
           toast.success(
-            `Created ${created} renewal draft${created === 1 ? '' : 's'} — review before sending`
+            `Created ${created} renewal draft${created === 1 ? '' : 's'} - review before sending`
           );
         }
         if (skipped > 0 || failed > 0) {
-          toast(`${skipped} skipped, ${failed} failed`);
+          toast(`${skipped} skipped, ${failed} not created`);
         }
       }
     } catch {
-      toast.error('Bulk renewal failed');
+      toast.error('Bulk renewal could not complete');
     } finally {
       setCreating(false);
     }
@@ -306,14 +306,14 @@ export default function BulkRenewalWizard() {
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
               Filter clients with expiring contracts, apply a fee uplift or template, then create
-              draft renewals for review — nothing is sent automatically.
+              draft renewals for review - nothing is sent automatically.
             </p>
           </div>
         </div>
 
         {stepIndicator}
 
-        {/* Step 1 — Filter */}
+        {/* Step 1 - Filter */}
         {step === 1 && (
           <div className="space-y-4">
             <div className="max-w-sm">
@@ -327,7 +327,7 @@ export default function BulkRenewalWizard() {
                 className="input-field w-full"
               />
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Defaults to 30 days ahead — adjust for your renewal pipeline.
+                Defaults to 30 days ahead - adjust for your renewal pipeline.
               </p>
             </div>
 
@@ -379,7 +379,7 @@ export default function BulkRenewalWizard() {
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-slate-900 dark:text-white">{c.clientName}</p>
                         <p className="text-xs text-slate-500 truncate">
-                          {c.proposalReference} — {c.proposalTitle}
+                          {c.proposalReference} - {c.proposalTitle}
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">
                           Renews {format(new Date(c.renewalDate), 'dd MMM yyyy')}
@@ -413,7 +413,7 @@ export default function BulkRenewalWizard() {
           </div>
         )}
 
-        {/* Step 2 — Template & uplift */}
+        {/* Step 2 - Template & uplift */}
         {step === 2 && (
           <div className="space-y-6 max-w-xl">
             <div>
@@ -608,14 +608,14 @@ export default function BulkRenewalWizard() {
           </div>
         )}
 
-        {/* Step 3 — Review */}
+        {/* Step 3 - Review */}
         {step === 3 && (
           <div className="space-y-4">
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-4 text-sm">
               <p>
                 <strong>{eligibleSelected.length}</strong> renewal draft
                 {eligibleSelected.length === 1 ? '' : 's'} will be created as <strong>DRAFT</strong>{' '}
-                — review and send each one when ready.
+                - review and send each one when ready.
               </p>
               {templateId && (
                 <p className="mt-1 text-slate-600 dark:text-slate-400">
@@ -673,7 +673,7 @@ export default function BulkRenewalWizard() {
 
             {selectedCandidates.length > eligibleSelected.length && (
               <p className="text-xs text-amber-700 dark:text-amber-300">
-                {selectedCandidates.length - eligibleSelected.length} client(s) skipped — they
+                {selectedCandidates.length - eligibleSelected.length} client(s) skipped - they
                 already have a renewal draft in progress.
               </p>
             )}
@@ -696,7 +696,7 @@ export default function BulkRenewalWizard() {
           </div>
         )}
 
-        {/* Step 4 — Results */}
+        {/* Step 4 - Results */}
         {step === 4 && result && (
           <div className="space-y-4">
             <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
@@ -719,7 +719,7 @@ export default function BulkRenewalWizard() {
                     <div>
                       <p className="font-medium">{item.clientName}</p>
                       <p className="text-xs text-slate-500">
-                        {item.reference} — {formatCurrency(item.total ?? 0)}
+                        {item.reference} - {formatCurrency(item.total ?? 0)}
                       </p>
                     </div>
                     <Link
@@ -742,7 +742,7 @@ export default function BulkRenewalWizard() {
                 ))}
                 {result.failed.map((f) => (
                   <p key={`fail-${f.clientId}`} className="text-red-600">
-                    Failed {f.clientName}: {f.reason}
+                    Could not create {f.clientName}: {f.reason}
                   </p>
                 ))}
               </div>

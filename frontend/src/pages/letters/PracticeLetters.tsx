@@ -73,7 +73,7 @@ export default function PracticeLetters() {
       const cl = cRes.data?.data ?? cRes.data ?? [];
       setClients(Array.isArray(cl) ? cl.map((c: any) => ({ id: c.id, name: c.name })) : []);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e.message || 'Failed to load');
+      setError(e?.response?.data?.error?.message || e.message || 'Could not load');
     } finally {
       setLoading(false);
     }
@@ -101,7 +101,7 @@ export default function PracticeLetters() {
       setSelected(letter);
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || 'Create failed');
+      setError(e?.response?.data?.error?.message || 'Create could not complete');
     } finally {
       setCreating(false);
     }
@@ -145,7 +145,7 @@ export default function PracticeLetters() {
       toast.success('Draft saved');
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || 'Save failed');
+      setError(e?.response?.data?.error?.message || 'Save could not complete');
     } finally {
       setCreating(false);
     }
@@ -430,7 +430,7 @@ export default function PracticeLetters() {
                   data-testid="letter-designer"
                 >
                   <p className="text-2xs font-semibold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">
-                    Document designer — reorder, label, preview
+                    Document designer - reorder, label, preview
                   </p>
                   <div className="grid gap-3 lg:grid-cols-2">
                     <div className="space-y-2">

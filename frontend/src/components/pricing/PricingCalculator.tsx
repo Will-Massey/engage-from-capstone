@@ -124,7 +124,7 @@ export default function PricingCalculator({ compact = false }: PricingCalculator
         setResult(res.data);
       }
     } catch {
-      toast.error('Could not calculate fees — please try again');
+      toast.error('Could not calculate fees - please try again');
     } finally {
       setLoading(false);
     }
@@ -137,7 +137,7 @@ export default function PricingCalculator({ compact = false }: PricingCalculator
       const status = (await apiClient.getAiStatus()) as any;
       setAiConfigured(status.data?.configured ?? false);
       if (!status.data?.configured) {
-        toast.error('Clara is not configured — explanation unavailable');
+        toast.error('Clara is not configured - explanation unavailable');
         return;
       }
       const res = (await apiClient.pricingExplain({
@@ -162,7 +162,7 @@ export default function PricingCalculator({ compact = false }: PricingCalculator
     const unmatched = result.services.filter((s) => !s.serviceTemplateId);
     if (unmatched.length > 0) {
       toast(
-        `${unmatched.length} service(s) not in your catalogue — import from UK templates or add manually`,
+        `${unmatched.length} service(s) not in your catalogue - import from UK templates or add manually`,
         { icon: 'ℹ️', duration: 5000 }
       );
     }
@@ -201,7 +201,7 @@ export default function PricingCalculator({ compact = false }: PricingCalculator
               Value-based pricing calculator
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Rule-based fee suggestions from turnover, entity type, and complexity — no AI unless
+              Rule-based fee suggestions from turnover, entity type, and complexity - no AI unless
               you ask Clara to explain.
             </p>
           </div>

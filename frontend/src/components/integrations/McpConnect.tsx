@@ -113,7 +113,7 @@ export default function McpConnect() {
       setCopied(kind);
       window.setTimeout(() => setCopied(null), 2000);
     } catch {
-      setError('Could not copy — select the text instead');
+      setError('Could not copy - select the text instead');
     }
   }
 
@@ -170,7 +170,7 @@ export default function McpConnect() {
       {token && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900/60 dark:bg-amber-950/40">
           <p className="font-semibold text-amber-900 dark:text-amber-200">
-            Copy this token now — it will not be shown again.
+            Copy this token now - it will not be shown again.
           </p>
           <code className="mt-2 block break-all text-xs text-slate-800 dark:text-slate-100">
             {token}

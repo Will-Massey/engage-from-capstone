@@ -4,14 +4,14 @@ import { apiConnectSource } from '../injectBuildTime';
 /**
  * A CSP source expression with a path matches that path *exactly* unless it
  * ends in "/". Listing `https://capstonesoftware.co.uk/engage` therefore
- * permitted exactly one URL and blocked `/engage/api/...` — i.e. every request
+ * permitted exactly one URL and blocked `/engage/api/...` - i.e. every request
  * the app makes.
  *
  * The web build never noticed, because the SPA is served from the same host and
  * `'self'` covers it. The iOS shell runs at `capacitor://localhost`, so the API
  * is cross-origin and must match a listed source. It did not, and WebKit
  * blocked sign-in before it reached the network while curl against the same
- * endpoint returned 200 — which is exactly how the bug hid.
+ * endpoint returned 200 - which is exactly how the bug hid.
  */
 describe('CSP connect-src source for the API', () => {
   it('is an origin, carrying no path', () => {

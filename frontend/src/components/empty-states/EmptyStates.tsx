@@ -48,7 +48,7 @@ export const EmptyState = ({
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 animate-fade-in">
       <div className="card p-10 text-center max-w-md">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-700/60">
+        <div className="neu-pressed mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl">
           <Icon className="h-7 w-7 text-ink-500 dark:text-slate-300" />
         </div>
 
@@ -100,7 +100,7 @@ export const EmptyClients = () => (
     icon="clients"
     title="No clients yet"
     description="Add your first client to get started with proposals."
-    claraTip="Add a typical client (e.g. limited company with £200k–£500k turnover) — Clara can then auto-suggest services and draft the cover letter."
+    claraTip="Add a typical client (e.g. limited company with £200k-£500k turnover) - Clara can then auto-suggest services and draft the cover letter."
     context="clients"
     action={{ label: 'Add Client', to: '/clients/new' }}
   />
@@ -110,8 +110,8 @@ export const EmptyServices = () => (
   <EmptyState
     icon="services"
     title="No services found"
-    description="Your service catalog is empty. Add services to include in proposals."
-    claraTip="Seed your catalog with UK accountancy staples — annual accounts, corporation tax, and MTD ITSA if you serve sole traders."
+    description="Your service catalogue is empty. Add services to include in proposals."
+    claraTip="Seed your catalogue with UK accountancy staples - annual accounts, corporation tax, and MTD ITSA if you serve sole traders."
     context="services"
     action={{ label: 'Add Service', to: '/services' }}
   />

@@ -226,7 +226,7 @@ import type {
 export type { ApiResponse };
 export { apiUrl };
 
-/** Client-facing pages — no install prompts, no auth redirects, quieter errors */
+/** Client-facing pages - no install prompts, no auth redirects, quieter errors */
 export function isPublicClientPage(): boolean {
   if (typeof window === 'undefined') return false;
   const path = appRelativePath();
@@ -239,7 +239,7 @@ export function isPublicClientPage(): boolean {
   );
 }
 
-/** Login/register pages — skip session refresh and suppress noisy auth errors */
+/** Login/register pages - skip session refresh and suppress noisy auth errors */
 export function isAuthPage(): boolean {
   if (typeof window === 'undefined') return false;
   const path = appRelativePath();
@@ -273,7 +273,7 @@ const api: AxiosInstance = axios.create({
   },
   timeout: 30000,
   // Cookies are the web auth mechanism. The native shell is cross-site to the
-  // API and gets no cookies at all — it uses bearer tokens (lib/nativeSession).
+  // API and gets no cookies at all - it uses bearer tokens (lib/nativeSession).
   withCredentials: !isNativeApp(),
 });
 
@@ -315,7 +315,7 @@ export function clearCsrfCache(): void {
   writeCsrfToSession(null);
 }
 
-/** Store CSRF from auth responses (cross-domain — cookie not readable by JS). */
+/** Store CSRF from auth responses (cross-domain - cookie not readable by JS). */
 export function rememberCsrfToken(token: string | undefined | null): void {
   if (token && token !== 'undefined') {
     csrfTokenInMemory = token;
@@ -336,7 +336,7 @@ function captureCsrfFromPayload(payload: unknown): void {
   rememberCsrfToken(token);
 }
 
-/** Paths exempt from CSRF on the backend — login/register must work without a prior token. */
+/** Paths exempt from CSRF on the backend - login/register must work without a prior token. */
 function isCsrfExemptRequest(url?: string): boolean {
   if (!url) return false;
   const path = url.split('?')[0];
@@ -395,7 +395,7 @@ const fetchCsrfToken = async (forceRefresh = false): Promise<string> => {
         return meToken;
       }
     } catch {
-      // No session — use public csrf-token endpoint
+      // No session - use public csrf-token endpoint
     }
 
     try {
@@ -410,7 +410,7 @@ const fetchCsrfToken = async (forceRefresh = false): Promise<string> => {
       return '';
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
-      console.error('[CSRF] Failed to fetch token:', message);
+      console.error('[CSRF] Could not fetch token:', message);
       return '';
     } finally {
       csrfTokenPromise = null;
@@ -467,7 +467,7 @@ api.interceptors.request.use(
       config.headers['X-Tenant-Id'] = tenant.id;
     }
 
-    // Add CSRF token for state-changing requests (skip auth/public routes — backend exempts them).
+    // Add CSRF token for state-changing requests (skip auth/public routes - backend exempts them).
     // Native holds no cookies, so there is no ambient credential for a forged
     // request to ride on; the backend exempts bearer-authenticated native calls.
     const method = config.method?.toUpperCase() || '';
@@ -485,7 +485,7 @@ api.interceptors.request.use(
         config.headers.set('X-CSRF-Token', csrfToken);
         if (import.meta.env.DEV) console.log('[CSRF] Token added to request');
       } else {
-        console.error('[CSRF] No token available — blocking state-changing request');
+        console.error('[CSRF] No token available - blocking state-changing request');
         return Promise.reject({
           code: 'CSRF_UNAVAILABLE',
           message: 'Security token unavailable. Please refresh the page or log in again.',
@@ -527,7 +527,7 @@ api.interceptors.response.use(
               return api(originalRequest);
             }
           } catch (retryError) {
-            console.error('[CSRF] Failed to retry request:', retryError);
+            console.error('[CSRF] Could not retry request:', retryError);
           }
         }
 
@@ -544,7 +544,7 @@ api.interceptors.response.use(
       const publicPage = isPublicClientPage();
       const authPage = isAuthPage();
 
-      // Handle auth errors — try cookie refresh before forcing re-login
+      // Handle auth errors - try cookie refresh before forcing re-login
       switch (errorCode) {
         case 'AUTH_RATE_LIMIT':
           if (!publicPage) {
@@ -595,7 +595,7 @@ api.interceptors.response.use(
           ) {
             originalRequest._retry = true;
             try {
-              // Web sends nothing — the refresh cookie rides along. Native has
+              // Web sends nothing - the refresh cookie rides along. Native has
               // no cookies, so it presents the stored refresh token in the body
               // and stores the rotated pair the server returns.
               const body = isNativeApp() ? { refreshToken: nativeRefreshToken() } : {};
@@ -635,7 +635,7 @@ api.interceptors.response.use(
           break;
 
         case 'NOT_FOUND':
-          // Optional resources (e.g. cover letter default) — caller handles fallback
+          // Optional resources (e.g. cover letter default) - caller handles fallback
           if (error.config?.url?.includes('/cover-letter-templates/default')) {
             break;
           }
@@ -658,7 +658,7 @@ api.interceptors.response.use(
       const publicPage = isPublicClientPage();
       const isTimeout = error.code === 'ECONNABORTED';
       const message = isTimeout
-        ? 'The server is waking up — please wait a moment and refresh the page.'
+        ? 'The server is waking up - please wait a moment and refresh the page.'
         : publicPage
           ? 'Unable to reach the server. Please check your connection and try again.'
           : 'Network error. Please check your connection.';
@@ -679,7 +679,7 @@ api.interceptors.response.use(
 // API helper functions
 export const apiClient = {
   // Generic HTTP methods. The response interceptor unwraps to the body, which
-  // for JSON endpoints is always the { success, data, error, meta } envelope —
+  // for JSON endpoints is always the { success, data, error, meta } envelope  -
   // pass T to type `data` (defaults to `any` until call sites are migrated).
   get: <T = any>(url: string, config?: AxiosRequestConfig) =>
     api.get(url, config) as Promise<ApiResponse<T>>,
@@ -871,7 +871,7 @@ export const apiClient = {
     api.get(`/regulatory/check/${clientId}`) as Promise<ApiResponse<RegulatoryCheckResult>>,
 
   // Services
-  // Pricing methodology (W2.9 — rule engine)
+  // Pricing methodology (W2.9 - rule engine)
   pricingSuggestFees: (data: PricingSuggestFeesPayload) =>
     api.post('/pricing/suggest-fees', data) as Promise<ApiResponse<PricingMethodologyResult>>,
 
@@ -1004,7 +1004,7 @@ export const apiClient = {
   getProposalActivity: (id: string) =>
     api.get(`/proposals/${id}/activity`) as Promise<ApiResponse<ProposalActivityEntry[]>>,
 
-  // Payments — platform Stripe subscription + billing config
+  // Payments - platform Stripe subscription + billing config
   getStripeConfig: () => api.get('/payments/config') as Promise<ApiResponse<PaymentsConfigResult>>,
 
   getBillingConfig: () => api.get('/billing/config') as Promise<ApiResponse<BillingConfigResult>>,
@@ -1239,7 +1239,7 @@ export const apiClient = {
       ApiResponse<CoverLetterPreviewResult>
     >,
 
-  // Proposal templates — save and reuse proposal configurations
+  // Proposal templates - save and reuse proposal configurations
   getProposalTemplates: () =>
     api.get('/proposal-templates') as Promise<
       ApiResponse<ProposalTemplateSummary[]> & { meta?: ProposalTemplatesMeta }
@@ -1318,7 +1318,7 @@ export const apiClient = {
         ...(tenant ? { 'X-Tenant-Id': tenant.id } : {}),
       },
     });
-    if (!res.ok) throw new Error('PDF download failed');
+    if (!res.ok) throw new Error('PDF download could not complete');
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1330,14 +1330,14 @@ export const apiClient = {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   },
 
-  // Public AML onboarding (portal token — no auth)
+  // Public AML onboarding (portal token - no auth)
   getAmlOnboarding: (token: string) =>
     api.get(`/onboarding/aml/${token}`) as Promise<ApiResponse<AmlOnboardingContext>>,
 
   submitAmlOnboarding: (token: string, data: SubmitAmlOnboardingPayload) =>
     api.post(`/onboarding/aml/${token}`, data) as Promise<ApiResponse<SubmitAmlOnboardingResult>>,
 
-  // Engage assistant (Clara) — configured on the server via environment variables
+  // Engage assistant (Clara) - configured on the server via environment variables
   getAiStatus: () => api.get('/ai/status') as Promise<ApiResponse<AiStatusResult>>,
   aiStatus: () => api.get('/ai/status') as Promise<ApiResponse<AiStatusResult>>,
   aiEmptySuggestion: (context: string) =>
@@ -1430,7 +1430,9 @@ export const apiClient = {
         error?: { message?: string };
         message?: string;
       } | null;
-      throw new Error(err?.error?.message || err?.message || 'Email draft stream failed');
+      throw new Error(
+        err?.error?.message || err?.message || 'Email draft stream could not complete'
+      );
     }
     if (!res.body) throw new Error('No stream body');
 
@@ -1504,7 +1506,7 @@ export const apiClient = {
       ApiResponse<{ id: string; status: string; dismissedAt: string }>
     >,
 
-  // Streaming (SSE) for live drafts — uses native fetch + token from auth store
+  // Streaming (SSE) for live drafts - uses native fetch + token from auth store
   aiStreamCoverLetter: async (
     data: AiCoverLetterPayload,
     onChunk: (text: string) => void

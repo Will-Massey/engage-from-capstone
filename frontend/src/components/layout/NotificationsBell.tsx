@@ -36,7 +36,7 @@ const NotificationsBell = () => {
         setUnseen(hasUnseenNotifications(res.data, localStorage.getItem(LAST_SEEN_KEY)));
       }
     } catch {
-      // non-fatal — the bell just stays quiet
+      // non-fatal - the bell just stays quiet
     }
   };
 
@@ -72,7 +72,7 @@ const NotificationsBell = () => {
         data-testid="notifications-bell"
         aria-label="Notifications"
         onClick={toggle}
-        className="p-2 text-slate-500 dark:text-slate-300 rounded-xl hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 relative transition-colors"
+        className="neu neu-convex neu-icon-btn relative text-slate-500 dark:text-slate-300"
       >
         <BellIcon className="w-6 h-6" />
         {unseen && (
@@ -97,7 +97,7 @@ const NotificationsBell = () => {
           </div>
           {items.length === 0 ? (
             <div className="px-4 py-6 text-sm text-slate-500 dark:text-slate-400 text-center">
-              Nothing yet — client activity will show up here.
+              Nothing yet - client activity will show up here.
             </div>
           ) : (
             items.map((item) => {

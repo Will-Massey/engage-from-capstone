@@ -1,4 +1,4 @@
-/* Capstone surfaces — solid pale cards (metal chrome retired as too loud) */
+/* Capstone surfaces - solid pale cards (metal chrome retired as too loud) */
 
 .metal-tile {
   --metal-bg: #f8fafc;
@@ -56,7 +56,7 @@
   box-shadow: none;
 }
 
-/* Pale solid tone variants — soft pastels only */
+/* Pale solid tone variants - soft pastels only */
 .metal-tile--mint {
   --metal-bg: #f0fdf4;
   --metal-edge: #bbf7d0;
@@ -118,7 +118,7 @@
   --metal-edge: #334155;
 }
 
-/* Progress track — simple pale channel */
+/* Progress track - simple pale channel */
 .metal-progress-track {
   background: #e2e8f0;
   box-shadow: none;
@@ -133,7 +133,7 @@
   box-shadow: none;
 }
 
-/* Status gem — quiet pill */
+/* Status gem - quiet pill */
 .metal-gem {
   display: inline-flex;
   align-items: center;

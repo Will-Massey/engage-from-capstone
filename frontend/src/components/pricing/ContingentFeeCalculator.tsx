@@ -70,7 +70,7 @@ export default function ContingentFeeCalculator({
         setResult(res.data);
       }
     } catch {
-      toast.error('Could not calculate contingent fee — please try again');
+      toast.error('Could not calculate contingent fee - please try again');
     } finally {
       setLoading(false);
     }
@@ -102,7 +102,7 @@ export default function ContingentFeeCalculator({
         <div>
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Contingent fee</h3>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-            Tax advisory — fee as a percentage of estimated saving, with optional cap and floor.
+            Tax advisory - fee as a percentage of estimated saving, with optional cap and floor.
           </p>
         </div>
       </div>

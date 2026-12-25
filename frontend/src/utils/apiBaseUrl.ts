@@ -1,7 +1,7 @@
 /**
  * Absolute API prefix from VITE_API_URL.
  * Production Engage is mounted at `/engage`, so this is
- * `https://capstonesoftware.co.uk/engage/api` — not a root-relative `/api` path,
+ * `https://capstonesoftware.co.uk/engage/api` - not a root-relative `/api` path,
  * which the marketing site answers with an HTML 404.
  */
 const API_SEGMENT = 'api';

@@ -244,7 +244,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
         fillMissingOnly: true,
       })) as any;
       if (!res.success) {
-        toast.error(res.error?.message || 'Companies House lookup failed');
+        toast.error(res.error?.message || 'Companies House lookup could not complete');
         return;
       }
       if (res.data?.client) {
@@ -253,9 +253,9 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
           prev.map((c) => (c.id === selectedClient.id ? { ...c, ...res.data.client } : c))
         );
       }
-      toast.success('Companies House data enriched — Clara can tailor suggestions more accurately');
+      toast.success('Companies House data enriched - Clara can tailor suggestions more accurately');
     } catch (e: any) {
-      toast.error(e?.message || 'Companies House lookup failed');
+      toast.error(e?.message || 'Companies House lookup could not complete');
     } finally {
       setChPulling(false);
     }
@@ -306,7 +306,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
         }
       }
     } catch {
-      // optional — fall back to suggest-services
+      // optional - fall back to suggest-services
     } finally {
       setAutoFitLoading(false);
     }
@@ -373,7 +373,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
       }
       setSelectedLines(lines);
       setSelectedTemplateId(templateId);
-      toast.success('Template applied — tweak anything on the next steps');
+      toast.success('Template applied - tweak anything on the next steps');
     } catch {
       toast.error('Could not apply template');
     } finally {
@@ -437,7 +437,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
       visibleSuggestions.forEach((s) => next.add(s.serviceId));
       return next;
     });
-    toast.success('Remaining suggestions added — review fees before sending');
+    toast.success('Remaining suggestions added - review fees before sending');
   };
 
   const applyAutoFitSection = (
@@ -655,7 +655,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                 Create your first proposal in five minutes
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {AI_COPILOT.name} guides each step — you stay in control of every line item.
+                {AI_COPILOT.name} guides each step - you stay in control of every line item.
               </p>
             </div>
             <button
@@ -725,7 +725,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                     {clients.length === 0 ? (
                       <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 p-6 text-center">
                         <p className="text-sm text-slate-600 dark:text-slate-400">
-                          No clients yet — add one to continue.
+                          No clients yet - add one to continue.
                         </p>
                       </div>
                     ) : (
@@ -822,7 +822,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                             Use a template
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Start from a saved bundle — adjust anything before sending.
+                            Start from a saved bundle - adjust anything before sending.
                           </p>
                         </button>
                       )}
@@ -841,7 +841,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                             Start with {AI_COPILOT.name}
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Optional starter bundle — accept, tweak, or reject each suggestion.
+                            Optional starter bundle - accept, tweak, or reject each suggestion.
                           </p>
                         </button>
                       )}
@@ -1016,7 +1016,7 @@ export default function FirstProposalWizard({ open, onClose, onSent }: FirstProp
                         type="text"
                         value={proposalTitle}
                         onChange={(e) => setProposalTitle(e.target.value)}
-                        placeholder="e.g. Annual accounts and corporation tax — 2026/27"
+                        placeholder="e.g. Annual accounts and corporation tax - 2026/27"
                         className="input-field w-full mt-1"
                       />
                     </label>

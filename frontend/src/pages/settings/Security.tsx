@@ -68,7 +68,7 @@ export const SecuritySettings: React.FC = () => {
       setNewPassword('');
       setConfirmPassword('');
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to change password');
+      toast.error(error.response?.data?.error?.message || 'Could not change password');
     } finally {
       setIsChangingPassword(false);
     }
@@ -83,7 +83,7 @@ export const SecuritySettings: React.FC = () => {
       setShowDisable2FAConfirm(false);
       setDisable2FAPassword('');
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to disable 2FA');
+      toast.error(error.response?.data?.error?.message || 'Could not disable 2FA');
     } finally {
       setIsDisabling2FA(false);
     }
@@ -99,7 +99,7 @@ export const SecuritySettings: React.FC = () => {
       logout();
       navigate('/');
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to delete account');
+      toast.error(error.response?.data?.error?.message || 'Could not delete account');
       setIsDeleting(false);
     }
   };
@@ -119,7 +119,7 @@ export const SecuritySettings: React.FC = () => {
       setTimeout(() => window.URL.revokeObjectURL(url), 5000);
       toast.success('Data export downloaded');
     } catch (error: any) {
-      toast.error('Failed to export data');
+      toast.error('Could not export data');
     }
   };
 

@@ -47,7 +47,7 @@ export default function EngagementLibrarySettings() {
       setProposalTemplates(statusRes.data?.proposalTemplates || []);
       setCoverLetterTemplates(statusRes.data?.coverLetterTemplates || []);
     } catch {
-      toast.error('Failed to load engagement library status');
+      toast.error('Could not load engagement library status');
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ export default function EngagementLibrarySettings() {
       setPublishForm({ versionLabel: '', changelog: '' });
       await load();
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || 'Failed to publish library version');
+      toast.error(e?.response?.data?.error?.message || 'Could not publish library version');
     } finally {
       setPublishing(false);
     }
@@ -100,7 +100,7 @@ export default function EngagementLibrarySettings() {
       }
       await load();
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || 'Failed to simulate quarterly release');
+      toast.error(e?.response?.data?.error?.message || 'Could not simulate quarterly release');
     } finally {
       setSimulatingQuarterly(false);
     }
@@ -146,10 +146,10 @@ export default function EngagementLibrarySettings() {
                             year: 'numeric',
                           }
                         )
-                      : '—'}
+                      : ' - '}
                   </p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-300">
-                    Current quarter: {quarterlySchedule.currentQuarterLabel || '—'}
+                    Current quarter: {quarterlySchedule.currentQuarterLabel || ' - '}
                     {quarterlySchedule.currentQuarterPublished
                       ? ' · published'
                       : ' · awaiting release'}
@@ -175,13 +175,13 @@ export default function EngagementLibrarySettings() {
                   Current version
                 </p>
                 <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
-                  {current?.versionLabel || '—'}
+                  {current?.versionLabel || ' - '}
                 </p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-300">
-                  {current?.clauseCount ?? '—'} clauses · published{' '}
+                  {current?.clauseCount ?? ' - '} clauses · published{' '}
                   {current?.publishedAt
                     ? new Date(current.publishedAt).toLocaleDateString('en-GB')
-                    : '—'}
+                    : ' - '}
                 </p>
               </div>
 

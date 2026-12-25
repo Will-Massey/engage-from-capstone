@@ -112,7 +112,7 @@ export default function JobDetail() {
         setChasePreview(storedChase);
       }
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || 'Failed to load job');
+      setError(e?.response?.data?.error?.message || 'Could not load job');
     }
   }
 
@@ -207,7 +207,7 @@ export default function JobDetail() {
       setActivityMsg('');
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e.message || 'Failed to post note');
+      setError(e?.response?.data?.error?.message || e.message || 'Could not post note');
     } finally {
       setActivityBusy(false);
     }
@@ -227,7 +227,7 @@ export default function JobDetail() {
       });
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || 'Upload failed');
+      setError(e?.response?.data?.error?.message || 'Upload could not complete');
     } finally {
       setUploading(false);
     }
@@ -263,7 +263,7 @@ export default function JobDetail() {
       }
       await load();
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || 'Draft failed');
+      setError(e?.response?.data?.error?.message || 'Draft could not complete');
     } finally {
       setChaseBusy(false);
     }
@@ -353,7 +353,7 @@ export default function JobDetail() {
         setError(d?.message || 'AccountFlow mesh unavailable');
       }
     } catch (e: any) {
-      setError(e?.message || 'AccountFlow handoff failed');
+      setError(e?.message || 'AccountFlow handoff could not complete');
     }
   }
 
@@ -460,7 +460,7 @@ export default function JobDetail() {
                 type="button"
                 className="font-medium text-amber-700 hover:underline dark:text-amber-300"
                 onClick={() => void openAccountFlowMesh()}
-                title="Mock mesh only — production AccountFlow not contacted"
+                title="Mock mesh only - production AccountFlow not contacted"
               >
                 AccountFlow mesh
               </button>
@@ -549,7 +549,7 @@ export default function JobDetail() {
           )}
         </div>
 
-        {/* Profitability strip — fee vs time cost */}
+        {/* Profitability strip - fee vs time cost */}
         <div className="mt-4 grid gap-2 sm:grid-cols-4">
           <StatTile tone="success" label="Fee" value={`£${(fee / 100).toLocaleString('en-GB')}`} />
           <StatTile
@@ -577,7 +577,7 @@ export default function JobDetail() {
             label="Time logged"
             value={
               totalMinutes === 0
-                ? '—'
+                ? ' - '
                 : totalMinutes >= 60
                   ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`
                   : `${totalMinutes}m`
@@ -610,7 +610,7 @@ export default function JobDetail() {
             />
           )}
           <p className="w-full text-2xs text-slate-400">
-            Optional. Click away or Close — you do not have to change column or assignee to leave.
+            Optional. Click away or Close - you do not have to change column or assignee to leave.
           </p>
         </div>
       </div>
@@ -731,7 +731,7 @@ export default function JobDetail() {
             <div className="mb-3 space-y-2">
               <textarea
                 className="input-field min-h-[4.5rem] text-xs"
-                placeholder="Paste meeting notes — bullets or a short paragraph…"
+                placeholder="Paste meeting notes - bullets or a short paragraph…"
                 value={meetingNotes}
                 onChange={(e) => setMeetingNotes(e.target.value)}
               />
@@ -787,7 +787,7 @@ export default function JobDetail() {
                 </li>
               ))}
               {!(job.tasks || []).length && (
-                <li className="text-xs text-slate-400">No tasks yet — add one above.</li>
+                <li className="text-xs text-slate-400">No tasks yet - add one above.</li>
               )}
             </ul>
           </section>

@@ -102,7 +102,7 @@ export default function ReviewStep() {
               className="input-field w-full"
             />
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-300">
-              Optional — use for future-dated engagements
+              Optional - use for future-dated engagements
             </p>
           </div>
           <div>
@@ -163,11 +163,11 @@ export default function ReviewStep() {
         </p>
       </div>
 
-      {/* Services — editable rows, grouped for clarity */}
+      {/* Services - editable rows, grouped for clarity */}
       <div className="card p-6">
         <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Services</h3>
         <p className="text-xs text-slate-500 dark:text-slate-300 dark:text-slate-300 mb-4">
-          Choose each service&apos;s billing period below — prices adjust automatically when you
+          Choose each service&apos;s billing period below - prices adjust automatically when you
           change cadence. Use edit for price, quantity, VAT, or one-off due dates.
         </p>
 
@@ -197,7 +197,7 @@ export default function ReviewStep() {
         </div>
       </div>
 
-      {/* Client proposal letter — verbose sales prose */}
+      {/* Client proposal letter - verbose sales prose */}
       <div className="card p-4 border border-primary-100 dark:border-primary-900/40">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
@@ -205,7 +205,7 @@ export default function ReviewStep() {
               Proposal letter for your client
             </label>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-xl">
-              Persuasive, personal sales prose — introduces each service and its benefits before the
+              Persuasive, personal sales prose - introduces each service and its benefits before the
               fee schedule. This is your key differentiator; edit freely after Clara drafts it.
             </p>
           </div>
@@ -232,14 +232,14 @@ export default function ReviewStep() {
             onApply={() => {
               setCoverLetter(aiCoverDraft);
               setAiCoverDraft(null);
-              toast.success(`${AI_COPILOT.name}'s letter applied — review before sending`);
+              toast.success(`${AI_COPILOT.name}'s letter applied - review before sending`);
             }}
             onDiscard={() => setAiCoverDraft(null)}
             onEdit={() => {
               if (aiCoverDraft) {
                 setCoverLetter(aiCoverDraft);
                 setAiCoverDraft(null);
-                toast('Draft moved to editor — make your changes there');
+                toast('Draft moved to editor - make your changes there');
               }
             }}
             onRegenerate={runAiCoverLetter}
@@ -248,7 +248,7 @@ export default function ReviewStep() {
           />
         )}
 
-        {/* Style picker — beautiful, instantly autofills names/services */}
+        {/* Style picker - beautiful, instantly autofills names/services */}
         <div className="mb-3">
           <div className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-300 dark:text-slate-300 mb-1.5">
             Choose tone (autofills client name, company, services, date)
@@ -314,7 +314,7 @@ export default function ReviewStep() {
           className="input-field w-full text-sm font-sans leading-relaxed min-h-[380px]"
           placeholder={
             aiConfigured
-              ? 'Clara will draft a persuasive letter when you reach this step — or click Draft with Clara…'
+              ? 'Clara will draft a persuasive letter when you reach this step - or click Draft with Clara…'
               : 'Write a persuasive proposal letter for your client…'
           }
           aria-label="Proposal letter for client"
@@ -378,7 +378,7 @@ export default function ReviewStep() {
         )}
       </div>
 
-      {/* Package options — Bronze / Silver / Gold / Platinum */}
+      {/* Package options - Bronze / Silver / Gold / Platinum */}
       <div
         className="card p-4 border border-primary-100 dark:border-primary-900/40"
         data-testid="package-options-card"
@@ -453,7 +453,7 @@ export default function ReviewStep() {
             className="mt-1 h-4 w-4 rounded text-primary-600"
           />
           <span className="text-sm text-slate-800 dark:text-slate-100">
-            Require an additional signatory (e.g. second director — max 2 signers)
+            Require an additional signatory (e.g. second director - max 2 signers)
           </span>
         </label>
       </div>

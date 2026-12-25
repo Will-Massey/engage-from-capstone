@@ -9,14 +9,14 @@ import { resolve } from 'path';
  * `position: relative; z-index: 1` (the selector's :not() clauses give it
  * specificity 0,3,0, which beats Tailwind's .fixed at 0,1,0). A dialog
  * rendered as a direct child of the tile therefore loses position: fixed and
- * appears in normal flow at the bottom of the tile — below the fold on any
+ * appears in normal flow at the bottom of the tile - below the fold on any
  * tenant with a long collection queue. Caroline at Fortis pressed "Record
  * payment" and nothing visibly happened; prod logs showed the request was
  * never sent because the form was never seen.
  *
  * The tile's `isolation: isolate` would also trap the overlay's z-index
  * beneath later dashboard sections even if specificity were fixed, so the
- * only safe home for the dialog is a portal — the same idiom Settings.tsx
+ * only safe home for the dialog is a portal - the same idiom Settings.tsx
  * uses for its team-member modals.
  */
 describe('DunningQueue record-payment dialog', () => {

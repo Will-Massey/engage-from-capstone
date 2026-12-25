@@ -102,7 +102,7 @@ describe('signature pad geometry', () => {
 });
 
 describe('SignaturePad confirm button', () => {
-  // renderToStaticMarkup runs the render without effects — enough to assert
+  // renderToStaticMarkup runs the render without effects - enough to assert
   // which controls the component offers without a real canvas.
   const render = (props: Partial<ComponentProps<typeof SignaturePad>> = {}) =>
     renderToStaticMarkup(createElement(SignaturePad, { onSave: () => {}, ...props }));

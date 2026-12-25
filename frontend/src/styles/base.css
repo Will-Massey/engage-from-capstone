@@ -5,15 +5,15 @@
 
 /* CSS Variables for theming */
 :root {
-  /* Light theme (default) — enhanced pale cool tones for beautiful glassmorphism */
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #f1f5f9;
-  --bg-glass: rgba(248, 250, 255, 0.82);
+  /* Light theme (default) - enhanced pale cool tones for beautiful glassmorphism */
+  --bg-primary: oklch(0.92 0.005 250);
+  --bg-secondary: oklch(0.92 0.005 250);
+  --bg-tertiary: oklch(0.92 0.005 250);
+  --bg-glass: oklch(0.92 0.005 250);
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-tertiary: #64748b;
+  --text-primary: oklch(0.22 0.02 250);
+  --text-secondary: oklch(0.38 0.02 250);
+  --text-tertiary: oklch(0.48 0.02 250);
 
   --border-color: rgba(203, 213, 225, 0.7);
   --border-glass: rgba(199, 210, 254, 0.45);
@@ -30,14 +30,14 @@
 
 /* Dark theme */
 .dark {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-tertiary: #334155;
-  --bg-glass: rgba(15, 23, 42, 0.7);
+  --bg-primary: oklch(0.25 0.02 250);
+  --bg-secondary: oklch(0.25 0.02 250);
+  --bg-tertiary: oklch(0.25 0.02 250);
+  --bg-glass: oklch(0.25 0.02 250);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-tertiary: #64748b;
+  --text-primary: oklch(0.93 0.01 250);
+  --text-secondary: oklch(0.82 0.015 250);
+  --text-tertiary: oklch(0.72 0.015 250);
 
   --border-color: rgba(255, 255, 255, 0.1);
   --border-glass: rgba(255, 255, 255, 0.08);

@@ -1,4 +1,4 @@
-/** Tenant automation settings API types — aligned with GET /automation/settings. */
+/** Tenant automation settings API types - aligned with GET /automation/settings. */
 
 export interface AutomationEmailFollowUpStage {
   daysAfterSend: number;

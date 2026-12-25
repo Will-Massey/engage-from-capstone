@@ -1,5 +1,5 @@
 /**
- * DetailSidebar — AI assist panel, investment summary, valid-until, payment
+ * DetailSidebar - AI assist panel, investment summary, valid-until, payment
  * terms, created-by, activity timeline, and the client activity glance. JSX
  * verbatim from the ProposalDetail monolith; all state and handlers come from
  * useProposalDetail().
@@ -26,7 +26,7 @@ export default function DetailSidebar() {
 
   return (
     <div className="space-y-6">
-      {/* Pricing — monthly, annual, and one-time. Lead the rail: this is the money. */}
+      {/* Pricing - monthly, annual, and one-time. Lead the rail: this is the money. */}
       <div className="glass-tile p-6">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">
           Investment summary
@@ -216,7 +216,7 @@ export default function DetailSidebar() {
         </div>
       </div>
 
-      {/* Clara insights — secondary to the money above; quietly degrades when AI is off */}
+      {/* Clara insights - secondary to the money above; quietly degrades when AI is off */}
       {activeTab === 'overview' && id && (
         <ProposalAiAssist proposal={proposal} onUpdated={loadProposal} />
       )}
@@ -284,7 +284,7 @@ export default function DetailSidebar() {
         </div>
       )}
 
-      {/* Client opens (public link only) — quick glance; full history below */}
+      {/* Client opens (public link only) - quick glance; full history below */}
       {proposal.status !== 'DRAFT' && (
         <div className="glass-tile p-6">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">

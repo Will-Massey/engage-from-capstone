@@ -16,7 +16,7 @@ type Props = {
   onCancel: () => void;
 };
 
-/** Modal editor for practice form templates — create, edit, duplicate. */
+/** Modal editor for practice form templates - create, edit, duplicate. */
 export default function TemplateEditor({ initialDraft, busy, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState<TemplateDraft>(initialDraft);
   const [showProblems, setShowProblems] = useState(false);
@@ -61,7 +61,7 @@ export default function TemplateEditor({ initialDraft, busy, onSave, onCancel }:
     });
   }
 
-  /** Re-derive the field id from its label (new fields only — editing an
+  /** Re-derive the field id from its label (new fields only - editing an
    * existing template keeps stored ids so submitted answers stay linked). */
   function relabelField(index: number, label: string) {
     setDraft((d) => {

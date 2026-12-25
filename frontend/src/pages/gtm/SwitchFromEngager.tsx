@@ -98,13 +98,13 @@ const COMPARISON: Array<{
     capability: 'AccountFlow mesh',
     engager: false,
     engage: 'Sandbox → live',
-    note: 'Mock by default — no prod AF risk',
+    note: 'Mock by default - no prod AF risk',
   },
   {
     capability: 'Price signal',
     engager: '£9/client/mo class',
     engage: '£49 / £99 / £249',
-    note: 'Win on cycle time + cash collected — do not race to £8',
+    note: 'Win on cycle time + cash collected - do not race to £8',
   },
 ];
 
@@ -113,7 +113,7 @@ const DEMO_STEPS = [
     n: '01',
     title: 'Home day rail',
     href: '/',
-    line: 'Jobs · Inbox · New proposal — one hop into the daily loop.',
+    line: 'Jobs · Inbox · New proposal - one hop into the daily loop.',
   },
   {
     n: '02',
@@ -149,7 +149,7 @@ const DEMO_STEPS = [
     n: '07',
     title: 'Import clients',
     href: '/clients/import',
-    line: 'CSV from Engager — name + email minimum, then parallel run.',
+    line: 'CSV from Engager - name + email minimum, then parallel run.',
   },
 ];
 
@@ -158,7 +158,7 @@ const CUTOVER_STEPS = [
     n: '1',
     title: 'Import the book',
     href: '/clients/import',
-    line: 'CSV switcher — name and email required. Update existing emails if you re-run.',
+    line: 'CSV switcher - name and email required. Update existing emails if you re-run.',
   },
   {
     n: '2',
@@ -189,15 +189,15 @@ const CUTOVER_STEPS = [
 const OBJECTIONS = [
   {
     q: 'We’re on TaxCalc / Engager already.',
-    a: 'Engage is distribution-independent. You keep the delivery OS, add cash + Clara. AccountFlow mesh when you want a deeper ops spine — never forced TaxCalc.',
+    a: 'Engage is distribution-independent. You keep the delivery OS, add cash + Clara. AccountFlow mesh when you want a deeper ops spine - never forced TaxCalc.',
   },
   {
     q: '£9 per client looks cheaper.',
-    a: 'Price the full cycle: draft time, chase, sign, collect, board admin. ROI calculator models hours reclaimed — not a race to the bottom on seats.',
+    a: 'Price the full cycle: draft time, chase, sign, collect, board admin. ROI calculator models hours reclaimed - not a race to the bottom on seats.',
   },
   {
     q: 'AI is risky for compliance.',
-    a: 'Clara is human-in-the-loop. Forensic e-sign certificates, AI disclosure, tenant isolation, and approval queues are first-class — not a black-box send.',
+    a: 'Clara is human-in-the-loop. Forensic e-sign certificates, AI disclosure, tenant isolation, and approval queues are first-class - not a black-box send.',
   },
   {
     q: 'Can we migrate without downtime?',
@@ -209,13 +209,13 @@ const OBJECTIONS = [
   },
   {
     q: 'Can you take BACS / Direct Debit?',
-    a: 'Not yet. Collection today is UK cards via Stripe (pass-through + 0.25% platform). BACS is coming soon — do not sell a bank-debit rail.',
+    a: 'Not yet. Collection today is UK cards via Stripe (pass-through + 0.25% platform). BACS is coming soon - do not sell a bank-debit rail.',
   },
 ];
 
-const ELEVATOR = `Engage by Capstone wins the client, collects the fee on UK cards, and runs the job — with Clara as co-pilot (she drafts, she never sends).
+const ELEVATOR = `Engage by Capstone wins the client, collects the fee on UK cards, and runs the job - with Clara as co-pilot (she drafts, she never sends).
 
-Engager is strong on the practice board. Engage matches that board, then adds Companies House → priced proposal → e-sign → Stripe collect → jobs → mailbox → forms — independent of TaxCalc. BACS is coming soon.`;
+Engager is strong on the practice board. Engage matches that board, then adds Companies House → priced proposal → e-sign → Stripe collect → jobs → mailbox → forms - independent of TaxCalc. BACS is coming soon.`;
 
 function Cell({ value }: { value: string | boolean }) {
   if (value === true) {
@@ -240,7 +240,7 @@ async function copyText(label: string, text: string) {
     await navigator.clipboard.writeText(text);
     toast.success(`${label} copied`);
   } catch {
-    toast.error('Could not copy — select the text manually');
+    toast.error('Could not copy - select the text manually');
   }
 }
 
@@ -279,8 +279,8 @@ export default function SwitchFromEngager() {
                 Switch from Engager to Engage
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Keep delivery ops. Add the money loop Engager lacks — Companies House → priced
-                proposal → signed engagement → collected fees → jobs → mailbox → forms — with Clara
+                Keep delivery ops. Add the money loop Engager lacks - Companies House → priced
+                proposal → signed engagement → collected fees → jobs → mailbox → forms - with Clara
                 as co-pilot.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -371,7 +371,7 @@ export default function SwitchFromEngager() {
           />
         </section>
 
-        {/* Partner demo path — clickable */}
+        {/* Partner demo path - clickable */}
         <section>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
@@ -380,7 +380,7 @@ export default function SwitchFromEngager() {
                 12-minute partner walkthrough
               </h2>
               <p className="text-xs text-slate-500">
-                Click each step to open the surface — leave this tab open as your run sheet.
+                Click each step to open the surface - leave this tab open as your run sheet.
               </p>
             </div>
             <button
@@ -446,13 +446,13 @@ export default function SwitchFromEngager() {
           </ol>
         </section>
 
-        {/* Money loop — partner close */}
+        {/* Money loop - partner close */}
         <section className="metal-tile metal-tile--mint p-5">
           <span className="metal-specular" aria-hidden />
           <div className="relative z-[1]">
             <p className="metal-kicker">Money loop (clearance)</p>
             <h2 className="mt-1 text-base font-semibold text-slate-900 dark:text-white">
-              Engager runs the job — Engage also wins and collects the fee
+              Engager runs the job - Engage also wins and collects the fee
             </h2>
             <ol className="mt-3 grid gap-2 sm:grid-cols-5 text-xs">
               {[
@@ -473,7 +473,7 @@ export default function SwitchFromEngager() {
           </div>
         </section>
 
-        {/* ROI calculator — heading text must stay for e2e */}
+        {/* ROI calculator - heading text must stay for e2e */}
         <section className="metal-tile p-5 sm:p-6">
           <span className="metal-specular" aria-hidden />
           <div className="relative z-[1]">
@@ -581,7 +581,7 @@ export default function SwitchFromEngager() {
               </div>
             </div>
             <p className="mt-3 text-2xs text-slate-400">
-              Illustrative only — not a quote. Adjust hours for proposal drafting, chase follow-up,
+              Illustrative only - not a quote. Adjust hours for proposal drafting, chase follow-up,
               and board admin reclaimed with Clara + ops.
             </p>
           </div>
@@ -648,11 +648,11 @@ export default function SwitchFromEngager() {
                 </div>
               </div>
               <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600 dark:text-slate-300">
-                <li>Dashboard — day rail + cash under management + dunning</li>
-                <li>Jobs board — Clara prioritise + bulk move</li>
-                <li>Accept path — proposal → job spawn → portal forms</li>
-                <li>Automations — install a UK pack, dry-run rules</li>
-                <li>Inbox — mailbox reply (M365 when connected) + client Comms timeline</li>
+                <li>Dashboard - day rail + cash under management + dunning</li>
+                <li>Jobs board - Clara prioritise + bulk move</li>
+                <li>Accept path - proposal → job spawn → portal forms</li>
+                <li>Automations - install a UK pack, dry-run rules</li>
+                <li>Inbox - mailbox reply (M365 when connected) + client Comms timeline</li>
               </ol>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link to="/" className="btn-ghost btn-sm">
@@ -710,7 +710,7 @@ export default function SwitchFromEngager() {
           <div className="flex items-center gap-2">
             <SparklesIcon className="h-5 w-5 text-emerald-600" aria-hidden />
             <p className="text-sm text-emerald-900 dark:text-emerald-100">
-              Production cutover only when you say so — prep in{' '}
+              Production cutover only when you say so - prep in{' '}
               <code className="text-xs">docs/CUTOVER_PREP.md</code>
             </p>
           </div>
@@ -733,7 +733,7 @@ export default function SwitchFromEngager() {
               Leave-behind for the partner
             </h2>
             <p className="text-xs text-slate-500">
-              One A4 page. Print from this screen — chrome stays off the paper.
+              One A4 page. Print from this screen - chrome stays off the paper.
             </p>
           </div>
           <button type="button" className="btn-secondary btn-sm" onClick={() => window.print()}>

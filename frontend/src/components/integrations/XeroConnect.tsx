@@ -28,7 +28,7 @@ interface XeroStatus {
 
 const XeroConnect = () => {
   // Connect/disconnect/import/settings are all authorize('ADMIN','PARTNER','MANAGER')
-  // on the backend (xero.ts) — mirror it here so a SENIOR sees the read-only
+  // on the backend (xero.ts) - mirror it here so a SENIOR sees the read-only
   // status instead of buttons that 403.
   const canManage = isApprover(useAuthStore((s) => s.user?.role));
   const [status, setStatus] = useState<XeroStatus | null>(null);
@@ -73,7 +73,7 @@ const XeroConnect = () => {
     // The mailbox and QuickBooks callbacks land here too and name themselves;
     // Xero's own error redirect carries no provider, so accept that case only.
     if (error && (!provider || provider === 'xero')) {
-      toast.error(`Xero connection failed: ${error}`);
+      toast.error(`Xero connection did not complete: ${error}`);
       window.history.replaceState({}, document.title, '/integrations');
       return;
     }
@@ -92,10 +92,10 @@ const XeroConnect = () => {
       if (response.success && response.data?.url) {
         window.location.href = response.data.url;
       } else {
-        toast.error('Failed to get Xero authorization URL');
+        toast.error('Could not get Xero authorization URL');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to start Xero connection');
+      toast.error(error.response?.data?.error?.message || 'Could not start Xero connection');
     } finally {
       setIsConnecting(false);
     }
@@ -109,7 +109,7 @@ const XeroConnect = () => {
         setStatus({ connected: false, configured: status?.configured ?? false });
       }
     } catch {
-      toast.error('Failed to disconnect Xero');
+      toast.error('Could not disconnect Xero');
     }
   };
 
@@ -122,7 +122,7 @@ const XeroConnect = () => {
         loadStatus();
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Client import failed');
+      toast.error(error.response?.data?.error?.message || 'Client import could not complete');
     } finally {
       setIsImporting(false);
     }
@@ -142,7 +142,7 @@ const XeroConnect = () => {
         applyStatus({ ...(status ?? { connected: true, configured: true }), ...response.data });
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to save Xero settings');
+      toast.error(error.response?.data?.error?.message || 'Could not save Xero settings');
     } finally {
       setIsSavingSettings(false);
     }
@@ -174,7 +174,7 @@ const XeroConnect = () => {
         <div className="flex-1">
           <h4 className="font-medium text-slate-900 dark:text-white">Xero Accounting</h4>
           <p className="mt-1 text-sm opacity-80">
-            Import clients from Xero and sync accepted proposals — draft repeating invoices, or
+            Import clients from Xero and sync accepted proposals - draft repeating invoices, or
             invoices mirroring each payment Stripe collects.
           </p>
 
@@ -241,7 +241,7 @@ const XeroConnect = () => {
                       <span>
                         Automatically push proposals to Xero when they are accepted
                         <span className="block text-xs opacity-70">
-                          Pushes create draft artifacts only — nothing is sent to clients from Xero.
+                          Pushes create draft artifacts only - nothing is sent to clients from Xero.
                         </span>
                       </span>
                     </label>
@@ -334,7 +334,7 @@ const XeroConnect = () => {
             <br />
             You&apos;ll authorize Engage to read contacts and write invoices in your Xero
             organisation. Accepted proposals sync automatically as draft repeating invoices, or as
-            paid invoices mirroring each Stripe payment — configurable once connected.
+            paid invoices mirroring each Stripe payment - configurable once connected.
           </p>
         </div>
       )}

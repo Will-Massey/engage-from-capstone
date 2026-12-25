@@ -1,5 +1,5 @@
 /**
- * Pure typed-signature rendering — takes any canvas satisfying the structural
+ * Pure typed-signature rendering - takes any canvas satisfying the structural
  * interface so unit tests can inject a fake (happy-dom has no 2D context).
  */
 

@@ -1,4 +1,4 @@
-/** Clara AI API types — aligned with backend Zod schemas and service return shapes. */
+/** Clara AI API types - aligned with backend Zod schemas and service return shapes. */
 
 export type AiCoverLetterTone = 'PROFESSIONAL' | 'FRIENDLY' | 'MODERN';
 export type AiFollowUpTone = 'professional' | 'friendly' | 'urgent';
@@ -356,7 +356,7 @@ export interface AiAttentionQueueItem {
   /** 'proposal' items link to /proposals/{proposalId}; 'regulatory' to /clients/{clientId} */
   kind?: 'proposal' | 'regulatory';
   proposalId?: string;
-  /** RegulatorySignal id — present on kind 'regulatory' items (used to dismiss) */
+  /** RegulatorySignal id - present on kind 'regulatory' items (used to dismiss) */
   signalId?: string;
   clientId?: string;
   reference: string;

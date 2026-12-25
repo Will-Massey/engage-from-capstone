@@ -36,7 +36,7 @@ export default function CoverLetterTemplatesManager() {
       setTemplates(tRes.data || []);
       setMergeFields(mRes.data?.map((f) => f.key) || []);
     } catch {
-      toast.error('Failed to load cover letter templates');
+      toast.error('Could not load cover letter templates');
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ export default function CoverLetterTemplatesManager() {
       setEditing(null);
       await load();
     } catch {
-      toast.error('Failed to save template');
+      toast.error('Could not save template');
     }
   };
 
@@ -94,7 +94,7 @@ export default function CoverLetterTemplatesManager() {
       toast.success('Template deleted');
       await load();
     } catch {
-      toast.error('Failed to delete');
+      toast.error('Could not delete');
     }
   };
 
@@ -130,7 +130,7 @@ export default function CoverLetterTemplatesManager() {
 
       {templates.length === 0 ? (
         <p className="text-sm text-slate-500 py-4">
-          No custom templates yet — create one or use tones in the proposal builder.
+          No custom templates yet - create one or use tones in the proposal builder.
         </p>
       ) : (
         <ul className="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">

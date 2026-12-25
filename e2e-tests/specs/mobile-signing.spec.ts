@@ -150,7 +150,7 @@ test.describe('Mobile signing', () => {
         await expect(publicPage.getByTestId('payment-step')).toBeVisible({ timeout: 15_000 });
       } else {
         await expect(
-          publicPage.getByText(/All done — thank you!|Proposal signed/).first()
+          publicPage.getByText(/All done - thank you!|Proposal signed/).first()
         ).toBeVisible();
       }
     } finally {

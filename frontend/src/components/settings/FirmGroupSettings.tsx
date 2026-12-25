@@ -81,7 +81,7 @@ export default function FirmGroupSettings() {
     return (
       <div className="space-y-5">
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Link multiple practices under one accounting group workspace — shared oversight for
+          Link multiple practices under one accounting group workspace - shared oversight for
           partners across offices, with each practice keeping its own clients and data.
         </p>
         <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 max-w-lg">

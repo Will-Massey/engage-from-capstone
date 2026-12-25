@@ -53,7 +53,7 @@ export interface PayoutSettings {
   collectPaymentAtSign: boolean;
 }
 
-/** PUT /payout/settings body — aligned with backend Zod schema */
+/** PUT /payout/settings body - aligned with backend Zod schema */
 export interface UpdatePayoutSettingsPayload {
   enabled?: boolean;
   consentAccepted?: boolean;
@@ -84,7 +84,7 @@ export interface PayoutAgreements {
   paymentCollectionTermsVersion: string;
 }
 
-/** Platform subscription / Stripe billing — aligned with backend routes/payments.ts and routes/billing.ts */
+/** Platform subscription / Stripe billing - aligned with backend routes/payments.ts and routes/billing.ts */
 
 export type SubscriptionBillingInterval = 'monthly' | 'annual';
 
@@ -139,7 +139,7 @@ export interface BillingCheckoutPayload {
   tier: string;
 }
 
-/** Legacy one-time checkout — route now returns 410; shape retained for API seam */
+/** Legacy one-time checkout - route now returns 410; shape retained for API seam */
 export interface BillingCheckoutResult {
   token?: string;
   mode?: 'sandbox' | 'prod';
@@ -165,7 +165,7 @@ export interface CreateSubscriptionResult {
   clientSecret?: string | null;
 }
 
-/** GET /api/payments/subscription — trial + Stripe period details */
+/** GET /api/payments/subscription - trial + Stripe period details */
 export interface TenantSubscriptionResult {
   hasSubscription: boolean;
   tier: string | null;

@@ -1,5 +1,5 @@
 /**
- * Pure geometry helpers for SignaturePad — extracted so the HiDPI scaling
+ * Pure geometry helpers for SignaturePad - extracted so the HiDPI scaling
  * maths and responsive sizing can be unit tested without a real canvas.
  */
 
@@ -7,7 +7,7 @@
 export const MIN_CANVAS_WIDTH = 280;
 /** Minimum CSS height of the pad in fullWidth mode (mobile floor). */
 export const MIN_CANVAS_HEIGHT = 180;
-/** Cap the backing-store scale — >2 adds memory cost with no visible gain. */
+/** Cap the backing-store scale - >2 adds memory cost with no visible gain. */
 export const MAX_CANVAS_SCALE = 2;
 
 /** Clamp window.devicePixelRatio into the supported [1, 2] range. */
@@ -20,7 +20,7 @@ export interface CanvasMetrics {
   /** CSS-pixel size the canvas occupies on screen. */
   cssWidth: number;
   cssHeight: number;
-  /** Backing-store (device-pixel) size — cssSize × scale. */
+  /** Backing-store (device-pixel) size - cssSize × scale. */
   pixelWidth: number;
   pixelHeight: number;
   /** The clamped scale applied via ctx.setTransform so strokes stay in CSS coords. */

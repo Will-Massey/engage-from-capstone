@@ -28,7 +28,7 @@ captureFirstTouchAttribution();
 try {
   initializeTheme();
 } catch (e: any) {
-  console.error('Theme initialization failed:', e);
+  console.error('Theme initialization could not complete:', e);
   // Show error on page if theme init fails
   const root = document.getElementById('root');
   if (root) {

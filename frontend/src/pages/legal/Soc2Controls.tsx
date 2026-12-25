@@ -68,7 +68,7 @@ export default function Soc2Controls() {
             <div key={c.id} className="px-4 py-4 bg-white/60 dark:bg-slate-900/40">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium text-slate-900 dark:text-white">
-                  {c.id} — {c.title}
+                  {c.id} - {c.title}
                 </p>
                 <span
                   className={`text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${

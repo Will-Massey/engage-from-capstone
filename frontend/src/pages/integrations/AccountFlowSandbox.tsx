@@ -11,7 +11,7 @@ import { StatusChip } from '../../components/ui/StatusChip';
 
 /**
  * In-app AccountFlow mesh sandbox.
- * Shows mock AF client/work created by the mesh — production AF is never opened.
+ * Shows mock AF client/work created by the mesh - production AF is never opened.
  */
 export default function AccountFlowSandbox() {
   const [params] = useSearchParams();
@@ -32,7 +32,7 @@ export default function AccountFlowSandbox() {
         const d = st?.data ?? st;
         setState({ clients: d.clients || [], work: d.work || [] });
       } catch (e: any) {
-        setError(e?.message || 'Failed to load mesh status');
+        setError(e?.message || 'Could not load mesh status');
       }
     })();
   }, []);
@@ -69,7 +69,7 @@ export default function AccountFlowSandbox() {
       const jobs = jobsRes?.data?.jobs ?? jobsRes?.jobs ?? [];
       const first = jobs[0];
       if (!first) {
-        setError('No jobs to link — accept a proposal first.');
+        setError('No jobs to link - accept a proposal first.');
         return;
       }
       const handoff = (await apiClient.post('/integrations/accountflow/handoff', {
@@ -81,7 +81,7 @@ export default function AccountFlowSandbox() {
         window.location.assign(d.deepLink);
       }
     } catch (e: any) {
-      setError(e?.message || 'Handoff failed');
+      setError(e?.message || 'Handoff could not complete');
     } finally {
       setBusy(false);
     }
@@ -100,7 +100,9 @@ export default function AccountFlowSandbox() {
       setState({ clients: stateData.clients || [], work: stateData.work || [] });
       alert(res?.message || `Linked ${d?.linked ?? 0} jobs (${d?.mode || 'mock'})`);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Batch handoff failed');
+      setError(
+        e?.response?.data?.error?.message || e?.message || 'Batch handoff could not complete'
+      );
     } finally {
       setBusy(false);
     }

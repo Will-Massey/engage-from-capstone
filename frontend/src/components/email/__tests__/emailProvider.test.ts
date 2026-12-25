@@ -7,7 +7,7 @@ import {
 
 describe('resolveEmailSaveProvider', () => {
   // Regression: the advanced panel hardcoded provider:'smtp', and PUT
-  // /email/config writes that straight into settings.email.provider — the one
+  // /email/config writes that straight into settings.email.provider - the one
   // field getMailboxConnection() reads. A Microsoft 365 practice that expanded
   // "Show advanced" and hit Save lost two-way Inbox sync with its OAuth
   // credentials still stored but unused.
@@ -25,7 +25,7 @@ describe('resolveEmailSaveProvider', () => {
 
   // Regression: the first fix keyed off "smtpHost is truthy", but that field is
   // pre-populated from GET /email/config. A practice that ran SMTP before
-  // connecting Microsoft 365/Google still has a stored host it never typed —
+  // connecting Microsoft 365/Google still has a stored host it never typed  -
   // saving the advanced panel must not read that leftover value as intent to
   // switch away from the mailbox they just connected.
   it('keeps a connected OAuth mailbox when the host is a leftover, untouched value', () => {
@@ -95,7 +95,7 @@ describe('resolveOAuthReturnTo under the production base path', () => {
   // Production serves the app under /engage, so window.location.pathname reads
   // "/engage/integrations". Testing that raw pathname against "/integrations"
   // is false on every live page while passing locally and in CI, where the
-  // base is unset — so the connect flow silently returned everyone to Settings.
+  // base is unset - so the connect flow silently returned everyone to Settings.
   it('sends a hub connect back to the hub even when served under /engage', async () => {
     const { resolveOAuthReturnTo } = await import('../emailProvider');
     expect(resolveOAuthReturnTo('/engage/integrations')).toBe('integrations');

@@ -1,5 +1,5 @@
 /**
- * Pure helpers for FirmInbox's Mailbox tab — HTML sanitisation, size
+ * Pure helpers for FirmInbox's Mailbox tab - HTML sanitisation, size
  * formatting, and sync-health copy. Kept side-effect-free so they can be
  * unit tested without rendering the component.
  */
@@ -41,7 +41,7 @@ const EMAIL_PATTERN = /[^\s<>",]+@[^\s<>",]+\.[^\s<>",]+/;
 
 /**
  * Extracts a bare email address from a flattened display-form string, e.g.
- * "Emma Wilson Design Studio <emma@ewdesign.co.uk>" — the mailbox DTO's
+ * "Emma Wilson Design Studio <emma@ewdesign.co.uk>" - the mailbox DTO's
  * from/to/cc fields are display strings, not bare addresses, and POSTing
  * one straight to /mailbox/send's `z.string().email()` 400s. Also accepts a
  * bare address as-is. Returns '' when nothing parseable so the caller can
@@ -65,7 +65,7 @@ export type MailboxSyncHealth = {
  *
  * The banner used to offer it for every failure. On 2026-08-11 the real fault
  * was a Prisma write error in our sync path while the connection was perfectly
- * healthy — telling the practice to reconnect would have wasted their time and
+ * healthy - telling the practice to reconnect would have wasted their time and
  * taught them the banner is noise. Deliberately conservative: an unrecognised
  * error offers no advice rather than the wrong advice.
  */
@@ -87,9 +87,9 @@ export function formatSyncHealth(
   if (health.lastSyncOk === false) {
     const reason = health.lastSyncError ? `: ${health.lastSyncError}` : '';
     const advice = looksLikeAuthFailure(health.lastSyncError)
-      ? ' — reconnect in Settings → Email'
+      ? ' - reconnect in Settings → Email'
       : '';
-    return { tone: 'warning', message: `Sync failing${reason}${advice}` };
+    return { tone: 'warning', message: `Sync needs attention${reason}${advice}` };
   }
   const when = health.lastSyncAt
     ? formatDistance(new Date(health.lastSyncAt), now, { addSuffix: true })

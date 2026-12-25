@@ -43,12 +43,12 @@ export interface NavSection {
 
 /**
  * Nav IA (path simplification):
- * 1) Today — daily delivery loop (fewest clicks)
- * 2) Proposals — win work, catalogue, and the analytics behind them
- * 3) Run practice — secondary ops
- * 4) Account — settings and billing
+ * 1) Today - daily delivery loop (fewest clicks)
+ * 2) Proposals - win work, catalogue, and the analytics behind them
+ * 3) Run practice - secondary ops
+ * 4) Account - settings and billing
  * Pre-sales pages (switch-from-engager, trust pack) stay routable but live in
- * the command palette, not the sidebar — practices that already bought don't
+ * the command palette, not the sidebar - practices that already bought don't
  * need permanent shelf space for prospect-facing collateral.
  */
 export const NAV_SECTIONS: NavSection[] = [
@@ -61,7 +61,7 @@ export const NAV_SECTIONS: NavSection[] = [
         name: 'Jobs',
         href: '/jobs',
         icon: BriefcaseIcon,
-        description: 'Delivery board — phases, deadlines, time',
+        description: 'Delivery board - phases, deadlines, time',
         matchPrefix: true,
       },
       {
@@ -205,7 +205,7 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
-/** Primary create path — guided wizard (fewest steps to value) */
+/** Primary create path - guided wizard (fewest steps to value) */
 export const PRIMARY_CREATE = {
   label: 'New proposal',
   href: '/proposals/wizard',
@@ -275,7 +275,7 @@ export function getPageMeta(pathname: string): {
   if (pathname === '/proposals/wizard') {
     return {
       title: 'Create proposal',
-      description: 'A guided flow from client to signed engagement — review every step',
+      description: 'A guided flow from client to signed engagement - review every step',
       breadcrumbs: [
         { label: 'Dashboard', href: '/' },
         { label: 'Proposals', href: '/proposals' },
@@ -339,7 +339,7 @@ export function getPageMeta(pathname: string): {
   if (pathname === '/value-packaging') {
     return {
       title: 'Value packaging',
-      description: 'Ladder vs £9/client — do not race to the bottom',
+      description: 'Ladder vs £9/client - do not race to the bottom',
       breadcrumbs: [{ label: 'Dashboard', href: '/' }, { label: 'Value packaging' }],
     };
   }
@@ -394,7 +394,7 @@ export function getPageMeta(pathname: string): {
   if (pathname.startsWith('/integrations/accountflow')) {
     return {
       title: 'AccountFlow mesh',
-      description: 'Sandbox linkage — production AccountFlow not contacted',
+      description: 'Sandbox linkage - production AccountFlow not contacted',
       breadcrumbs: [{ label: 'Dashboard', href: '/' }, { label: 'AccountFlow mesh' }],
     };
   }
@@ -450,7 +450,7 @@ export function getPageMeta(pathname: string): {
   }
   if (pathname === '/pricing-calculator') {
     // Sits in the Proposals nav section alongside Services, Templates and
-    // Analytics — not underneath Services — so it breadcrumbs flat like they do.
+    // Analytics - not underneath Services - so it breadcrumbs flat like they do.
     return {
       title: 'Fee calculator',
       description: 'Value-based fee suggestions from client turnover and complexity',
@@ -474,7 +474,7 @@ export function getPageMeta(pathname: string): {
     return {
       title: 'Proposal Templates',
       description:
-        'Ready-made ICAEW and ACCA service bundles, plus your own custom templates — nothing is replaced when you add one',
+        'Ready-made ICAEW and ACCA service bundles, plus your own custom templates - nothing is replaced when you add one',
       breadcrumbs: [{ label: 'Dashboard', href: '/' }, { label: 'Templates' }],
     };
   }
@@ -497,7 +497,7 @@ export function getPageMeta(pathname: string): {
     return {
       title: 'Platform subscription',
       description:
-        'Your practice’s monthly platform plan — client proposal payments are handled separately',
+        'Your practice’s monthly platform plan - client proposal payments are handled separately',
       breadcrumbs: [{ label: 'Dashboard', href: '/' }, { label: 'Subscription' }],
     };
   }
@@ -505,7 +505,7 @@ export function getPageMeta(pathname: string): {
     return {
       title: 'Partner programme',
       description:
-        'Refer UK accountancy firms to Engage and earn recurring commission — ideal for resellers, networks, and consultants',
+        'Refer UK accountancy firms to Engage and earn recurring commission - ideal for resellers, networks, and consultants',
       breadcrumbs: [{ label: 'Dashboard', href: '/' }, { label: 'Partner programme' }],
     };
   }

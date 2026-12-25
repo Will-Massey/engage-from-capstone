@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
- * Engage Capacitor shells (iOS + Android) — Vite SPA; API via VITE_API_URL.
+ * Engage Capacitor shells (iOS + Android) - Vite SPA; API via VITE_API_URL.
  * See docs/MOBILE_CAPACITOR.md
  * Sync: npm run cap:sync:ios | npx cap add android && npm run cap:sync
  */

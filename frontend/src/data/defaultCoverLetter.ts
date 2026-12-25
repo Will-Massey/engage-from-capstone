@@ -20,20 +20,20 @@ export const COVER_LETTER_STYLES: CoverLetterStyle[] = [
     name: 'Traditional & Formal',
     description:
       'Serious, established practice tone. Ideal for audit, corporate, regulated clients.',
-    preview: 'Dear … — measured, precise, credentials-first',
+    preview: 'Dear … - measured, precise, credentials-first',
   },
   {
     tone: 'FRIENDLY',
     name: 'Warm & Personable',
     description:
       'Relationship-led and conversational. Perfect for owner-managed businesses and SMEs.',
-    preview: 'Hi … — friendly, reassuring, conversation-first',
+    preview: 'Hi … - friendly, reassuring, conversation-first',
   },
   {
     tone: 'MODERN',
     name: 'Modern, Direct & Confident',
     description: 'Expert recommendation style. Clear outcomes, no fluff. Suits growth businesses.',
-    preview: 'Direct address — outcome focused, confident',
+    preview: 'Direct address - outcome focused, confident',
   },
 ];
 
@@ -128,11 +128,11 @@ ${senderLine}`;
     const investment = monthlyTotal ? `\n\nThe monthly investment is ${monthlyTotal}.` : '';
     return `Hi ${clientName},
 
-It was great speaking with you about ${company} — it's clear you've built something you care about, and I wanted to put together something that actually reflects what you need rather than a generic package.
+It was great speaking with you about ${company} - it's clear you've built something you care about, and I wanted to put together something that actually reflects what you need rather than a generic package.
 
 Attached is our proposal for ${servicesSummary}. I've tried to keep it straightforward: what we'll do, what it costs, and what you can expect from us month to month. No surprises, no jargon you don't need.${investment}
 
-If anything doesn't make sense, or you want to talk through any of it, just call or drop me a message — happy to go through it together.
+If anything doesn't make sense, or you want to talk through any of it, just call or drop me a message - happy to go through it together.
 
 Best,
 
@@ -147,7 +147,7 @@ Based on what you've told us about ${company}, here's what we'd recommend and wh
 
 The short version: ${servicesSummary}. Full detail, pricing, and timelines are in the attached proposal.
 
-We're confident this gets you ${outcome}. If you want to move forward, the next step is below — if you've got questions first, let's talk this week.
+We're confident this gets you ${outcome}. If you want to move forward, the next step is below - if you've got questions first, let's talk this week.
 
 ${senderNameLine}${practiceName}`;
 }

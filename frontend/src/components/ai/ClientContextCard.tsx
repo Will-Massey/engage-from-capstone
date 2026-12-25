@@ -150,14 +150,14 @@ export default function ClientContextCard({
         })) as any;
 
         if (!res.success) {
-          toast.error(res.error?.message || 'Companies House lookup failed');
+          toast.error(res.error?.message || 'Companies House lookup could not complete');
           return;
         }
 
         const data = res.data;
         if (data.needsSelection && data.matches?.length) {
           setChMatches(data.matches);
-          toast('Several Companies House matches — pick the right company below');
+          toast('Several Companies House matches - pick the right company below');
           return;
         }
 
@@ -181,7 +181,9 @@ export default function ClientContextCard({
           toast.error('No Companies House match for this client');
         } else {
           toast.error(
-            e?.response?.data?.error?.message || e.message || 'Companies House lookup failed'
+            e?.response?.data?.error?.message ||
+              e.message ||
+              'Companies House lookup could not complete'
           );
         }
       } finally {
@@ -255,10 +257,10 @@ export default function ClientContextCard({
           await loadBrief();
         }
       } else {
-        toast.error(res.error?.message || 'Failed to save');
+        toast.error(res.error?.message || 'Could not save');
       }
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || e.message || 'Failed to save');
+      toast.error(e?.response?.data?.error?.message || e.message || 'Could not save');
     } finally {
       setSaving(false);
     }

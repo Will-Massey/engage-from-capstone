@@ -127,7 +127,7 @@ export async function buildMorningBrief(
       priority: 48,
       kind: 'proposal',
       title: `${unsignedCount} unsigned proposal${unsignedCount === 1 ? '' : 's'}`,
-      detail: 'Sent or viewed — chase or open pipeline',
+      detail: 'Sent or viewed. Chase or open the pipeline.',
       href: '/proposals?status=SENT',
       cta: 'Open proposals',
     });
@@ -185,7 +185,7 @@ export async function buildMorningBrief(
   if (stats.pendingForms)
     parts.push(`${stats.pendingForms} form${stats.pendingForms === 1 ? '' : 's'} waiting`);
   if (stats.unsignedProposals) parts.push(`${stats.unsignedProposals} unsigned`);
-  if (!parts.length) parts.push('inbox is calm — good time to win work');
+  if (!parts.length) parts.push('inbox is calm, a good time to win work');
 
   return {
     generatedAt: now.toISOString(),

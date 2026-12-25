@@ -125,7 +125,7 @@ export default function ServicesStep() {
             Selected ({selectedServices.length})
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-300 dark:text-slate-300">
-            Tap a billing period per service — the price converts to match the new cadence.
+            Tap a billing period per service - the price converts to match the new cadence.
           </p>
 
           {selectedServices.length === 0 ? (

@@ -22,7 +22,7 @@ async function copyText(label: string, text: string) {
     await navigator.clipboard.writeText(text);
     toast.success(`${label} copied`);
   } catch {
-    toast.error('Could not copy — select the text manually');
+    toast.error('Could not copy - select the text manually');
   }
 }
 
@@ -156,7 +156,7 @@ export default function ValuePackaging() {
               </p>
               <p className="mt-1 text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                 {comparison.engagePerClient == null
-                  ? '—'
+                  ? ' - '
                   : `£${comparison.engagePerClient.toFixed(2)}`}
               </p>
               <p className="text-xs text-slate-500">
@@ -172,7 +172,7 @@ export default function ValuePackaging() {
       <section>
         <p className="metal-kicker">The ladder</p>
         <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-white">
-          £49 · £99 · £249 — not £9 times the book
+          £49 · £99 · £249 - not £9 times the book
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
           {ENGAGE_TIERS.map((tier) => {
@@ -229,7 +229,7 @@ export default function ValuePackaging() {
             <ul className="mt-2 space-y-2 text-sm text-slate-600 dark:text-slate-300">
               <li className="flex gap-2">
                 <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
-                Users are included in the pack — we do not meter the team.
+                Users are included in the pack - we do not meter the team.
               </li>
               <li className="flex gap-2">
                 <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -238,7 +238,7 @@ export default function ValuePackaging() {
               <li className="flex gap-2">
                 <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
                 Founding Practice: Professional at {formatGbp(FOUNDING_PROFESSIONAL_MONTHLY)}/mo for
-                12 months, first 20 firms — a launch offer, not a new unit price.
+                12 months, first 20 firms - a launch offer, not a new unit price.
               </li>
             </ul>
           </div>

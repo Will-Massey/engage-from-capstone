@@ -77,7 +77,7 @@ const ClientDetail = () => {
         toast.error(d?.message || 'AccountFlow mesh unavailable');
       }
     } catch (e: any) {
-      toast.error(e?.message || 'AccountFlow handoff failed');
+      toast.error(e?.message || 'AccountFlow handoff could not complete');
     } finally {
       setAfBusy(false);
     }
@@ -287,7 +287,7 @@ const ClientDetail = () => {
       frontendOrigin: window.location.origin,
     })) as any;
     if (!response.success || !response.data?.portalUrl) {
-      toast.error('Failed to generate portal link');
+      toast.error('Could not generate portal link');
       return null;
     }
     await refreshPortalOs();
@@ -306,7 +306,7 @@ const ClientDetail = () => {
         toast.error('Copy manually: ' + portalUrl, { duration: 10000 });
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to generate portal link');
+      toast.error(err?.message || 'Could not generate portal link');
     } finally {
       setPortalLinkBusy(false);
     }
@@ -319,7 +319,7 @@ const ClientDetail = () => {
       if (!portalUrl) return;
       window.open(portalUrl, '_blank', 'noopener,noreferrer');
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to open portal');
+      toast.error(err?.message || 'Could not open portal');
     } finally {
       setPortalLinkBusy(false);
     }
@@ -449,7 +449,7 @@ const ClientDetail = () => {
           </div>
         </div>
       )}
-      {/* Header — back link + breadcrumbs come from the global page header */}
+      {/* Header - back link + breadcrumbs come from the global page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center">
           <div className="p-3 bg-primary-100 rounded-lg">
@@ -500,7 +500,7 @@ const ClientDetail = () => {
             onClick={() => void handleCopyPortalLink()}
             disabled={portalLinkBusy}
             className="btn-secondary"
-            title="Copy client portal link — documents, forms, proposals"
+            title="Copy client portal link - documents, forms, proposals"
           >
             <DocumentTextIcon className="h-4 w-4 mr-2" />
             {portalLinkBusy ? 'Portal…' : 'Copy portal link'}
@@ -524,11 +524,13 @@ const ClientDetail = () => {
 
       {/* MTD ITSA Alert */}
       {client.mtditsaEligible && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start">
-          <ClockIcon className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start dark:bg-[color-mix(in_oklch,var(--neu-surface)_82%,oklch(0.42_0.08_250))] dark:border-slate-600">
+          <ClockIcon className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0 dark:text-sky-300" />
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-blue-800">MTD ITSA Compliance Required</h3>
-            <p className="mt-1 text-sm text-blue-700">
+            <h3 className="text-sm font-medium text-blue-800 dark:text-slate-50">
+              MTD ITSA Compliance Required
+            </h3>
+            <p className="mt-1 text-sm text-blue-700 dark:text-slate-200">
               This client has an estimated income of £{client.mtditsaIncome?.toLocaleString()}
               and must comply with Making Tax Digital for Income Tax Self Assessment.
             </p>
@@ -818,7 +820,7 @@ const ClientDetail = () => {
                 Text client
                 {!smsConfigured && (
                   <span className="ml-2 text-xs font-normal text-amber-700">
-                    (Twilio not configured — saves draft)
+                    (Twilio not configured - saves draft)
                   </span>
                 )}
               </h3>
@@ -830,7 +832,7 @@ const ClientDetail = () => {
                   {
                     id: 'records',
                     label: 'Records chase',
-                    text: `Hi${client.contactName ? ` ${String(client.contactName).split(' ')[0]}` : ''}, just a quick reminder we still need your records pack for ${client.name}. Upload via your portal when you can — thanks.`,
+                    text: `Hi${client.contactName ? ` ${String(client.contactName).split(' ')[0]}` : ''}, just a quick reminder we still need your records pack for ${client.name}. Upload via your portal when you can - thanks.`,
                   },
                   {
                     id: 'appt',
@@ -1239,7 +1241,7 @@ const ClientDetail = () => {
             <DocumentRequestList
               requests={docRequests}
               onChanged={() => void refreshDocRequests()}
-              emptyText="No document requests yet — use “Request documents” to ask this client for what you need."
+              emptyText="No document requests yet - use “Request documents” to ask this client for what you need."
             />
           </div>
 
@@ -1606,7 +1608,7 @@ function LifecyclePanel({ client, onRefresh }: { client: any; onRefresh: () => v
         const res = await apiClient.getClientTouchpoints(client.id);
         setUpcoming((res as any).data || []);
       } catch {
-        /* touchpoints are optional — ignore */
+        /* touchpoints are optional - ignore */
       }
     })();
   }, [client.id]);
@@ -1616,20 +1618,20 @@ function LifecyclePanel({ client, onRefresh }: { client: any; onRefresh: () => v
     try {
       if (action === 'aml') {
         await apiClient.markAmlComplete(client.id);
-        toast.success('AML complete — engagement letter queued for approval');
+        toast.success('AML complete - engagement letter queued for approval');
       } else if (action === 'engagement') {
         await apiClient.markEngagementLetterSigned(client.id);
-        toast.success('Engagement letter signed — information request sequence started');
+        toast.success('Engagement letter signed - information request sequence started');
       } else if (action === 'info') {
         await apiClient.markInfoReceived(client.id);
-        toast.success('Information received — workflow advancing');
+        toast.success('Information received - workflow advancing');
       } else if (action === 'deadlines') {
         await apiClient.scheduleDeadlineReminders(client.id);
         toast.success('Deadline reminders queued');
       }
       onRefresh();
     } catch (e) {
-      toast.error('Action failed');
+      toast.error('Action could not complete');
     } finally {
       setBusy(null);
     }
@@ -1659,12 +1661,12 @@ function LifecyclePanel({ client, onRefresh }: { client: any; onRefresh: () => v
   );
 
   const guidance: Record<string, string> = {
-    PROSPECT: 'No signed proposal yet — send a quotation when you are ready to engage this client.',
+    PROSPECT: 'No signed proposal yet - send a quotation when you are ready to engage this client.',
     PROPOSAL_ACCEPTED: 'Welcome sent. Next: complete AML verification to unlock engagement letter.',
     AML_PENDING: client.amlSubmittedAt
-      ? 'Client submitted AML details — review in client record, then mark complete when verified.'
+      ? 'Client submitted AML details - review in client record, then mark complete when verified.'
       : 'AML email sent with secure form link. Chase if needed, then mark complete when verified.',
-    AML_COMPLETE: 'Engagement letter is queued — approve and send in Settings → Automation.',
+    AML_COMPLETE: 'Engagement letter is queued - approve and send in Settings → Automation.',
     ENGAGEMENT_LETTER_SENT:
       'Engagement letter sent (PDF attached). Mark signed once the client has returned it.',
     ENGAGEMENT_LETTER_SIGNED:
@@ -1821,7 +1823,7 @@ function LifecyclePanel({ client, onRefresh }: { client: any; onRefresh: () => v
               );
               onRefresh();
             } catch {
-              toast.error('Update failed');
+              toast.error('Update could not complete');
             }
           }}
           className="btn-secondary text-sm"
@@ -1839,7 +1841,7 @@ function LifecyclePanel({ client, onRefresh }: { client: any; onRefresh: () => v
               toast.success('Marketing consent updated');
               onRefresh();
             } catch {
-              toast.error('Failed');
+              toast.error('Could not update marketing consent');
             }
           }}
           className="btn-secondary text-sm"

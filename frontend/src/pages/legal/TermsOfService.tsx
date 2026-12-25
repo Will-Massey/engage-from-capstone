@@ -99,7 +99,7 @@ export default function TermsOfService() {
         <p>
           You are solely responsible for the accuracy, legality, and professional suitability of
           proposals, engagement letters, fee disclosures, and client communications sent using
-          Engage. Clara and other automation features provide drafts and suggestions only — you must
+          Engage. Clara and other automation features provide drafts and suggestions only - you must
           review and approve all client-facing material before sending.
         </p>
       </section>

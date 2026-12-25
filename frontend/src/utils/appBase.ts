@@ -1,4 +1,4 @@
-/** App base path — `/engage` in production, `/` locally. */
+/** App base path - `/engage` in production, `/` locally. */
 export const APP_BASENAME = (import.meta.env.VITE_APP_BASE || '/').replace(/\/$/, '') || '';
 
 /** Strip APP_BASENAME from a full browser pathname (e.g. `/engage/login` → `/login`). */

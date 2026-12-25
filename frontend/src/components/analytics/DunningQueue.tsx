@@ -38,7 +38,7 @@ export default function DunningQueue() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  // Recording money collected outside Engage — most practices do not use Connect.
+  // Recording money collected outside Engage - most practices do not use Connect.
   const [recordFor, setRecordFor] = useState<DunningItem | null>(null);
   const [method, setMethod] = useState('BANK_TRANSFER');
   const [reference, setReference] = useState('');
@@ -72,7 +72,7 @@ export default function DunningQueue() {
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
       else setMsg('No portal URL returned');
     } catch (e: any) {
-      setMsg(e?.response?.data?.error?.message || e.message || 'Portal failed');
+      setMsg(e?.response?.data?.error?.message || e.message || 'Portal could not complete');
     } finally {
       setBusyId(null);
     }
@@ -91,7 +91,7 @@ export default function DunningQueue() {
       if (data?.portalUrl) window.open(data.portalUrl, '_blank', 'noopener,noreferrer');
       await load();
     } catch (e: any) {
-      setMsg(e?.response?.data?.error?.message || e.message || 'Retry failed');
+      setMsg(e?.response?.data?.error?.message || e.message || 'Retry could not complete');
     } finally {
       setBusyId(null);
     }
@@ -166,8 +166,8 @@ export default function DunningQueue() {
         )}
         {!items.length && (
           <p className="mt-3 text-sm text-slate-500">
-            No failed recurring payments or unpaid accepted proposals. When clients pay late, Retry
-            and Portal actions appear here.
+            No recurring payments needing attention or unpaid accepted proposals. When clients pay
+            late, Retry and Portal actions appear here.
           </p>
         )}
         <ul className="mt-3 divide-y divide-slate-200/60 dark:divide-slate-700/50">
@@ -179,7 +179,7 @@ export default function DunningQueue() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <StatusChip tone={item.kind === 'recurring_failed' ? 'danger' : 'warning'}>
-                    {item.kind === 'recurring_failed' ? 'Failed' : 'Unpaid'}
+                    {item.kind === 'recurring_failed' ? 'Needs attention' : 'Unpaid'}
                   </StatusChip>
                   {item.clientId ? (
                     <Link

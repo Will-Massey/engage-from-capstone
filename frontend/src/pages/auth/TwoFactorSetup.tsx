@@ -44,7 +44,7 @@ export const TwoFactorSetup: React.FC = () => {
           setStep('scan');
         }
       } catch (error: any) {
-        toast.error(error.response?.data?.error?.message || 'Failed to start 2FA setup');
+        toast.error(error.response?.data?.error?.message || 'Could not start 2FA setup');
         navigate('/settings?tab=profile');
       } finally {
         setIsLoading(false);
@@ -170,7 +170,7 @@ export const TwoFactorSetup: React.FC = () => {
             </div>
 
             <Button onClick={() => setStep('verify')} className="w-full">
-              I&apos;ve saved my backup codes — continue
+              I&apos;ve saved my backup codes - continue
             </Button>
           </div>
         )}

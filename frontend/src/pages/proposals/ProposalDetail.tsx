@@ -1,5 +1,5 @@
 /**
- * ProposalDetail — thin shell around the ProposalDetailProvider.
+ * ProposalDetail - thin shell around the ProposalDetailProvider.
  *
  * All state, effects, handlers, and derived values live in
  * proposalDetail/ProposalDetailContext.tsx; the page layout is composed from

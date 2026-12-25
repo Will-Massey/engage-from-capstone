@@ -1,5 +1,5 @@
 /**
- * DetailHeader — status banners (rescinded / archived / lost), back link, title
+ * DetailHeader - status banners (rescinded / archived / lost), back link, title
  * with status + approval badges, and the actions toolbar. JSX verbatim from the
  * ProposalDetail monolith; all state and handlers come from useProposalDetail().
  */
@@ -113,7 +113,7 @@ export default function DetailHeader() {
           <div className="flex items-start gap-2 text-sm text-amber-900 dark:text-amber-100">
             <ArchiveBoxIcon className="h-5 w-5 shrink-0 mt-0.5" />
             <span>
-              This quotation was rescinded — your client cannot sign it. Edit the proposal, then
+              This quotation was rescinded - your client cannot sign it. Edit the proposal, then
               send again when you are ready.
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function DetailHeader() {
             <span>
               {proposal.supersededById
                 ? 'This signed proposal was archived when a renewal quotation was created.'
-                : 'This proposal is archived — it keeps its records but is out of your active pipeline.'}
+                : 'This proposal is archived - it keeps its records but is out of your active pipeline.'}
               {proposal.supersededById && (
                 <>
                   {' '}
@@ -159,7 +159,7 @@ export default function DetailHeader() {
               {proposal.declineReason && (
                 <>
                   {' '}
-                  —{' '}
+                  -{' '}
                   {DECLINE_REASON_LABELS[proposal.declineReason as DeclineReason] ||
                     proposal.declineReason}
                 </>
@@ -170,7 +170,7 @@ export default function DetailHeader() {
         </div>
       )}
 
-      {/* Header — back link + breadcrumbs come from the global page header */}
+      {/* Header - back link + breadcrumbs come from the global page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center space-x-3">
@@ -234,7 +234,7 @@ export default function DetailHeader() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Utility actions — quiet, secondary weight */}
+          {/* Utility actions - quiet, secondary weight */}
           <button onClick={downloadPDF} className="btn-secondary" title="Download PDF">
             <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
             PDF
@@ -259,7 +259,7 @@ export default function DetailHeader() {
               onClick={handleCopyPortalLink}
               disabled={copyingPortalLink}
               className="btn-secondary"
-              title="Copy client portal link — shows all their proposals"
+              title="Copy client portal link - shows all their proposals"
             >
               <BuildingOfficeIcon className="h-4 w-4 mr-2" />
               {copyingPortalLink ? 'Creating…' : 'Copy portal link'}
@@ -279,7 +279,7 @@ export default function DetailHeader() {
             </button>
           )}
 
-          {/* Primary action — the ink button leads the flow */}
+          {/* Primary action - the ink button leads the flow */}
           {canSubmitForApproval && (
             <button
               type="button"
@@ -346,7 +346,7 @@ export default function DetailHeader() {
             </button>
           )}
 
-          {/* Destructive actions — grouped behind an overflow menu, quiet danger */}
+          {/* Destructive actions - grouped behind an overflow menu, quiet danger */}
           {hasDangerActions && (
             <div className="relative" ref={moreMenuRef}>
               <button

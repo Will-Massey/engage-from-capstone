@@ -38,7 +38,7 @@ interface AutoFitBannerProps {
   onAcceptAll: () => void;
   onAcceptSection: (section: SectionKey) => void;
   onDismiss: () => void;
-  /** W2.8 — per-service Accept / Tweak / Reject (optional; enables line-item cards) */
+  /** W2.8 - per-service Accept / Tweak / Reject (optional; enables line-item cards) */
   onAcceptService?: (service: AutoFitServiceSuggestion) => void;
   onTweakService?: (
     service: AutoFitServiceSuggestion,
@@ -175,7 +175,7 @@ export default function AutoFitBanner({
           <ul className="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
             {result.services.map((s) => (
               <li key={s.serviceId}>
-                <strong>{s.name}</strong> — £{s.displayPrice.toLocaleString('en-GB')} (
+                <strong>{s.name}</strong> - £{s.displayPrice.toLocaleString('en-GB')} (
                 {s.billingFrequency.replace(/_/g, ' ').toLowerCase()})
                 <span className="block text-slate-500">{s.rationale}</span>
               </li>
@@ -222,7 +222,7 @@ export default function AutoFitBanner({
                 : `${AI_COPILOT.name} suggested a starter proposal`}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Review each section before applying — nothing is overwritten without your approval.
+              Review each section before applying - nothing is overwritten without your approval.
             </p>
           </div>
         </div>

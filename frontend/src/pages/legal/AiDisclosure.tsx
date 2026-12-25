@@ -73,7 +73,7 @@ export default function AiDisclosure() {
           5. Accuracy and limitations
         </h2>
         <p>
-          AI models can produce plausible but incorrect text — including wrong fee figures, outdated
+          AI models can produce plausible but incorrect text - including wrong fee figures, outdated
           regulatory references, or inappropriate tone. Always verify services, VAT treatment, MTD
           ITSA statements, and engagement terms against your own templates and professional
           judgement.

@@ -17,7 +17,7 @@ type Props = {
 };
 
 /**
- * Single-hop paths from Home — the daily practice loop.
+ * Single-hop paths from Home - the daily practice loop.
  * Path simplification: Jobs → Inbox → New proposal → Clients.
  */
 export default function PracticeDayRail({

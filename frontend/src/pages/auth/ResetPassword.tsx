@@ -103,7 +103,7 @@ export const ResetPassword: React.FC = () => {
         navigate('/login');
       }, 3000);
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to reset password');
+      toast.error(error.response?.data?.error?.message || 'Could not reset password');
     } finally {
       setIsLoading(false);
     }

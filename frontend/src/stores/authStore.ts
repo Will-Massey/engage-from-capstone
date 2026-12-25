@@ -10,7 +10,7 @@ export type Tenant = AuthTenant;
 interface AuthState {
   user: User | null;
   tenant: Tenant | null;
-  /** In-memory only — never persisted (httpOnly cookies are primary auth) */
+  /** In-memory only - never persisted (httpOnly cookies are primary auth) */
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;

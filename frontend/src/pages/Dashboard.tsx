@@ -211,7 +211,7 @@ const Dashboard = () => {
         );
         setAttentionClients(needing.slice(0, 8));
       } catch {
-        /* non-critical dashboard widget — ignore */
+        /* non-critical dashboard widget - ignore */
       }
 
       try {
@@ -322,7 +322,7 @@ const Dashboard = () => {
           .slice(0, 8);
         setRenewalProposals(expiring);
       } catch {
-        /* non-critical dashboard widget — ignore */
+        /* non-critical dashboard widget - ignore */
       }
     } catch (error) {
       // Error handled by UI - will use default empty data
@@ -427,7 +427,7 @@ const Dashboard = () => {
         }}
       />
 
-      {/* Welcome — quiet chrome; primary paths live in the day rail */}
+      {/* Welcome - quiet chrome; primary paths live in the day rail */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700/80 dark:text-emerald-400/90">
@@ -443,23 +443,31 @@ const Dashboard = () => {
             , {user?.firstName}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Delivery, inbox, and wins — one home screen.
+            Proposals, engagement letters and onboarding for your practice today.
           </p>
         </div>
         <label className="sr-only" htmlFor="dash-range">
           Analytics date range
         </label>
-        <select
-          id="dash-range"
-          value={dateRange}
-          onChange={(e) => setDateRange(e.target.value)}
-          className="input-field w-full sm:w-40 text-sm"
-        >
-          <option value="7days">Last 7 days</option>
-          <option value="30days">Last 30 days</option>
-          <option value="90days">Last 90 days</option>
-          <option value="year">This year</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            id="dash-range"
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            className="input-field w-full sm:w-40 text-sm"
+          >
+            <option value="7days">Last 7 days</option>
+            <option value="30days">Last 30 days</option>
+            <option value="90days">Last 90 days</option>
+            <option value="year">This year</option>
+          </select>
+          <Link to="/clients/new" className="btn-secondary text-sm">
+            New client
+          </Link>
+          <Link to="/proposals/new" className="btn-primary text-sm">
+            Create proposal
+          </Link>
+        </div>
       </div>
 
       <PracticeDayRail
@@ -724,7 +732,7 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Renewal pipeline — proposals expiring soon */}
+      {/* Renewal pipeline - proposals expiring soon */}
       {renewalProposals.length > 0 && (
         <div className="glass-tile p-6 border border-blue-200 dark:border-blue-900/50">
           <div className="flex items-center justify-between mb-4">

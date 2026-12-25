@@ -24,7 +24,7 @@ type MeshSettings = {
 };
 
 // GET /integrations/hub also returns `xero` and `quickbooks` status blocks, kept
-// on the backend for the frozen mobile snapshot's old ConnBadge — but nothing in
+// on the backend for the frozen mobile snapshot's old ConnBadge - but nothing in
 // this page reads them: XeroConnect and QuickBooksConnect below own their own
 // status via /xero/status and /quickbooks/status.
 type HubData = {
@@ -72,7 +72,7 @@ export default function IntegrationsHub() {
         setSsoEnabled(s.ssoEnabled !== false);
       }
     } catch (e: any) {
-      setError(e?.message || 'Failed to load integrations hub');
+      setError(e?.message || 'Could not load integrations hub');
     }
   };
 
@@ -88,7 +88,7 @@ export default function IntegrationsHub() {
       setBatchMsg(res?.message || res?.data?.message || 'Batch complete');
       await load();
     } catch (e: any) {
-      setBatchMsg(e?.response?.data?.error?.message || e.message || 'Batch failed');
+      setBatchMsg(e?.response?.data?.error?.message || e.message || 'Batch could not complete');
     } finally {
       setBusy(false);
     }
@@ -111,7 +111,7 @@ export default function IntegrationsHub() {
       setApiKey('');
       await load();
     } catch (e: any) {
-      setSaveMsg(e?.response?.data?.error?.message || e.message || 'Save failed');
+      setSaveMsg(e?.response?.data?.error?.message || e.message || 'Save could not complete');
     } finally {
       setBusy(false);
     }
@@ -123,10 +123,10 @@ export default function IntegrationsHub() {
     try {
       const res = (await apiClient.post('/integrations/accountflow/connection/test', {})) as any;
       const d = res?.data ?? res;
-      setSaveMsg(d?.message || (d?.ok ? 'Ping OK' : 'Ping failed'));
+      setSaveMsg(d?.message || (d?.ok ? 'Ping OK' : 'Ping could not complete'));
       await load();
     } catch (e: any) {
-      setSaveMsg(e?.response?.data?.data?.message || e?.message || 'Test failed');
+      setSaveMsg(e?.response?.data?.data?.message || e?.message || 'Test could not complete');
     } finally {
       setBusy(false);
     }
@@ -148,7 +148,7 @@ export default function IntegrationsHub() {
             Connect Engage to the rest of your practice: your Microsoft 365 or Google mailbox, your
             own AI tools over MCP, AccountFlow (Capstone Tandem) for auto-handoff and SSO, Xero and
             QuickBooks Online for client sync, and outbound webhooks for Zapier, Make, or your
-            practice management tool. TaxCalc is not an Engage integration — we stay independent of
+            practice management tool. TaxCalc is not an Engage integration - we stay independent of
             it.
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function IntegrationsHub() {
         </div>
       )}
 
-      {/* Connect your mailbox — the most-wanted connection */}
+      {/* Connect your mailbox - the most-wanted connection */}
       <section className="metal-tile p-6 space-y-4">
         <span className="metal-specular" aria-hidden />
         <div className="relative z-[1] space-y-4">
@@ -310,8 +310,8 @@ export default function IntegrationsHub() {
           {batchMsg && <p className="text-sm text-emerald-800">{batchMsg}</p>}
           {settings?.lastPingAt && (
             <p className="text-xs text-slate-500">
-              Last ping: {new Date(settings.lastPingAt).toLocaleString()} —{' '}
-              {settings.lastPingOk ? 'OK' : 'failed'}
+              Last ping: {new Date(settings.lastPingAt).toLocaleString()} -{' '}
+              {settings.lastPingOk ? 'OK' : 'needs attention'}
               {settings.lastPingMessage ? ` (${settings.lastPingMessage})` : ''}
             </p>
           )}
@@ -321,7 +321,7 @@ export default function IntegrationsHub() {
         </div>
       </section>
 
-      {/* Accounting ledgers — the real connect/disconnect/import flow lives here,
+      {/* Accounting ledgers - the real connect/disconnect/import flow lives here,
           not behind a link. These widgets own their own status and OAuth params. */}
       <section className="metal-tile p-6 space-y-4" data-testid="xero-integration">
         <span className="metal-specular" aria-hidden />

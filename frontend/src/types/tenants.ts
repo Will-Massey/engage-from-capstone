@@ -1,4 +1,4 @@
-/** Tenant signup, settings, and onboarding API types — aligned with backend Zod schemas. */
+/** Tenant signup, settings, and onboarding API types - aligned with backend Zod schemas. */
 
 export type ProfessionalBody =
   | 'ACCA'
@@ -150,7 +150,7 @@ export interface CreateTenantRecord {
 }
 
 export interface CreateTenantResponse {
-  /** Always true now — signup requires email verification before first sign-in */
+  /** Always true now - signup requires email verification before first sign-in */
   requiresVerification?: boolean;
   email?: string;
   /** Legacy authenticated-signup fields (no longer returned) */
@@ -176,7 +176,7 @@ export interface OnboardingStatus {
   steps: OnboardingStep[];
 }
 
-/** Clara autopilot (R5.1) — agentic drafting config, default OFF */
+/** Clara autopilot (R5.1) - agentic drafting config, default OFF */
 export interface TenantClaraSettings {
   agenticDraftingEnabled?: boolean;
   draftRegulatoryFamilies?: string[];
@@ -214,7 +214,7 @@ export interface TenantSettingsRecord {
   defaultCurrency?: string;
 }
 
-/** PUT /tenants/settings body — matches backend update schema plus frontend-only keys */
+/** PUT /tenants/settings body - matches backend update schema plus frontend-only keys */
 export interface UpdateTenantSettingsPayload {
   vat?: TenantVatSettings;
   branding?: TenantBrandingSettings;

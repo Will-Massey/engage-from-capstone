@@ -146,7 +146,7 @@ const Proposals = () => {
       toast.success('PDF downloaded');
     } catch (error) {
       toast.dismiss();
-      toast.error('Failed to download PDF');
+      toast.error('Could not download PDF');
     }
   };
 
@@ -171,7 +171,7 @@ const Proposals = () => {
         error?.response?.data?.error?.message ||
         error?.response?.data?.message ||
         error?.message ||
-        'Failed to send proposal';
+        'Could not send proposal';
       toast.error(message);
     }
   };
@@ -194,7 +194,7 @@ const Proposals = () => {
         loadProposals();
       }
     } catch (error) {
-      toast.error('Failed to generate share link');
+      toast.error('Could not generate share link');
     }
   };
 
@@ -209,7 +209,7 @@ const Proposals = () => {
         loadProposals();
       }
     } catch (error) {
-      toast.error('Failed to duplicate proposal');
+      toast.error('Could not duplicate proposal');
     }
   };
 
@@ -241,7 +241,7 @@ const Proposals = () => {
         loadProposals();
       }
     } catch (error) {
-      toast.error('Failed to create renewal');
+      toast.error('Could not create renewal');
     }
   };
 
@@ -361,14 +361,13 @@ const Proposals = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 -mt-2">
-        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+        <div className="neu-pressed neu-concave inline-flex rounded-full p-1">
           <button
             type="button"
             onClick={() => setView('list')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium ${
-              viewMode === 'list'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300'
+            aria-pressed={viewMode === 'list'}
+            className={`neu-filter-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium ${
+              viewMode === 'list' ? 'neu-state-cap' : 'text-slate-600 dark:text-slate-300'
             }`}
             title="List view"
           >
@@ -378,10 +377,9 @@ const Proposals = () => {
           <button
             type="button"
             onClick={() => setView('board')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium ${
-              viewMode === 'board'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300'
+            aria-pressed={viewMode === 'board'}
+            className={`neu-filter-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium ${
+              viewMode === 'board' ? 'neu-state-cap' : 'text-slate-600 dark:text-slate-300'
             }`}
             title="Sales board"
           >
@@ -880,18 +878,18 @@ const Proposals = () => {
                                   if (daysUntil === null) return null;
                                   if (daysUntil <= 0)
                                     return (
-                                      <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
+                                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-200">
                                         Renewal overdue
                                       </span>
                                     );
                                   if (daysUntil <= 30)
                                     return (
-                                      <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-700">
+                                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950/45 dark:text-amber-100">
                                         Renews in {daysUntil} days
                                       </span>
                                     );
                                   return (
-                                    <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-700">
+                                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/45 dark:text-emerald-100 dark:ring-1 dark:ring-emerald-400/30">
                                       Renews in {daysUntil} days
                                     </span>
                                   );

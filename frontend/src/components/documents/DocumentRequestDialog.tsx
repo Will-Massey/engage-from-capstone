@@ -85,10 +85,10 @@ export default function DocumentRequestDialog({
           toast.success(`Request emailed to ${clientName}.`);
         } else if (send && !res.data?.emailSent) {
           toast.error(
-            `Request saved but the email failed${res.data?.emailError ? `: ${res.data.emailError}` : ''}. Use Resend once fixed.`
+            `Request saved but the email was not sent${res.data?.emailError ? `: ${res.data.emailError}` : ''}. Use Resend once fixed.`
           );
         } else {
-          toast.success('Request saved as draft — resend when ready.');
+          toast.success('Request saved as draft - resend when ready.');
         }
         onCreated?.();
         onClose();

@@ -190,7 +190,7 @@ test.describe('Electronic Signature', () => {
     await expect(publicPage.locator('text=Proposal accepted successfully')).toBeVisible();
     // Post-sign banner: "All done — thank you!" or "Proposal signed — payment still pending"
     await expect(
-      publicPage.getByText(/All done — thank you!|Proposal signed/).first()
+      publicPage.getByText(/All done - thank you!|Proposal signed/).first()
     ).toBeVisible();
 
     await page.goto(`/proposals/${proposal.id}`);

@@ -47,7 +47,7 @@ const providerConfig = {
 
 const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
   // Disconnect is authorize('ADMIN','PARTNER','MANAGER') on the backend
-  // (email.ts /auth/:provider/disconnect) — mirror it here so a SENIOR sees
+  // (email.ts /auth/:provider/disconnect) - mirror it here so a SENIOR sees
   // the connected status without a button that 403s.
   const canManage = isApprover(useAuthStore((s) => s.user?.role));
   const [status, setStatus] = useState<OAuthStatus | null>(null);
@@ -56,7 +56,7 @@ const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
 
   const config = providerConfig[provider];
 
-  // onConnected fires on an actual connection event only — calling it from the
+  // onConnected fires on an actual connection event only - calling it from the
   // mount-time status check gave every already-connected practice a phantom
   // "connected" toast on each page load.
   useEffect(() => {
@@ -76,7 +76,7 @@ const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
     checkStatus();
   }, [provider]);
 
-  // Check for OAuth callback (server exchanges code — frontend only sees success flag)
+  // Check for OAuth callback (server exchanges code - frontend only sees success flag)
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const oauth = urlParams.get('oauth');
@@ -84,18 +84,18 @@ const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
     const error = urlParams.get('error');
 
     // Xero and QuickBooks land on the same pages with the same query params, so
-    // only claim a callback that names this mailbox provider — except
+    // only claim a callback that names this mailbox provider - except
     // 'invalid_provider', the one mailbox error the backend can't attach a
     // provider to (the :provider route param itself was invalid).
     if (error && (urlProvider === provider || (!urlProvider && error === 'invalid_provider'))) {
-      toast.error(`OAuth failed: ${error}`);
+      toast.error(`OAuth did not complete: ${error}`);
       window.history.replaceState({}, document.title, window.location.pathname);
       return;
     }
 
     if (oauth === 'success' && urlProvider === provider) {
       setStatus({ isConnected: true, provider });
-      // onConnected owns the success toast — MailboxConnect's callback fires
+      // onConnected owns the success toast - MailboxConnect's callback fires
       // one with the mailbox's friendly label; firing another here duplicated it.
       onConnected();
       // Drop the oauth params, keep the page we're on. There has never been a
@@ -114,10 +114,10 @@ const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
       if (response.success && response.data.url) {
         window.location.href = response.data.url;
       } else {
-        toast.error('Failed to get OAuth URL');
+        toast.error('Could not get OAuth URL');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to initiate OAuth');
+      toast.error(error.response?.data?.error?.message || 'Could not initiate OAuth');
     } finally {
       setIsConnecting(false);
     }
@@ -131,7 +131,7 @@ const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
         setStatus({ isConnected: false, provider });
       }
     } catch (error: any) {
-      toast.error('Failed to disconnect');
+      toast.error('Could not disconnect');
     }
   };
 

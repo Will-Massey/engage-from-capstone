@@ -32,7 +32,7 @@ export function isServiceLineAlreadySelected(
   return selectedServices.some((line) => line.templateId === templateId);
 }
 
-/** Pure builder for add-service — mirrors ProposalBuilderContext.addServiceWithCadence */
+/** Pure builder for add-service - mirrors ProposalBuilderContext.addServiceWithCadence */
 export function buildSelectedServiceLine(
   service: Service,
   opts: {
@@ -117,7 +117,7 @@ export function applyCatalogueFormulasToLines(
 
 /**
  * Derive a one-off catch-up fee line from a recurring line: months-behind ×
- * the line's monthly equivalent, due today. Pure — the result is an ordinary
+ * the line's monthly equivalent, due today. Pure - the result is an ordinary
  * ONE_TIME line, so money, PDF, e-sign, and Stripe treat it like any one-off.
  */
 export function buildCatchUpLine(
@@ -185,7 +185,7 @@ export function buildCatchUpLine(
   return {
     ...source,
     id: newSelectedLineId(),
-    name: `Catch-up — ${source.name} (${monthsLabel})`,
+    name: `Catch-up - ${source.name} (${monthsLabel})`,
     description: `One-off catch-up bringing ${monthsLabel} of ${source.name} up to date before the ongoing service begins.`,
     quantity: 1,
     discountPercent,
@@ -220,7 +220,7 @@ export function collectProposalValidationErrors(input: ProposalValidationInput):
   const missingCatalogue = input.selectedServices.filter((s) => !s.templateId);
   if (missingCatalogue.length > 0) {
     errors.push(
-      `${missingCatalogue.length} service line(s) are not linked to your catalogue — remove and re-add them`
+      `${missingCatalogue.length} service line(s) are not linked to your catalogue - remove and re-add them`
     );
   }
 
@@ -231,7 +231,7 @@ export function collectProposalValidationErrors(input: ProposalValidationInput):
     errors.push('The valid until date must be on or after the quote date.');
   }
   if (input.coverLetter.trim().length > 0 && input.coverLetter.trim().length < 80) {
-    errors.push('Proposal letter is very short — regenerate with Clara or expand it');
+    errors.push('Proposal letter is very short - regenerate with Clara or expand it');
   }
   if (!input.coverLetter.trim()) {
     errors.push('Generate the client proposal letter before saving');
