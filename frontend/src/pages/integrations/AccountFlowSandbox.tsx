@@ -100,7 +100,9 @@ export default function AccountFlowSandbox() {
       setState({ clients: stateData.clients || [], work: stateData.work || [] });
       alert(res?.message || `Linked ${d?.linked ?? 0} jobs (${d?.mode || 'mock'})`);
     } catch (e: any) {
-      setError(e?.response?.data?.error?.message || e?.message || 'Batch handoff could not complete');
+      setError(
+        e?.response?.data?.error?.message || e?.message || 'Batch handoff could not complete'
+      );
     } finally {
       setBusy(false);
     }

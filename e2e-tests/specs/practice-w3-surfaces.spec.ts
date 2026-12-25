@@ -88,7 +88,7 @@ test.describe('Practice W3 — money, Clara, automations, workload', () => {
     await page.goto('/trust');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /trust & uk residency/i })).toBeVisible();
-    await expect(page.getByText(/cyber essentials — prep map/i)).toBeVisible();
+    await expect(page.getByText(/cyber essentials - prep map/i)).toBeVisible();
   });
 
   test('job detail can open and shows tasks section', async ({ page }) => {

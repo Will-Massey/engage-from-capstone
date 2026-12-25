@@ -159,7 +159,7 @@ export default function DetailHeader() {
               {proposal.declineReason && (
                 <>
                   {' '}
-                   - {' '}
+                  -{' '}
                   {DECLINE_REASON_LABELS[proposal.declineReason as DeclineReason] ||
                     proposal.declineReason}
                 </>

@@ -226,7 +226,7 @@ export default function ClientStep() {
             <p className="text-xs text-slate-500">Loading templates…</p>
           ) : proposalTemplates.length === 0 ? (
             <p className="text-xs text-slate-500">
-              No saved templates yet  - {' '}
+              No saved templates yet -{' '}
               <Link
                 to="/templates"
                 className="text-emerald-700 dark:text-emerald-400 hover:underline"

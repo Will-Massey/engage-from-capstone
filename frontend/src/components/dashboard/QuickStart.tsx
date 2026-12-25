@@ -15,10 +15,7 @@ const QuickStart = () => {
   const openCommandPalette = useCommandPaletteStore((s) => s.open);
 
   return (
-    <section
-      className="card p-5 sm:p-6"
-      aria-labelledby="quick-start-heading"
-    >
+    <section className="card p-5 sm:p-6" aria-labelledby="quick-start-heading">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">

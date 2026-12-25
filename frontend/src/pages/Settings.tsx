@@ -775,7 +775,7 @@ const Settings = () => {
     }
   };
 
-  // Saves the AI mailbox autoreply block immediately on toggle (no separate Save button)  - 
+  // Saves the AI mailbox autoreply block immediately on toggle (no separate Save button)  -
   // mirrors the automation-schedule opt-in in PracticeAutomations.tsx. Returns whether the
   // save succeeded so the auto-send confirm dialog only closes on success.
   const saveMailAutoReply = async (
@@ -2605,7 +2605,7 @@ const Settings = () => {
                           record-keeping, quarterly updates, and end-of-period statements.
                         </p>
                         <p>
-                          Use the <strong>5-minute proposal wizard</strong> or proposal builder  - 
+                          Use the <strong>5-minute proposal wizard</strong> or proposal builder -
                           Clara will suggest MTD services for eligible clients. You can review and
                           accept each section before it is applied; nothing is overwritten without
                           your approval.
@@ -3582,7 +3582,7 @@ function AutomationTab() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="glass-tile w-full max-w-2xl p-6 rounded-2xl">
             <h3 className="text-lg font-semibold mb-1">
-              Edit template  - {' '}
+              Edit template -{' '}
               {STAGE_LABELS[editing.stage as (typeof LIFECYCLE_STAGES)[number]] || editing.stage}
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">

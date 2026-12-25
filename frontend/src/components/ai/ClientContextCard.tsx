@@ -181,7 +181,9 @@ export default function ClientContextCard({
           toast.error('No Companies House match for this client');
         } else {
           toast.error(
-            e?.response?.data?.error?.message || e.message || 'Companies House lookup could not complete'
+            e?.response?.data?.error?.message ||
+              e.message ||
+              'Companies House lookup could not complete'
           );
         }
       } finally {

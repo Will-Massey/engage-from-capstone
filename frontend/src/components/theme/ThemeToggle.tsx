@@ -5,11 +5,7 @@ const ThemeToggle = () => {
   const { isDark, setTheme } = useThemeStore();
 
   return (
-    <div
-      className="neu-mode-tray neu-pressed neu-concave"
-      role="group"
-      aria-label="Colour mode"
-    >
+    <div className="neu-mode-tray neu-pressed neu-concave" role="group" aria-label="Colour mode">
       <button
         type="button"
         aria-pressed={!isDark}

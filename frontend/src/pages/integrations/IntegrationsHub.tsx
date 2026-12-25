@@ -310,7 +310,7 @@ export default function IntegrationsHub() {
           {batchMsg && <p className="text-sm text-emerald-800">{batchMsg}</p>}
           {settings?.lastPingAt && (
             <p className="text-xs text-slate-500">
-              Last ping: {new Date(settings.lastPingAt).toLocaleString()}  - {' '}
+              Last ping: {new Date(settings.lastPingAt).toLocaleString()} -{' '}
               {settings.lastPingOk ? 'OK' : 'needs attention'}
               {settings.lastPingMessage ? ` (${settings.lastPingMessage})` : ''}
             </p>

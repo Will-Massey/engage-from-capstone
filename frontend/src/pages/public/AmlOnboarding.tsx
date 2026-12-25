@@ -275,7 +275,9 @@ export default function AmlOnboarding() {
         toast.success('Documents uploaded. Thank you.');
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.error?.message || err?.message || 'Submission could not complete');
+      toast.error(
+        err?.response?.data?.error?.message || err?.message || 'Submission could not complete'
+      );
     } finally {
       setSubmitting(false);
     }

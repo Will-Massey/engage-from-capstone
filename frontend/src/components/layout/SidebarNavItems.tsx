@@ -38,26 +38,26 @@ const NavItemLink = ({
       onClick={onNavigate}
       title={item.description}
       className={`group relative flex items-center min-h-[2.5rem] px-3 py-2 text-sm font-medium rounded-xl border transition-colors duration-150 cursor-pointer ${
- active
- ? 'neu-nav-active neu-state-sink text-slate-900 dark:text-slate-100'
- : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border-transparent'
- }`}
+        active
+          ? 'neu-nav-active neu-state-sink text-slate-900 dark:text-slate-100'
+          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border-transparent'
+      }`}
       aria-current={active ? 'page' : undefined}
     >
       <item.icon
         className={`mr-2.5 h-5 w-5 flex-shrink-0 transition-colors ${
- active
- ? 'text-[var(--neon-ink)]'
- : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
- }`}
+          active
+            ? 'text-[var(--neon-ink)]'
+            : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
+        }`}
         aria-hidden
       />
       <span className="truncate flex-1">{item.name}</span>
       {badge != null && badge > 0 && (
         <span
           className={`ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white ${
- item.href === '/jobs' ? 'bg-rose-500' : 'bg-amber-500'
- }`}
+            item.href === '/jobs' ? 'bg-rose-500' : 'bg-amber-500'
+          }`}
           aria-label={`${badge} pending`}
         >
           {badge > 99 ? '99+' : badge}

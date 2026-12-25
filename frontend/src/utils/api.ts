@@ -679,7 +679,7 @@ api.interceptors.response.use(
 // API helper functions
 export const apiClient = {
   // Generic HTTP methods. The response interceptor unwraps to the body, which
-  // for JSON endpoints is always the { success, data, error, meta } envelope  - 
+  // for JSON endpoints is always the { success, data, error, meta } envelope  -
   // pass T to type `data` (defaults to `any` until call sites are migrated).
   get: <T = any>(url: string, config?: AxiosRequestConfig) =>
     api.get(url, config) as Promise<ApiResponse<T>>,
@@ -1430,7 +1430,9 @@ export const apiClient = {
         error?: { message?: string };
         message?: string;
       } | null;
-      throw new Error(err?.error?.message || err?.message || 'Email draft stream could not complete');
+      throw new Error(
+        err?.error?.message || err?.message || 'Email draft stream could not complete'
+      );
     }
     if (!res.body) throw new Error('No stream body');
 

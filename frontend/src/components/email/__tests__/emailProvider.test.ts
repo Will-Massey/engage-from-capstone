@@ -25,7 +25,7 @@ describe('resolveEmailSaveProvider', () => {
 
   // Regression: the first fix keyed off "smtpHost is truthy", but that field is
   // pre-populated from GET /email/config. A practice that ran SMTP before
-  // connecting Microsoft 365/Google still has a stored host it never typed  - 
+  // connecting Microsoft 365/Google still has a stored host it never typed  -
   // saving the advanced panel must not read that leftover value as intent to
   // switch away from the mailbox they just connected.
   it('keeps a connected OAuth mailbox when the host is a leftover, untouched value', () => {

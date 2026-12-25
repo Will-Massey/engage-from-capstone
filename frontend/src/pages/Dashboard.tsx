@@ -379,10 +379,10 @@ const Dashboard = () => {
           </div>
           <p
             className={`mt-2.5 text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${
- stat.money
- ? 'text-emerald-600 dark:text-emerald-400'
- : 'text-slate-900 dark:text-slate-100'
- }`}
+              stat.money
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-slate-900 dark:text-slate-100'
+            }`}
           >
             {stat.value}
           </p>
@@ -521,18 +521,18 @@ const Dashboard = () => {
                   className="h-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all"
                   style={{
                     width: `${Math.min(
- 100,
- Math.round((jobsPipeline.overdueCount / jobsPipeline.openCount) * 100)
- )}%`,
+                      100,
+                      Math.round((jobsPipeline.overdueCount / jobsPipeline.openCount) * 100)
+                    )}%`,
                   }}
                 />
                 <div
                   className="h-full bg-gradient-to-r from-emerald-400 to-teal-500"
                   style={{
                     width: `${Math.max(
- 0,
- 100 - Math.round((jobsPipeline.overdueCount / jobsPipeline.openCount) * 100)
- )}%`,
+                      0,
+                      100 - Math.round((jobsPipeline.overdueCount / jobsPipeline.openCount) * 100)
+                    )}%`,
                   }}
                 />
               </div>
@@ -606,8 +606,8 @@ const Dashboard = () => {
                           {j.dueAt && (
                             <span
                               className={`rounded-full px-2 py-0.5 text-2xs font-semibold ${
- overdue ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'
- }`}
+                                overdue ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'
+                              }`}
                             >
                               {overdue ? 'Overdue' : 'Due soon'} ·{' '}
                               {new Date(j.dueAt).toLocaleDateString('en-GB', {
@@ -780,206 +780,206 @@ const Dashboard = () => {
               <p className="mt-1 text-blue-100">
                 You have <strong>{stats.mtditsaClients} clients</strong> who need to maintain Making
                 Tax Digital compliance. Review your clients and ensure they're up to date.
- </p>
- <Link
- to="/clients"
- className="mt-3 inline-flex items-center text-sm font-medium text-white hover:text-blue-100"
- >
- Review clients
- <ArrowTrendingUpIcon className="ml-1 h-4 w-4" />
- </Link>
- </div>
- </div>
- </div>
- )}
+              </p>
+              <Link
+                to="/clients"
+                className="mt-3 inline-flex items-center text-sm font-medium text-white hover:text-blue-100"
+              >
+                Review clients
+                <ArrowTrendingUpIcon className="ml-1 h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
- {/* Charts: Recharts loaded on demand (separate chunk) */}
- <Suspense fallback={<ChartsRowSkeleton />}>
- <RevenueAndPieCharts
- revenueData={chartData.revenueData}
- proposalStatusData={chartData.proposalStatusData}
- />
- </Suspense>
+      {/* Charts: Recharts loaded on demand (separate chunk) */}
+      <Suspense fallback={<ChartsRowSkeleton />}>
+        <RevenueAndPieCharts
+          revenueData={chartData.revenueData}
+          proposalStatusData={chartData.proposalStatusData}
+        />
+      </Suspense>
 
- {/* Activity & Recent Items - Glass Cards */}
- <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
- <Suspense fallback={<WeeklyChartSkeleton />}>
- <WeeklyActivityChart weeklyActivity={chartData.weeklyActivity} />
- </Suspense>
+      {/* Activity & Recent Items - Glass Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Suspense fallback={<WeeklyChartSkeleton />}>
+          <WeeklyActivityChart weeklyActivity={chartData.weeklyActivity} />
+        </Suspense>
 
- {/* Recent Activity */}
- <div className="card p-6">
- <div className="flex items-center justify-between mb-4">
- <h2 className="section-title">Recent Activity</h2>
- <button className="text-sm text-primary-600 hover:text-primary-700 font-medium">
- View all
- </button>
- </div>
- <div className="space-y-4">
- {chartData.recentActivity.length === 0 ? (
- <div className="text-center py-8">
- <ClockIcon className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600 mb-3" />
- <p className="text-sm text-slate-500 dark:text-slate-400">No recent activity</p>
- </div>
- ) : (
- chartData.recentActivity.map((activity: any) => (
- <div
- key={activity.id}
- className="flex items-start space-x-3 p-2 rounded-lg hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
- >
- <div
- className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
- activity.color === 'blue'
- ? 'bg-blue-100/80 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300'
- : activity.color === 'green'
- ? 'bg-emerald-100/80 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300'
- : activity.color === 'purple'
- ? 'bg-primary-100/80 text-primary-600 dark:bg-primary-900/30 dark:text-primary-300'
- : activity.color === 'orange'
- ? 'bg-amber-100/80 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300'
- : 'bg-slate-100/80 text-slate-600 dark:bg-slate-800/80 dark:text-slate-400'
- }`}
- >
- <DocumentTextIcon className="h-4 w-4" />
- </div>
- <div className="flex-1 min-w-0">
- <p className="text-sm text-slate-900 dark:text-slate-100">{activity.message}</p>
- <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
- {activity.time}
- </p>
- </div>
- </div>
- ))
- )}
- </div>
- </div>
- </div>
+        {/* Recent Activity */}
+        <div className="card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="section-title">Recent Activity</h2>
+            <button className="text-sm text-primary-600 hover:text-primary-700 font-medium">
+              View all
+            </button>
+          </div>
+          <div className="space-y-4">
+            {chartData.recentActivity.length === 0 ? (
+              <div className="text-center py-8">
+                <ClockIcon className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600 mb-3" />
+                <p className="text-sm text-slate-500 dark:text-slate-400">No recent activity</p>
+              </div>
+            ) : (
+              chartData.recentActivity.map((activity: any) => (
+                <div
+                  key={activity.id}
+                  className="flex items-start space-x-3 p-2 rounded-lg hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                >
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                      activity.color === 'blue'
+                        ? 'bg-blue-100/80 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300'
+                        : activity.color === 'green'
+                          ? 'bg-emerald-100/80 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300'
+                          : activity.color === 'purple'
+                            ? 'bg-primary-100/80 text-primary-600 dark:bg-primary-900/30 dark:text-primary-300'
+                            : activity.color === 'orange'
+                              ? 'bg-amber-100/80 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300'
+                              : 'bg-slate-100/80 text-slate-600 dark:bg-slate-800/80 dark:text-slate-400'
+                    }`}
+                  >
+                    <DocumentTextIcon className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-slate-900 dark:text-slate-100">{activity.message}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {activity.time}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
 
- {/* Two column layout - Glass Cards */}
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
- {/* Recent Proposals */}
- <div className="card overflow-hidden">
- <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
- <div>
- <h2 className="section-title">Recent Proposals</h2>
- <p className="text-sm text-slate-600 dark:text-slate-400">Latest proposal activity</p>
- </div>
- <Link
- to="/proposals"
- className="text-sm text-primary-600 hover:text-primary-500 font-medium"
- >
- View all
- </Link>
- </div>
- <div className="divide-y divide-slate-100 dark:divide-slate-800">
- {stats.recentProposals.length === 0 ? (
- <div className="p-6 text-center">
- <SparklesIcon className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
- <p className="text-slate-600 dark:text-slate-400">No proposals yet.</p>
- <Link
- to="/proposals/new"
- className="text-primary-600 font-medium hover:text-primary-700"
- >
- Create your first proposal
- </Link>
- </div>
- ) : (
- stats.recentProposals.map((proposal: any) => (
- <Link
- key={proposal.id}
- to={`/proposals/${proposal.id}`}
- className="block px-6 py-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
- >
- <div className="flex items-center justify-between">
- <div className="min-w-0">
- <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
- {proposal.title}
- </p>
- <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
- {proposal.client?.name} • {proposal.reference}
- </p>
- </div>
- <div className="text-right ml-4">
- <span
- className={`badge ${
- proposal.status === 'ACCEPTED'
- ? 'badge-green'
- : proposal.status === 'SENT'
- ? 'badge-blue'
- : proposal.status === 'DRAFT'
- ? 'badge-gray'
- : 'badge-amber'
- }`}
- >
- {proposal.status}
- </span>
- <p className="text-sm font-semibold text-ink-900 dark:text-slate-100 mt-1 tabular-nums">
- {formatCurrency(proposal.total ?? 0)}
- </p>
- </div>
- </div>
- </Link>
- ))
- )}
- </div>
- </div>
+      {/* Two column layout - Glass Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Proposals */}
+        <div className="card overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+            <div>
+              <h2 className="section-title">Recent Proposals</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">Latest proposal activity</p>
+            </div>
+            <Link
+              to="/proposals"
+              className="text-sm text-primary-600 hover:text-primary-500 font-medium"
+            >
+              View all
+            </Link>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {stats.recentProposals.length === 0 ? (
+              <div className="p-6 text-center">
+                <SparklesIcon className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
+                <p className="text-slate-600 dark:text-slate-400">No proposals yet.</p>
+                <Link
+                  to="/proposals/new"
+                  className="text-primary-600 font-medium hover:text-primary-700"
+                >
+                  Create your first proposal
+                </Link>
+              </div>
+            ) : (
+              stats.recentProposals.map((proposal: any) => (
+                <Link
+                  key={proposal.id}
+                  to={`/proposals/${proposal.id}`}
+                  className="block px-6 py-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                        {proposal.title}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        {proposal.client?.name} • {proposal.reference}
+                      </p>
+                    </div>
+                    <div className="text-right ml-4">
+                      <span
+                        className={`badge ${
+                          proposal.status === 'ACCEPTED'
+                            ? 'badge-green'
+                            : proposal.status === 'SENT'
+                              ? 'badge-blue'
+                              : proposal.status === 'DRAFT'
+                                ? 'badge-gray'
+                                : 'badge-amber'
+                        }`}
+                      >
+                        {proposal.status}
+                      </span>
+                      <p className="text-sm font-semibold text-ink-900 dark:text-slate-100 mt-1 tabular-nums">
+                        {formatCurrency(proposal.total ?? 0)}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
 
- {/* Recent Clients */}
- <div className="card overflow-hidden">
- <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
- <div>
- <h2 className="section-title">Recent Clients</h2>
- <p className="text-sm text-slate-600 dark:text-slate-400">New and updated clients</p>
- </div>
- <Link
- to="/clients"
- className="text-sm text-primary-600 hover:text-primary-500 font-medium"
- >
- View all
- </Link>
- </div>
- <div className="divide-y divide-slate-100 dark:divide-slate-800">
- {stats.recentClients.length === 0 ? (
- <div className="p-6 text-center">
- <UsersIcon className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
- <p className="text-slate-600 dark:text-slate-400">No clients yet.</p>
- <Link
- to="/clients/new"
- className="text-primary-600 font-medium hover:text-primary-700"
- >
- Add your first client
- </Link>
- </div>
- ) : (
- stats.recentClients.map((client: any) => (
- <Link
- key={client.id}
- to={`/clients/${client.id}`}
- className="block px-6 py-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
- >
- <div className="flex items-center justify-between">
- <div className="flex items-center min-w-0">
- <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">
- {client.name?.charAt(0)}
- </div>
- <div className="ml-3 min-w-0">
- <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
- {client.name}
- </p>
- <p className="text-xs text-slate-500 dark:text-slate-400">
- {client.companyType?.replace(/_/g, ' ')}
- {client.companyNumber ? ` · No. ${client.companyNumber}` : ''} ·{' '}
- {client.contactEmail}
- </p>
- </div>
- </div>
- <div className="text-right ml-4">
- {client.mtditsaEligible && (
- <span className="badge badge-amber">MTD ITSA</span>
- )}
- <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
- {client._count?.proposals || 0}{' '}
- {(client._count?.proposals || 0) === 1 ? 'proposal' : 'proposals'}
+        {/* Recent Clients */}
+        <div className="card overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+            <div>
+              <h2 className="section-title">Recent Clients</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">New and updated clients</p>
+            </div>
+            <Link
+              to="/clients"
+              className="text-sm text-primary-600 hover:text-primary-500 font-medium"
+            >
+              View all
+            </Link>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {stats.recentClients.length === 0 ? (
+              <div className="p-6 text-center">
+                <UsersIcon className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
+                <p className="text-slate-600 dark:text-slate-400">No clients yet.</p>
+                <Link
+                  to="/clients/new"
+                  className="text-primary-600 font-medium hover:text-primary-700"
+                >
+                  Add your first client
+                </Link>
+              </div>
+            ) : (
+              stats.recentClients.map((client: any) => (
+                <Link
+                  key={client.id}
+                  to={`/clients/${client.id}`}
+                  className="block px-6 py-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">
+                        {client.name?.charAt(0)}
+                      </div>
+                      <div className="ml-3 min-w-0">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                          {client.name}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {client.companyType?.replace(/_/g, ' ')}
+                          {client.companyNumber ? ` · No. ${client.companyNumber}` : ''} ·{' '}
+                          {client.contactEmail}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right ml-4">
+                      {client.mtditsaEligible && (
+                        <span className="badge badge-amber">MTD ITSA</span>
+                      )}
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        {client._count?.proposals || 0}{' '}
+                        {(client._count?.proposals || 0) === 1 ? 'proposal' : 'proposals'}
                       </p>
                     </div>
                   </div>

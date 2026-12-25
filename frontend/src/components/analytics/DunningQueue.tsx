@@ -166,8 +166,8 @@ export default function DunningQueue() {
         )}
         {!items.length && (
           <p className="mt-3 text-sm text-slate-500">
-            No recurring payments needing attention or unpaid accepted proposals. When clients pay late, Retry
-            and Portal actions appear here.
+            No recurring payments needing attention or unpaid accepted proposals. When clients pay
+            late, Retry and Portal actions appear here.
           </p>
         )}
         <ul className="mt-3 divide-y divide-slate-200/60 dark:divide-slate-700/50">

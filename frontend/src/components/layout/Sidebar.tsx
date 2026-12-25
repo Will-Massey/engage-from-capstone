@@ -116,8 +116,8 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     <>
       <div
         className={`shell-drawer print-hide-chrome fixed inset-y-0 left-0 z-50 w-72 pt-[env(safe-area-inset-top)] xl:w-80 transform transition-transform duration-300 ease-in-out lg:hidden ${shellClass} ${
- isOpen ? 'translate-x-0' : '-translate-x-full'
- }`}
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
         <SidebarPanel
           tenantLogo={tenant?.logo}

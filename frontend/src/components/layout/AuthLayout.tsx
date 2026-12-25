@@ -50,9 +50,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         </div>
 
         <div className="auth-form relative mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-          <div className="neu px-6 py-8 sm:rounded-2xl sm:px-10">
-            {children}
-          </div>
+          <div className="neu px-6 py-8 sm:rounded-2xl sm:px-10">{children}</div>
         </div>
 
         <div className="relative mt-8 space-y-2 text-center sm:mx-auto sm:w-full sm:max-w-md">

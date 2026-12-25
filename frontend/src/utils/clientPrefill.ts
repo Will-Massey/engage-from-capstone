@@ -7,7 +7,7 @@
  *
  *   /clients/new?prefill=<base64url JSON>&next=proposal
  *
- * The blob is plain data the sender already holds (name/email/phone/type)  - 
+ * The blob is plain data the sender already holds (name/email/phone/type)  -
  * no secrets, no auth semantics; Engage's own session decides what the user
  * can do. Parsing is strictly allowlisted: unknown keys are dropped, wrong
  * types ignored, and a malformed blob yields null (the form just starts

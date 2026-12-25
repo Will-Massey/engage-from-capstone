@@ -97,8 +97,8 @@ const NotificationsBell = () => {
           </div>
           {items.length === 0 ? (
             <div className="px-4 py-6 text-sm text-slate-500 dark:text-slate-400 text-center">
- Nothing yet - client activity will show up here.
- </div>
+              Nothing yet - client activity will show up here.
+            </div>
           ) : (
             items.map((item) => {
               const target = notificationTarget(item);

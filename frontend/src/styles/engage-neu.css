@@ -47,59 +47,59 @@ body.neu-ground,
 .metal-tile,
 .modal-content,
 .auth-form > div {
- --_dark: oklch(
- from var(--neu-surface)
- calc(l - var(--neu-shade-dark, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))
- c h / var(--neu-alpha)
- );
- --_light: oklch(
- from var(--neu-surface)
- calc(l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))
- calc(
- c *
- clamp(
- 0,
- (1 - (l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))) *
- 1000,
- 1
- )
- )
- h / var(--neu-alpha)
- );
- --_x: calc(var(--neu-distance) * var(--neu-depth, 1) * -1 * sin(var(--neu-light-angle)));
- --_y: calc(var(--neu-distance) * var(--neu-depth, 1) * cos(var(--neu-light-angle)));
- --_blur: calc(var(--neu-blur) * var(--neu-depth, 1));
- --_gx: calc(1px * sin(var(--neu-light-angle)));
- --_gy: calc(-1px * cos(var(--neu-light-angle)));
- --_glint: oklch(
- from var(--neu-surface) 0.97 c h /
- calc(clamp(0, (0.62 - l) * 3, 1) * 0.3 * var(--neu-glint) * min(1, var(--neu-alpha) * 1000))
- );
- background: var(--neu-surface) !important;
- background-image: none !important;
- border-color: transparent !important;
- border-radius: var(--neu-radius);
- color: var(--neu-text);
- box-shadow:
- var(--_x) var(--_y) var(--_blur) var(--_dark),
- calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur)
- oklch(from var(--_light) l c h / calc(alpha * var(--neu-highlight))),
- inset var(--_gx) var(--_gy) 0 var(--_glint) !important;
- backdrop-filter: none !important;
- -webkit-backdrop-filter: none !important;
+  --_dark: oklch(
+    from var(--neu-surface)
+      calc(l - var(--neu-shade-dark, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6)) c h /
+      var(--neu-alpha)
+  );
+  --_light: oklch(
+    from var(--neu-surface)
+      calc(l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))
+      calc(
+        c *
+          clamp(
+            0,
+            (1 - (l + var(--neu-shade-light, var(--neu-shade)) * clamp(1, 1.9 - l * 1.5, 1.6))) *
+              1000,
+            1
+          )
+      )
+      h / var(--neu-alpha)
+  );
+  --_x: calc(var(--neu-distance) * var(--neu-depth, 1) * -1 * sin(var(--neu-light-angle)));
+  --_y: calc(var(--neu-distance) * var(--neu-depth, 1) * cos(var(--neu-light-angle)));
+  --_blur: calc(var(--neu-blur) * var(--neu-depth, 1));
+  --_gx: calc(1px * sin(var(--neu-light-angle)));
+  --_gy: calc(-1px * cos(var(--neu-light-angle)));
+  --_glint: oklch(
+    from var(--neu-surface) 0.97 c h /
+      calc(clamp(0, (0.62 - l) * 3, 1) * 0.3 * var(--neu-glint) * min(1, var(--neu-alpha) * 1000))
+  );
+  background: var(--neu-surface) !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  border-radius: var(--neu-radius);
+  color: var(--neu-text);
+  box-shadow:
+    var(--_x) var(--_y) var(--_blur) var(--_dark),
+    calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur)
+      oklch(from var(--_light) l c h / calc(alpha * var(--neu-highlight))),
+    inset var(--_gx) var(--_gy) 0 var(--_glint) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .card-hover:hover,
 .glass-tile:hover,
 .path-tile:hover,
 .metal-tile:hover {
- --neon-hover: 1;
- box-shadow:
- var(--_x) var(--_y) var(--_blur) var(--_dark),
- calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur)
- oklch(from var(--_light) l c h / calc(alpha * var(--neu-highlight))),
- inset var(--_gx) var(--_gy) 0 var(--_glint),
- var(--neon-glow) !important;
+  --neon-hover: 1;
+  box-shadow:
+    var(--_x) var(--_y) var(--_blur) var(--_dark),
+    calc(var(--_x) * -1) calc(var(--_y) * -1) var(--_blur)
+      oklch(from var(--_light) l c h / calc(alpha * var(--neu-highlight))),
+    inset var(--_gx) var(--_gy) 0 var(--_glint),
+    var(--neon-glow) !important;
 }
 
 .neu-pressed-field,
@@ -116,19 +116,17 @@ input[type='date'],
 input[type='tel'],
 textarea,
 select {
- background: var(--neu-surface) !important;
- color: var(--neu-text) !important;
- border: 1px solid color-mix(in oklch, var(--neu-edge, var(--neu-text)) 30%, var(--neu-surface)) !important;
- border-radius: 12px !important;
- box-shadow:
- inset calc(var(--neu-distance) * -0.45 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.45 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.45)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- inset calc(var(--neu-distance) * 0.45 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.45 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.45)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / var(--neu-alpha)) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid color-mix(in oklch, var(--neu-edge, var(--neu-text)) 30%, var(--neu-surface)) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    inset calc(var(--neu-distance) * -0.45 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.45 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.45)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    inset calc(var(--neu-distance) * 0.45 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.45 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.45)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / var(--neu-alpha)) !important;
 }
 
 .input-field:focus,
@@ -136,9 +134,9 @@ select {
 select:focus,
 textarea:focus,
 input:focus {
- outline: none !important;
- border-color: var(--neon) !important;
- box-shadow: var(--neon-ring) !important;
+  outline: none !important;
+  border-color: var(--neon) !important;
+  box-shadow: var(--neon-ring) !important;
 }
 
 .btn,
@@ -148,80 +146,72 @@ input:focus {
 .btn-ghost,
 .btn-danger,
 .btn-success {
- border-radius: 12px;
- font-weight: 600;
+  border-radius: 12px;
+  font-weight: 600;
 }
 
 .btn-primary,
 .btn-accent,
 .btn-success {
- background: var(--neu-surface) !important;
- color: var(--neu-text) !important;
- border: 1px solid color-mix(in oklch, var(--neon) 55%, transparent) !important;
- background-image: linear-gradient(
- var(--neu-light-angle),
- oklch(from var(--neu-surface) calc(l - var(--neu-face)) c h),
- oklch(from var(--neu-surface) calc(l + var(--neu-face)) c h)
- ) !important;
- box-shadow:
- calc(var(--neu-distance) * -0.7 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.7 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.7)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- calc(var(--neu-distance) * 0.7 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.7 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.7)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)),
- var(--neon-glow) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid color-mix(in oklch, var(--neon) 55%, transparent) !important;
+  background-image: linear-gradient(
+    var(--neu-light-angle),
+    oklch(from var(--neu-surface) calc(l - var(--neu-face)) c h),
+    oklch(from var(--neu-surface) calc(l + var(--neu-face)) c h)
+  ) !important;
+  box-shadow:
+    calc(var(--neu-distance) * -0.7 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.7 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.7)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    calc(var(--neu-distance) * 0.7 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.7 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.7)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)),
+    var(--neon-glow) !important;
 }
 
 .btn-primary:hover,
 .btn-accent:hover,
 .btn-success:hover {
- filter: none;
- box-shadow:
- calc(var(--neu-distance) * -0.55 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.55 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.55)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- calc(var(--neu-distance) * 0.55 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.55 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.55)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)),
- 0 0 0 1px var(--neon),
- 0 0 22px var(--neon-soft) !important;
+  filter: none;
+  box-shadow:
+    calc(var(--neu-distance) * -0.55 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.55 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.55)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    calc(var(--neu-distance) * 0.55 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.55 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.55)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)),
+    0 0 0 1px var(--neon),
+    0 0 22px var(--neon-soft) !important;
 }
 
 .btn-primary:active,
 .btn-accent:active,
 .btn-success:active,
 .btn-secondary:active {
- transform: none;
- box-shadow:
- inset calc(var(--neu-distance) * -0.55 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.55 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.55)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- inset calc(var(--neu-distance) * 0.55 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.55 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.55)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / var(--neu-alpha)) !important;
+  transform: none;
+  box-shadow:
+    inset calc(var(--neu-distance) * -0.55 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.55 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.55)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    inset calc(var(--neu-distance) * 0.55 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.55 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.55)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / var(--neu-alpha)) !important;
 }
 
 .btn-secondary,
 .btn-ghost {
- background: var(--neu-surface) !important;
- color: var(--neu-text) !important;
- border: 1px solid color-mix(in oklch, var(--neu-text) 12%, transparent) !important;
- box-shadow:
- calc(var(--neu-distance) * -0.42 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.42 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.42)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- calc(var(--neu-distance) * 0.42 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.42 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.42)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid color-mix(in oklch, var(--neu-text) 12%, transparent) !important;
+  box-shadow:
+    calc(var(--neu-distance) * -0.42 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.42 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.42)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    calc(var(--neu-distance) * 0.42 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.42 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.42)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)) !important;
 }
 
 button.bg-emerald-600,
@@ -240,9 +230,9 @@ a.bg-emerald-600,
 }
 
 .btn-danger {
- background: var(--neu-surface) !important;
- color: var(--neu-destructive, #b42318) !important;
- border: 1px solid color-mix(in oklch, var(--neu-destructive, #b42318) 45%, transparent) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-destructive, #b42318) !important;
+  border: 1px solid color-mix(in oklch, var(--neu-destructive, #b42318) 45%, transparent) !important;
 }
 
 .btn:focus-visible,
@@ -250,88 +240,84 @@ a.bg-emerald-600,
 .btn-secondary:focus-visible,
 a:focus-visible,
 button:focus-visible {
- outline: none;
- box-shadow: var(--neon-ring) !important;
+  outline: none;
+  box-shadow: var(--neon-ring) !important;
 }
 
 .nav-link-active,
 .neu-nav-active {
- color: var(--neu-text) !important;
- font-weight: 600;
- background: var(--neu-surface) !important;
- background-image: none !important;
- border-color: transparent !important;
- box-shadow:
- inset calc(var(--neu-distance) * -0.45 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.45 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.45)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- inset calc(var(--neu-distance) * 0.45 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.45 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.45)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / var(--neu-alpha)),
- inset 3px 0 0 var(--neon) !important;
+  color: var(--neu-text) !important;
+  font-weight: 600;
+  background: var(--neu-surface) !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow:
+    inset calc(var(--neu-distance) * -0.45 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.45 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.45)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    inset calc(var(--neu-distance) * 0.45 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.45 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.45)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / var(--neu-alpha)),
+    inset 3px 0 0 var(--neon) !important;
 }
 
 .neu-nav-active::before {
- content: '';
- position: absolute;
- left: 4px;
- top: 9px;
- bottom: 9px;
- width: 3px;
- border-radius: 3px;
- background: var(--neon);
- box-shadow: 0 0 10px var(--neon-soft);
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--neon);
+  box-shadow: 0 0 10px var(--neon-soft);
 }
 
 .badge,
 .chip-neu {
- border-radius: 999px;
- background: var(--neu-surface) !important;
- box-shadow:
- calc(var(--neu-distance) * -0.22 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * 0.22 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.22)
- oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
- calc(var(--neu-distance) * 0.22 * sin(var(--neu-light-angle)))
- calc(var(--neu-distance) * -0.22 * cos(var(--neu-light-angle)))
- calc(var(--neu-blur) * 0.22)
- oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7));
+  border-radius: 999px;
+  background: var(--neu-surface) !important;
+  box-shadow:
+    calc(var(--neu-distance) * -0.22 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * 0.22 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.22)
+      oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
+    calc(var(--neu-distance) * 0.22 * sin(var(--neu-light-angle)))
+      calc(var(--neu-distance) * -0.22 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.22)
+      oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7));
 }
 
 .badge-green,
 .badge-blue,
 .badge-purple {
- color: var(--neon-ink) !important;
+  color: var(--neon-ink) !important;
 }
 
 .badge-amber {
- color: oklch(0.55 0.14 75) !important;
+  color: oklch(0.55 0.14 75) !important;
 }
 
 .dark .badge-amber {
- color: oklch(0.84 0.12 75) !important;
+  color: oklch(0.84 0.12 75) !important;
 }
 
 .badge-red {
- color: var(--neu-destructive, #b42318) !important;
+  color: var(--neu-destructive, #b42318) !important;
 }
 
 .step-number-active {
- background: var(--neu-surface) !important;
- color: var(--neon-ink) !important;
- box-shadow: var(--neon-glow) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neon-ink) !important;
+  box-shadow: var(--neon-glow) !important;
 }
 
 .step-number-completed {
- background: var(--neu-surface) !important;
- color: var(--neon-ink) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neon-ink) !important;
 }
 
 .selection-card-selected {
- border-color: var(--neon) !important;
- box-shadow: var(--neon-glow) !important;
+  border-color: var(--neon) !important;
+  box-shadow: var(--neon-glow) !important;
 }
 
 .sidebar,
@@ -339,26 +325,26 @@ button:focus-visible {
 .shell-header,
 .dark .sidebar,
 .dark .page-header {
- background: var(--neu-surface) !important;
- background-image: none !important;
- backdrop-filter: none !important;
- border-color: color-mix(in oklch, var(--neu-text) 10%, transparent) !important;
+  background: var(--neu-surface) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  border-color: color-mix(in oklch, var(--neu-text) 10%, transparent) !important;
 }
 
 .modal-overlay {
- background: oklch(from var(--neu-surface) 0.18 c h / 0.55) !important;
- backdrop-filter: none !important;
+  background: oklch(from var(--neu-surface) 0.18 c h / 0.55) !important;
+  backdrop-filter: none !important;
 }
 
 .table-header {
- background: transparent !important;
- color: var(--neu-text-muted, inherit) !important;
- backdrop-filter: none !important;
+  background: transparent !important;
+  color: var(--neu-text-muted, inherit) !important;
+  backdrop-filter: none !important;
 }
 
 .bg-gradient-page {
- background: var(--neu-surface) !important;
- background-image: none !important;
+  background: var(--neu-surface) !important;
+  background-image: none !important;
 }
 
 .bg-white,
@@ -366,7 +352,7 @@ button:focus-visible {
 .bg-slate-100,
 .bg-gray-50,
 .bg-gray-100 {
- background-color: var(--neu-surface) !important;
+  background-color: var(--neu-surface) !important;
 }
 
 .dark .dark\:bg-slate-800,
@@ -377,7 +363,7 @@ button:focus-visible {
 .dark .dark\:bg-slate-900\/90,
 .dark .dark\:bg-slate-900\/95,
 .dark .dark\:bg-white\/90 {
- background-color: var(--neu-surface) !important;
+  background-color: var(--neu-surface) !important;
 }
 
 .text-slate-900,
@@ -392,7 +378,7 @@ button:focus-visible {
 .dark .dark\:text-slate-100,
 .dark .dark\:text-white,
 .dark .dark\:text-slate-50 {
- color: var(--neu-text) !important;
+  color: var(--neu-text) !important;
 }
 
 .text-slate-500,
@@ -400,12 +386,12 @@ button:focus-visible {
 .text-slate-400,
 .text-ink-500,
 .text-ink-400 {
- color: var(--neu-text-muted, inherit) !important;
+  color: var(--neu-text-muted, inherit) !important;
 }
 
 .dark .dark\:text-slate-300,
 .dark .dark\:text-slate-400 {
- color: var(--neu-text-muted, inherit) !important;
+  color: var(--neu-text-muted, inherit) !important;
 }
 
 .border-slate-200,
@@ -413,115 +399,113 @@ button:focus-visible {
 .border-slate-100,
 .dark .dark\:border-slate-700,
 .dark .dark\:border-slate-600 {
- border-color: color-mix(in oklch, var(--neu-text) 12%, transparent) !important;
+  border-color: color-mix(in oklch, var(--neu-text) 12%, transparent) !important;
 }
 
 .auth-shell,
 .auth-brand,
 .auth-pane {
- background: var(--neu-surface) !important;
- background-image: none !important;
- color: var(--neu-text);
+  background: var(--neu-surface) !important;
+  background-image: none !important;
+  color: var(--neu-text);
 }
 
 .auth-brand {
- border-right: 1px solid color-mix(in oklch, var(--neu-text) 10%, transparent);
+  border-right: 1px solid color-mix(in oklch, var(--neu-text) 10%, transparent);
 }
 
 .glass-toast {
- background: var(--neu-surface) !important;
- color: var(--neu-text) !important;
- border: 1px solid color-mix(in oklch, var(--neu-text) 12%, transparent) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid color-mix(in oklch, var(--neu-text) 12%, transparent) !important;
 }
 
 .theme-toggle {
- background: var(--neu-surface);
- color: var(--neu-text-muted);
+  background: var(--neu-surface);
+  color: var(--neu-text-muted);
 }
 
 .neu-mode-tray {
- display: inline-flex;
- align-items: center;
- gap: 2px;
- padding: 4px;
- height: 40px;
- border-radius: 999px;
- --neu-depth: 0.25;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  height: 40px;
+  border-radius: 999px;
+  --neu-depth: 0.25;
 }
 
 .neu-mode-tray button {
- display: inline-flex;
- align-items: center;
- gap: 6px;
- height: 32px;
- padding: 0 12px;
- border-radius: 999px;
- font-size: 12.5px;
- font-weight: 500;
- color: var(--neu-text-muted);
- background: transparent;
- border: 0;
- cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--neu-text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
 .neu-mode-tray button[aria-pressed='true'] {
- color: var(--neu-knob-ink, var(--neu-text));
- font-weight: 600;
+  color: var(--neu-knob-ink, var(--neu-text));
+  font-weight: 600;
 }
 
 /* Dark mode keeps active caps on the single Neu surface. The default Neu cap
    stays light, which left pale pills with washed-out text on the dark bar. */
-.dark .neu-state-cap[data-state="on"],
-.dark .neu-state-cap[data-state="active"],
-.dark .neu-state-cap[aria-pressed="true"],
-.dark .neu-mode-tray button[aria-pressed="true"],
-.dark .neu-filter-pill[aria-pressed="true"] {
+.dark .neu-state-cap[data-state='on'],
+.dark .neu-state-cap[data-state='active'],
+.dark .neu-state-cap[aria-pressed='true'],
+.dark .neu-mode-tray button[aria-pressed='true'],
+.dark .neu-filter-pill[aria-pressed='true'] {
   background: oklch(from var(--neu-surface) calc(l + 0.04) c h) !important;
   background-image: none !important;
   color: var(--neon) !important;
   border: 1px solid color-mix(in oklch, var(--neon) 72%, transparent) !important;
   box-shadow:
     calc(var(--neu-distance) * -0.28 * sin(var(--neu-light-angle)))
-      calc(var(--neu-distance) * 0.28 * cos(var(--neu-light-angle)))
-      calc(var(--neu-blur) * 0.28)
+      calc(var(--neu-distance) * 0.28 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.28)
       oklch(from var(--neu-surface) calc(l - var(--neu-shade)) c h / var(--neu-alpha)),
     calc(var(--neu-distance) * 0.28 * sin(var(--neu-light-angle)))
-      calc(var(--neu-distance) * -0.28 * cos(var(--neu-light-angle)))
-      calc(var(--neu-blur) * 0.28)
+      calc(var(--neu-distance) * -0.28 * cos(var(--neu-light-angle))) calc(var(--neu-blur) * 0.28)
       oklch(from var(--neu-surface) calc(l + var(--neu-shade)) c h / calc(var(--neu-alpha) * 0.7)),
     var(--neon-glow) !important;
 }
 
-.dark .neu-filter-pill[aria-pressed="true"] svg {
+.dark .neu-filter-pill[aria-pressed='true'] svg {
   color: var(--neon);
 }
 
 /* Active Dark segment stays on the raised dark surface, with light text. */
-.dark .neu-mode-tray button[aria-pressed="true"] {
+.dark .neu-mode-tray button[aria-pressed='true'] {
   color: var(--neu-text) !important;
 }
 
-.dark .neu-mode-tray button[aria-pressed="true"] svg {
+.dark .neu-mode-tray button[aria-pressed='true'] svg {
   color: var(--neu-text);
 }
 
 .neu-search {
- display: flex;
- align-items: center;
- gap: 9px;
- height: 40px;
- padding: 0 14px;
- border-radius: 999px;
- color: var(--neu-text-muted);
- --neu-depth: 0.33;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--neu-text-muted);
+  --neu-depth: 0.33;
 }
 
 .neu-icon-btn {
- width: 40px;
- height: 40px;
- border-radius: 50%;
- display: grid;
- place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
 }
 
 .neu-filter-pill[aria-pressed='true'],

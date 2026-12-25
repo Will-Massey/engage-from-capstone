@@ -46,8 +46,8 @@ const DashboardLayout = () => {
       <div className="shell-main lg:pl-72 xl:pl-80 min-w-0">
         <div
           className={`shell-header print-hide-chrome fixed top-0 right-0 left-0 lg:left-72 xl:left-80 z-30 transition-all duration-300 pt-[env(safe-area-inset-top)] ${
- scrolled ? 'shadow-none' : ''
- }`}
+            scrolled ? 'shadow-none' : ''
+          }`}
         >
           <div className="bg-[var(--neu-surface)] border-b border-[color-mix(in_oklch,var(--neu-text)_10%,transparent)]">
             <Header onMenuClick={() => setSidebarOpen(true)} />

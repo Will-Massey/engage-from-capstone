@@ -96,12 +96,12 @@ function ProposalBuilderShell() {
             >
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${
- currentStep === step.id
- ? 'neu neu-convex shadow-[var(--neon-glow)] text-[var(--neon-ink)]'
- : currentStep > step.id
- ? 'neu-pressed text-[var(--neon-ink)]'
- : 'neu-pressed text-slate-500 dark:text-slate-300'
- }`}
+                  currentStep === step.id
+                    ? 'neu neu-convex shadow-[var(--neon-glow)] text-[var(--neon-ink)]'
+                    : currentStep > step.id
+                      ? 'neu-pressed text-[var(--neon-ink)]'
+                      : 'neu-pressed text-slate-500 dark:text-slate-300'
+                }`}
               >
                 {currentStep > step.id ? <CheckIcon className="w-5 h-5" /> : step.id}
               </div>
@@ -146,10 +146,10 @@ function ProposalBuilderShell() {
             data-testid="toggle-client-preview-pane"
             onClick={() => toggleLivePreviewPane()}
             className={`btn-secondary text-sm inline-flex items-center gap-2 ${
- showLivePreviewPane
- ? 'border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
- : ''
- }`}
+              showLivePreviewPane
+                ? 'border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
+                : ''
+            }`}
           >
             {showLivePreviewPane ? (
               <EyeSlashIcon className="h-4 w-4" aria-hidden="true" />

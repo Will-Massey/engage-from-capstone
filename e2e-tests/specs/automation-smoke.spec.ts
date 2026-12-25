@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 import { apiPost, expectNoErrorToasts, expectOkApi, gotoApp } from '../fixtures/build-helpers';
 
 const STAGE_LABELS = [
-  'Proposal accepted — welcome',
+  'Proposal accepted - welcome',
   'AML verification pending',
-  'AML complete — thank you',
+  'AML complete - thank you',
   'Engagement letter sent',
   'Engagement letter signed',
   'Information requested',
@@ -30,7 +30,7 @@ test.describe('Automation UAT — lifecycle touchpoints', () => {
     for (const label of STAGE_LABELS) {
       const card = page.locator('div.rounded-2xl.border').filter({ hasText: label });
       await expect(card).toBeVisible();
-      await expect(card.getByText(/Engage default — loading/i)).toHaveCount(0);
+      await expect(card.getByText(/Engage default - loading/i)).toHaveCount(0);
       await expect(card.locator('.line-clamp-2')).not.toBeEmpty();
     }
 
@@ -50,7 +50,7 @@ test.describe('Automation UAT — lifecycle touchpoints', () => {
 
     const card = page
       .locator('div.rounded-2xl.border')
-      .filter({ hasText: 'Proposal accepted — welcome' });
+      .filter({ hasText: 'Proposal accepted - welcome' });
     const subjectPreview = card.locator('.line-clamp-2');
     await expect(subjectPreview).not.toHaveText(/loading/i, { timeout: 20_000 });
     await expect(subjectPreview).toContainText('Welcome to {{practice_name}}', { timeout: 10_000 });
@@ -59,7 +59,7 @@ test.describe('Automation UAT — lifecycle touchpoints', () => {
 
     const dialog = page
       .locator('.glass-tile')
-      .filter({ hasText: /Edit template — Proposal accepted/i });
+      .filter({ hasText: /Edit template - Proposal accepted/i });
     await expect(dialog).toBeVisible();
 
     const subjectInput = dialog.locator('input[placeholder="Subject"]');

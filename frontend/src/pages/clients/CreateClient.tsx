@@ -45,7 +45,7 @@ const CreateClient = ({ onSuccess, onCancel }: CreateClientProps = {}) => {
   const [step, setStep] = useState(1);
 
   // Cross-app prefill (e.g. "Quote in Engage" from the Graft portal): the
-  // link carries the client's details + next=proposal. Read once on mount  - 
+  // link carries the client's details + next=proposal. Read once on mount  -
   // location.search is stable for the life of this form.
   const [prefill] = useState(() => parseClientPrefill(location.search));
   const [nextAction] = useState(() => parseNextAction(location.search));

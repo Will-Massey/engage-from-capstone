@@ -105,7 +105,9 @@ describe('formatSyncHealth', () => {
       now
     );
     expect(result.tone).toBe('warning');
-    expect(result.message).toBe('Sync needs attention: Token expired - reconnect in Settings → Email');
+    expect(result.message).toBe(
+      'Sync needs attention: Token expired - reconnect in Settings → Email'
+    );
   });
 
   it('omits the colon when there is no error message', () => {

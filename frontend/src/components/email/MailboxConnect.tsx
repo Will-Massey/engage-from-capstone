@@ -35,7 +35,7 @@ const providerFromCallbackUrl = (): MailboxProvider | null => {
  * Google, or Outlook.com). Shared between Settings > Email and the Integrations hub
  * so there is a single place that owns the connect/disconnect flow.
  *
- * The picker starts on whatever provider the practice is actually connected to  - 
+ * The picker starts on whatever provider the practice is actually connected to  -
  * defaulting to Microsoft 365 for a Gmail practice showed "Not connected" and
  * invited them to rebind the wrong mailbox.
  */

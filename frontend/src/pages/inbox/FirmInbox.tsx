@@ -366,7 +366,7 @@ export default function FirmInbox() {
     }
 
     // The DTO's from/to fields are flattened display strings (e.g. "Emma
-    // Wilson Design Studio <emma@ewdesign.co.uk>"), not bare addresses  - 
+    // Wilson Design Studio <emma@ewdesign.co.uk>"), not bare addresses  -
     // /mailbox/send's z.string().email() 400s on those, so replies never
     // sent. Extract the bare address before posting.
     const to = extractEmailAddress(
