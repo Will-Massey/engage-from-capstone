@@ -61,19 +61,19 @@ export function readHmrc648Track(metaJson?: string | null): Hmrc648Track | null 
   if (!rec.stage || !(HMRC_64_8_STAGES as readonly string[]).includes(rec.stage)) return null;
   const history = Array.isArray((rec as { history?: unknown }).history)
     ? ((rec as { history: unknown[] }).history
-        .map((item) => {
+        .map((item): Hmrc648HistoryItem | null => {
           if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
           const row = item as Partial<Hmrc648HistoryItem>;
           if (!row.stage || !(HMRC_64_8_STAGES as readonly string[]).includes(row.stage)) {
             return null;
           }
           return {
-            stage: row.stage,
+            stage: row.stage as Hmrc648Stage,
             at: typeof row.at === 'string' ? row.at : '',
-            note: typeof row.note === 'string' ? row.note : undefined,
+            ...(typeof row.note === 'string' ? { note: row.note } : {}),
           };
         })
-        .filter((item): item is Hmrc648HistoryItem => item !== null) as Hmrc648HistoryItem[])
+        .filter((item): item is Hmrc648HistoryItem => item !== null))
     : [];
   return {
     stage: rec.stage,
