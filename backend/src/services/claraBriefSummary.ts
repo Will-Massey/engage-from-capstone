@@ -7,10 +7,7 @@ export type BriefSummaryStats = {
   openMentions: number;
 };
 
-export function formatBriefSummary(
-  stats: BriefSummaryStats,
-  boardSummary?: string | null
-): string {
+export function formatBriefSummary(stats: BriefSummaryStats, boardSummary?: string | null): string {
   const parts: string[] = [];
   if (stats.overdueJobs) {
     parts.push(`${stats.overdueJobs} overdue job${stats.overdueJobs === 1 ? '' : 's'}`);
