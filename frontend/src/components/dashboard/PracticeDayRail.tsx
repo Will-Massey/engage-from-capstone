@@ -105,7 +105,7 @@ export default function PracticeDayRail({
             <Link
               key={t.href}
               to={t.href}
-              className={`path-tile group relative overflow-hidden ${
+              className={`path-tile group relative overflow-hidden max-sm:flex-col max-sm:items-start ${
                 'primary' in t && t.primary
                   ? 'border-emerald-300/70 bg-gradient-to-br from-emerald-50/90 to-white dark:from-emerald-950/40 dark:to-slate-900 dark:border-emerald-800/50'
                   : ''
@@ -128,7 +128,7 @@ export default function PracticeDayRail({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
+                  <span className="break-words text-sm font-semibold leading-snug text-slate-900 dark:text-slate-50">
                     {t.label}
                   </span>
                   {'badge' in t && t.badge != null && t.badge > 0 && (
@@ -137,7 +137,7 @@ export default function PracticeDayRail({
                     </span>
                   )}
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 block break-words text-xs leading-snug text-slate-500 dark:text-slate-400">
                   {t.hint}
                 </span>
               </span>

@@ -178,6 +178,13 @@
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2;
   }
 
+  @media (max-width: 639.98px) {
+    .path-tile {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
   /* Editorial badges - solid tints, no blur, quiet borders */
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
