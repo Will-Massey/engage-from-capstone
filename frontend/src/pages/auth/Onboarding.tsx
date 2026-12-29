@@ -584,13 +584,25 @@ const Onboarding = () => {
               />
               <label className="ml-2 text-sm text-slate-700">
                 I agree to the{' '}
-                <a href="#" className="text-primary-600 hover:text-primary-500">
+                <Link
+                  to="/legal/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-600 hover:text-primary-500"
+                  onClick={(event) => event.stopPropagation()}
+                >
                   Terms of Service
-                </a>{' '}
+                </Link>{' '}
                 and{' '}
-                <a href="#" className="text-primary-600 hover:text-primary-500">
+                <Link
+                  to="/legal/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-600 hover:text-primary-500"
+                  onClick={(event) => event.stopPropagation()}
+                >
                   Privacy Policy
-                </a>
+                </Link>
               </label>
             </div>
 

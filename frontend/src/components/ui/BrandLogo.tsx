@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { resolveBrandLogo } from '../../utils/brandLogo';
+import { DEFAULT_BRAND_LOGO_CLASS, resolveBrandLogo } from '../../utils/brandLogo';
 
 /**
  * Theme-aware Capstone Engage mark.
@@ -33,13 +33,21 @@ export function BrandLogo({
   }, []);
 
   const src = resolveBrandLogo({ tenantLogo, isDark });
-  const img = <img src={src} alt={alt} className={className} />;
+  const imgClassName = tenantLogo ? className : DEFAULT_BRAND_LOGO_CLASS;
+  const img = (
+    <img
+      src={src}
+      alt={alt}
+      className={imgClassName}
+      data-brand-logo={tenantLogo ? 'tenant' : 'default'}
+    />
+  );
 
   if (!framed) return img;
 
   return (
     <span
-      className={`brand-logo-plate inline-flex items-center justify-center overflow-hidden rounded-xl border border-slate-200/90 bg-slate-50 shadow-sm dark:border-slate-600 dark:bg-slate-800/90 ${frameClassName}`}
+      className={`brand-logo-plate inline-flex w-fit max-w-full items-center justify-center self-start overflow-hidden rounded-xl border border-slate-200/90 bg-slate-50 shadow-sm dark:border-slate-600 dark:bg-slate-800/90 ${frameClassName}`}
     >
       <span className="brand-logo-plate-inner flex items-center justify-center p-1.5 sm:p-2">
         {img}
