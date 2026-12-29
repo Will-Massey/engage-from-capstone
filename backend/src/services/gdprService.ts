@@ -501,6 +501,8 @@ export class GDPRService {
             contactName: null,
             notes: null,
             amlSubmissionData: null,
+            riskAssessmentNotes: null,
+            riskAssessedByUserId: null,
             portalToken: null,
             portalTokenExpiry: null,
           },

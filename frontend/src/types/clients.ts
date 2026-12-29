@@ -96,6 +96,11 @@ export interface ClientRecord {
   mtditsaStatus?: MTDITSAStatus | string;
   mtditsaEligible?: boolean;
   notes?: string | null;
+  riskRating?: 'NOT_ASSESSED' | 'LOW' | 'MEDIUM' | 'HIGH' | string;
+  riskAssessmentNotes?: string | null;
+  riskAssessedAt?: string | null;
+  riskAssessedByUserId?: string | null;
+  riskReviewDueAt?: string | null;
   tags?: string[];
   clientRelationship?: ClientRelationship;
   lifecycleStage?: ClientLifecycleStage;

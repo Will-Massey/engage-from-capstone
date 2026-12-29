@@ -25,6 +25,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import AmlPartnerPanel from '../../components/clients/AmlPartnerPanel';
+import ClientRiskAssessmentPanel from '../../components/clients/ClientRiskAssessmentPanel';
 import LoeOnlyModal from '../../components/proposals/LoeOnlyModal';
 import DocumentRequestDialog from '../../components/documents/DocumentRequestDialog';
 import DocumentRequestList, {
@@ -1324,6 +1325,18 @@ const ClientDetail = () => {
               amlSubmittedAt={client.amlSubmittedAt}
               amlCompletedAt={client.amlCompletedAt}
               onUpdated={() => void refreshPortalOs()}
+            />
+          )}
+
+          {client && (
+            <ClientRiskAssessmentPanel
+              clientId={client.id}
+              clientName={client.name}
+              riskRating={client.riskRating}
+              riskAssessmentNotes={client.riskAssessmentNotes}
+              riskAssessedAt={client.riskAssessedAt}
+              riskReviewDueAt={client.riskReviewDueAt}
+              onUpdated={() => void loadClient()}
             />
           )}
 

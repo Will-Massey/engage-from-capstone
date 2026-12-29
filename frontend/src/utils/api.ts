@@ -825,6 +825,15 @@ export const apiClient = {
   updateClient: (id: string, data: UpdateClientPayload) =>
     api.put(`/clients/${id}`, data) as Promise<ApiResponse<ClientRecord>>,
 
+  updateClientRiskAssessment: (
+    id: string,
+    data: {
+      rating: 'NOT_ASSESSED' | 'LOW' | 'MEDIUM' | 'HIGH';
+      notes?: string | null;
+      reviewDueAt?: string | null;
+    }
+  ) => api.patch(`/clients/${id}/risk-assessment`, data) as Promise<ApiResponse<ClientRecord>>,
+
   enrichClientFromCompaniesHouse: (clientId: string, options?: EnrichCompaniesHousePayload) =>
     api.post(`/clients/${clientId}/enrich-companies-house`, options ?? {}) as Promise<
       ApiResponse<EnrichCompaniesHouseResult>
