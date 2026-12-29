@@ -373,6 +373,78 @@ describe('api axios interceptors', () => {
     });
   });
 
+  describe('public legal pages', () => {
+    const legalPaths = [
+      '/engage/legal/terms',
+      '/engage/legal/payment-collection-terms',
+      '/engage/legal/client-payment-authorisation',
+      '/engage/legal/privacy',
+      '/engage/legal/ai-disclosure',
+      '/engage/legal/soc2',
+    ];
+
+    async function loadLegalPage(pathname: string): Promise<void> {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: {
+          pathname,
+          href: '',
+          assign: vi.fn(),
+          replace: vi.fn(),
+        },
+      });
+      Object.defineProperty(window.location, 'href', {
+        configurable: true,
+        get: () => locationHref,
+        set: (value: string) => {
+          locationHref = value;
+        },
+      });
+      await loadApiModule('/engage');
+      clearCsrfCache();
+    }
+
+    it.each(legalPaths)(
+      'does not redirect signed-out visitors from %s to login after /auth/me 401',
+      async (pathname) => {
+        await loadLegalPage(pathname);
+
+        mock.onGet('/auth/me').reply(401, {
+          success: false,
+          error: { code: 'UNAUTHORIZED', message: 'Access token is required' },
+        });
+        mock.onPost('/auth/refresh').reply(401, {
+          success: false,
+          error: { code: 'INVALID_REFRESH_TOKEN', message: 'No session' },
+        });
+
+        await expect(api.get('/auth/me')).rejects.toMatchObject({
+          code: 'UNAUTHORIZED',
+        });
+
+        expect(locationHref).toBe('');
+        expect(authMocks.clearAuth).toHaveBeenCalled();
+      }
+    );
+
+    it('still redirects staff pages to login when refresh fails', async () => {
+      mock.onGet('/auth/me').reply(401, {
+        success: false,
+        error: { code: 'UNAUTHORIZED', message: 'Access token is required' },
+      });
+      mock.onPost('/auth/refresh').reply(401, {
+        success: false,
+        error: { code: 'INVALID_REFRESH_TOKEN', message: 'No session' },
+      });
+
+      await expect(api.get('/auth/me')).rejects.toMatchObject({
+        code: 'UNAUTHORIZED',
+      });
+
+      expect(locationHref).toBe('/engage/login');
+    });
+  });
+
   describe('network and CSRF edge cases', () => {
     it('blocks mutations when CSRF cannot be fetched', async () => {
       mock.onGet('/auth/me').reply(401, {

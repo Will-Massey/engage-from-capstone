@@ -252,6 +252,21 @@ export function isAuthPage(): boolean {
   );
 }
 
+/**
+ * Public legal pages. Signed-out visitors must be able to read these from the
+ * register/login footer. A 401 from session bootstrap must not bounce them to login.
+ */
+export function isPublicLegalPage(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = appRelativePath();
+  return path === '/legal' || path.startsWith('/legal/');
+}
+
+/** Pages that may be viewed signed out - never force a login redirect. */
+export function isSignedOutReadablePage(): boolean {
+  return isPublicClientPage() || isAuthPage() || isPublicLegalPage();
+}
+
 // API URL is configured from environment
 
 /** Avoid stacking identical network/wakeup toasts when Render cold-starts or restarts. */
@@ -531,7 +546,7 @@ api.interceptors.response.use(
           }
         }
 
-        if (!isPublicClientPage() && !isAuthPage()) {
+        if (!isSignedOutReadablePage()) {
           toast.error('Security token expired. Please refresh the page or log in again.');
         }
         return Promise.reject({
@@ -543,6 +558,7 @@ api.interceptors.response.use(
 
       const publicPage = isPublicClientPage();
       const authPage = isAuthPage();
+      const signedOutReadable = isSignedOutReadablePage();
 
       // Handle auth errors - try cookie refresh before forcing re-login
       switch (errorCode) {
@@ -568,15 +584,13 @@ api.interceptors.response.use(
           break;
 
         case 'INVALID_REFRESH_TOKEN':
-          if (authPage || publicPage) {
+          if (signedOutReadable) {
             useAuthStore.getState().clearAuth();
             break;
           }
           useAuthStore.getState().clearAuth();
-          if (!authPage) {
-            window.location.href = appPath('/login');
-            toast.error('Your session has expired. Please log in again.');
-          }
+          window.location.href = appPath('/login');
+          toast.error('Your session has expired. Please log in again.');
           break;
 
         case 'UNAUTHORIZED':
@@ -611,8 +625,10 @@ api.interceptors.response.use(
           }
 
           useAuthStore.getState().clearAuth();
-          window.location.href = appPath('/login');
-          toast.error('Your session has expired. Please log in again.');
+          if (!isPublicLegalPage()) {
+            window.location.href = appPath('/login');
+            toast.error('Your session has expired. Please log in again.');
+          }
           break;
         }
 
