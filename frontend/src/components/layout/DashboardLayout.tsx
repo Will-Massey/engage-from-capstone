@@ -9,6 +9,7 @@ import { useOnboarding } from '../onboarding/useOnboarding';
 import AiAssistant from '../ai/AiAssistant';
 import { LegalFooterLinks } from '../legal/LegalPageLayout';
 import NativeTabBar from './NativeTabBar';
+import { COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL } from '../../lib/companyContact';
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -63,6 +64,12 @@ const DashboardLayout = () => {
             <footer className="pt-5 pb-2 text-slate-500">
               <div className="neu-line mb-4" />
               <LegalFooterLinks />
+              <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
+                Capstone Software Ltd ·{' '}
+                <a href={`tel:${COMPANY_PHONE_TEL}`} className="underline-offset-2 hover:underline">
+                  {COMPANY_PHONE_DISPLAY}
+                </a>
+              </p>
             </footer>
           </div>
         </main>

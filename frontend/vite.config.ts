@@ -3,9 +3,6 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { injectBuildTime } from './src/plugins/injectBuildTime';
 
-// PWA disabled - client portal and public proposal links must not prompt "Install app".
-// Staff use Engage in the browser; a standalone PWA confuses clients receiving proposal links.
-
 const isCapacitorBuild = process.env.CAPACITOR === 'true' || process.env.VITE_CAPACITOR === 'true';
 const appBase = process.env.VITE_APP_BASE || '/';
 // Default production/CI backend port 3001. Local practice isolation can override

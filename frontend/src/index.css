@@ -587,6 +587,27 @@ html {
   }
 }
 
+@media (max-width: 767.98px), (max-width: 1023.98px) and (max-height: 599.98px) {
+  .shell-tabbar {
+    display: block;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .settings-page .glass-tile {
+    padding: 1rem;
+  }
+
+  .settings-page .px-8 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .settings-page .p-8 {
+    padding: 1rem;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023.98px) and (min-height: 600px) {
   html.capacitor-native body {
     padding-bottom: env(safe-area-inset-bottom, 0px);

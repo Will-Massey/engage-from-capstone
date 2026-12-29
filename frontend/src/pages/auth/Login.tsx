@@ -306,7 +306,7 @@ const Login = () => {
           <div className="text-sm">
             <Link
               to="/forgot-password"
-              className="font-medium text-primary-600 hover:text-primary-500"
+              className="inline-flex min-h-11 items-center font-medium text-primary-600 hover:text-primary-500"
             >
               Forgot password?
             </Link>
@@ -357,7 +357,10 @@ const Login = () => {
 
       <p className="mt-6 text-center text-sm text-slate-700 dark:text-slate-300">
         Don&apos;t have an account?{' '}
-        <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
+        <Link
+          to="/register"
+          className="inline-flex min-h-11 items-center font-medium text-primary-600 hover:text-primary-500"
+        >
           Start your free trial
         </Link>
       </p>

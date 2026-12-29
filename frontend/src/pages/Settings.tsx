@@ -1145,11 +1145,26 @@ const Settings = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
-      <div className="flex flex-col lg:flex-row gap-10">
+    <div className="settings-page space-y-6 animate-fade-in max-w-7xl mx-auto">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
         {/* Sidebar - Modern card style */}
         <div className="lg:w-72 flex-shrink-0">
-          <nav className="space-y-2 glass-tile p-3">
+          <label className="mb-3 block lg:hidden">
+            <span className="mb-1 block text-xs font-medium text-slate-500">Settings section</span>
+            <select
+              className="input-field w-full"
+              value={activeTab}
+              onChange={(e) => selectTab(e.target.value)}
+              aria-label="Settings section"
+            >
+              {visibleTabs.map((tab) => (
+                <option key={tab.id} value={tab.id}>
+                  {tab.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <nav className="hidden space-y-2 glass-tile p-3 lg:block">
             {visibleTabs.map((tab) => (
               <button
                 key={tab.id}
@@ -1184,10 +1199,11 @@ const Settings = () => {
           </nav>
 
           {/* Quick Help Card */}
-          <div className="mt-4 glass-tile bg-gradient-to-br from-primary-500/95 to-primary-600/95 border-primary-400/30 p-5 text-white">
-            <h4 className="font-semibold text-sm">Need Help?</h4>
-            <p className="text-xs text-primary-100 mt-1.5">
-              Contact support@capstonesoftware.co.uk for assistance with settings.
+          <div className="mt-4 glass-tile p-5">
+            <h4 className="font-semibold text-sm text-slate-900 dark:text-white">Need Help?</h4>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5">
+              Contact support@capstonesoftware.co.uk or call 01327 228522 for assistance with
+              settings.
             </p>
           </div>
         </div>

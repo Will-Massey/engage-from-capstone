@@ -29,7 +29,10 @@ const PageHeader = ({ title, description, breadcrumbs, backTo, actions }: PageHe
           {breadcrumbs!.map((crumb, index) => {
             const isLast = index === breadcrumbs!.length - 1;
             return (
-              <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
+              <span
+                key={`${crumb.label}-${index}`}
+                className="inline-flex items-center gap-1 whitespace-nowrap"
+              >
                 {index > 0 && (
                   <ChevronRightIcon
                     className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 shrink-0"

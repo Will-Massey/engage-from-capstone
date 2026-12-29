@@ -1,6 +1,6 @@
 # Engage mobile shells (Capacitor) — W4.1
 
-**Status:** Real Xcode and Android Studio projects, not a PWA. iOS is `frontend/ios` (iPhone and iPad, `TARGETED_DEVICE_FAMILY = 1,2`). Android is `frontend/android` (phones and large screens, resizable activity).  
+**Status:** Real Xcode and Android Studio projects. The same SPA is also installable as a PWA scoped to `/engage/`. iOS is `frontend/ios` (iPhone and iPad, `TARGETED_DEVICE_FAMILY = 1,2`). Android is `frontend/android` (phones and large screens, resizable activity).  
 **App id:** `uk.co.capstonesoftware.engage`  
 **Display name:** Capstone Engage  
 **Web dir:** `frontend/dist` (Capacitor build mode, `npm run build:capacitor`)  
@@ -10,12 +10,12 @@
 
 The same Engage SPA runs in the WebView. Sign-in, clients, proposals, jobs, and inbox are the staff product, not a separate mobile rewrite.
 
-| Screen                                 | Chrome                                                                                                |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| iPhone, Android phone, landscape phone | Bottom tabs (Home, Jobs, Inbox, Clients, Proposals) and a drawer for the rest of the nav              |
-| iPad (portrait and landscape)          | Persistent sidebar. The tab bar is not stretched across the tablet                                    |
-| Android tablet / large screen          | Same adaptive sidebar when the window is at least 768×600 CSS pixels. Phones stay on the phone chrome |
-| Desktop web at 1024px and wider        | Existing sidebar                                                                                      |
+| Screen                                                      | Chrome                                                                                                |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| iPhone, Android phone, landscape phone, and phone-width web | Bottom tabs (Home, Jobs, Inbox, Clients, Proposals) and a drawer for the rest of the nav              |
+| iPad (portrait and landscape)                               | Persistent sidebar. The tab bar is not stretched across the tablet                                    |
+| Android tablet / large screen                               | Same adaptive sidebar when the window is at least 768×600 CSS pixels. Phones stay on the phone chrome |
+| Desktop web at 1024px and wider                             | Existing sidebar                                                                                      |
 
 Thresholds live in `frontend/src/lib/layoutMode.ts` and the shell media queries in `frontend/src/index.css`. Proposal and job lists use cards until the window is wide enough for the table. Sign-in is a single column on a phone and a two-pane layout on iPad.
 

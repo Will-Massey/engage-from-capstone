@@ -232,10 +232,10 @@ export default function AuditTab() {
 
       {/* Dedicated Access & Signature History - prominent compliance view */}
       <div className="glass-tile p-6">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div>
+        <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <ShieldCheckIcon className="h-5 w-5 text-primary-600" />
+              <ShieldCheckIcon className="h-5 w-5 shrink-0 text-primary-600" />
               <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 Access &amp; Signature History
               </h2>
@@ -245,7 +245,7 @@ export default function AuditTab() {
               events. Use for compliance and audit.
             </p>
           </div>
-          <div className="flex items-center gap-1.5 print:hidden">
+          <div className="flex flex-wrap items-center gap-1.5 print:hidden">
             <button
               onClick={loadAuditTrail}
               disabled={loadingAudit}
