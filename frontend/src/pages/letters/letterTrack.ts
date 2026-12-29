@@ -60,7 +60,7 @@ export function readHmrc648Track(metaJson?: string | null): Hmrc648Track | null 
   const rec = track as Partial<Hmrc648Track>;
   if (!rec.stage || !(HMRC_64_8_STAGES as readonly string[]).includes(rec.stage)) return null;
   const history = Array.isArray((rec as { history?: unknown }).history)
-    ? ((rec as { history: unknown[] }).history
+    ? (rec as { history: unknown[] }).history
         .map((item): Hmrc648HistoryItem | null => {
           if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
           const row = item as Partial<Hmrc648HistoryItem>;
@@ -73,7 +73,7 @@ export function readHmrc648Track(metaJson?: string | null): Hmrc648Track | null 
             ...(typeof row.note === 'string' ? { note: row.note } : {}),
           };
         })
-        .filter((item): item is Hmrc648HistoryItem => item !== null))
+        .filter((item): item is Hmrc648HistoryItem => item !== null)
     : [];
   return {
     stage: rec.stage,
