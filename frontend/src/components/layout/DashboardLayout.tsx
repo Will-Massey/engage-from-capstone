@@ -55,8 +55,11 @@ const DashboardLayout = () => {
           </div>
         </div>
 
-        <main id="main-content" className="pt-20 pb-44 px-4 sm:px-6 lg:px-8 lg:pb-28">
-          <div className="mx-auto max-w-7xl space-y-4 sm:space-y-5 max-lg:pr-20">
+        <main
+          id="main-content"
+          className="px-4 pt-20 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pb-28"
+        >
+          <div className="mx-auto max-w-7xl space-y-4 sm:space-y-5">
             <div className="print-hide-chrome">
               <AppRouteHeader />
             </div>

@@ -121,7 +121,7 @@ export default function ClaraMorningBrief() {
           </div>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">
-              Clara · morning brief
+              Clara · today&apos;s brief
             </p>
             <h2
               id="clara-morning-heading"
@@ -191,9 +191,7 @@ export default function ClaraMorningBrief() {
                       {a.title}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500 line-clamp-2">
-                    {a.detail}
-                  </span>
+                  <span className="mt-0.5 block break-all text-xs text-slate-500">{a.detail}</span>
                   <span className="mt-1 block text-xs font-semibold text-emerald-700 dark:text-emerald-400 sm:hidden">
                     {a.cta}
                   </span>

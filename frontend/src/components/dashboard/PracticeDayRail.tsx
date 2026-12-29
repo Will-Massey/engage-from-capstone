@@ -33,7 +33,7 @@ export default function PracticeDayRail({
         overdueJobs > 0
           ? `${overdueJobs} overdue · ${openJobs} open`
           : openJobs > 0
-            ? `${openJobs} open jobs`
+            ? `${openJobs} open job${openJobs === 1 ? '' : 's'}`
             : 'Delivery board',
       icon: BriefcaseIcon,
       tone: overdueJobs > 0 ? 'rose' : 'mint',

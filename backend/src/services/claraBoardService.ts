@@ -136,7 +136,7 @@ export async function prioritiseJobsBoard(
   const summary =
     items.length === 0
       ? 'Board looks calm. No high-risk open jobs.'
-      : `${items.length} jobs need attention` +
+      : `${items.length} job${items.length === 1 ? '' : 's'} need${items.length === 1 ? 's' : ''} attention` +
         (overdueN ? ` · ${overdueN} overdue` : '') +
         (helpN ? ` · ${helpN} need help` : '');
 
