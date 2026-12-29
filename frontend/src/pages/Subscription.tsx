@@ -17,7 +17,7 @@ interface PricingTier {
   priceId?: string;
 }
 
-const TIER_ORDER = ['STARTER', 'PROFESSIONAL', 'ENTERPRISE'] as const;
+const TIER_ORDER = ['STARTER', 'PROFESSIONAL'] as const;
 
 /**
  * App Store Review Guideline 3.1.1.

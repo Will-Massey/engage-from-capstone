@@ -505,7 +505,7 @@ export function getPageMeta(pathname: string): {
     return {
       title: 'Partner programme',
       description:
-        'Refer UK accountancy firms to Engage and earn recurring commission - ideal for resellers, networks, and consultants',
+        'Refer UK accountancy firms to Engage on Solo or Practice. Partnership terms are agreed with Capstone.',
       breadcrumbs: [{ label: 'Dashboard', href: '/' }, { label: 'Partner programme' }],
     };
   }

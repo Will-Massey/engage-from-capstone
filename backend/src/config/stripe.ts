@@ -44,7 +44,7 @@ const PROFESSIONAL_LIMITS = {
   maxClients: 500,
   maxProposals: 'Unlimited' as const,
   features: [
-    'Everything in Starter',
+    'Everything in Solo',
     'Custom branding',
     'Advanced analytics',
     'Priority support',
@@ -57,7 +57,7 @@ const ENTERPRISE_LIMITS = {
   maxClients: 'Unlimited' as const,
   maxProposals: 'Unlimited' as const,
   features: [
-    'Everything in Professional',
+    'Everything in Practice',
     'White-label options',
     'Dedicated support',
     'Custom integrations',

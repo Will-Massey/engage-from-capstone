@@ -10,26 +10,26 @@ import { BrandLogo } from '../components/ui/BrandLogo';
 const benefits = [
   {
     icon: CurrencyPoundIcon,
-    title: '20% referral commission',
-    body: 'Earn recurring commission on every practice you refer that subscribes to Professional or Enterprise.',
+    title: 'Referral partnership',
+    body: 'Refer practices that subscribe to Solo (£29 a month + VAT) or Practice (£59 a month + VAT). Commission is agreed with Capstone; this page does not quote a rate.',
     tone: 'mint' as const,
   },
   {
     icon: SparklesIcon,
     title: 'Co-branded onboarding',
-    body: 'Your logo on the client journey - white-label portal and proposal links for Enterprise partners.',
+    body: 'Ask Capstone about putting your logo on the client journey, including the portal and proposal links.',
     tone: 'sky' as const,
   },
   {
     icon: BuildingOffice2Icon,
     title: 'Agency sub-accounts',
-    body: 'Manage multiple practices from one Enterprise parent account with consolidated reporting.',
+    body: 'Manage more than one practice from a parent account, with consolidated reporting where that is enabled for your firm.',
     tone: 'violet' as const,
   },
   {
     icon: UserGroupIcon,
-    title: 'Founding Practice pricing',
-    body: 'Lock in £79/month Professional for 12 months for practices you onboard in the first 20 slots.',
+    title: 'Published plans',
+    body: 'Solo is £29 a month + VAT. Practice is £59 a month + VAT for the whole team. Trials last 7 days, with no card required to start.',
     tone: 'amber' as const,
   },
 ];
@@ -46,8 +46,8 @@ export default function PartnerProgramme() {
               Partner programme
             </h1>
             <p className="mt-2 max-w-lg text-sm text-slate-600 dark:text-slate-300">
-              Refer practices, earn commission, and co-brand the Engage journey - independent of
-              TaxCalc distribution.
+              Refer practices, agree a partnership with Capstone, and co-brand the Engage journey.
+              Independent of TaxCalc distribution.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/switch-from-engager" className="btn-primary text-sm">

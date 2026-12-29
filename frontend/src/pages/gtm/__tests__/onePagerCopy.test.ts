@@ -12,9 +12,10 @@ describe('formatCompetitorOnePager', () => {
     expect(formatEngageLadder()).toBe(
       ENGAGE_TIERS.map((tier) => `£${tier.monthly} ${tier.name}`).join(' · ')
     );
-    expect(text).toContain('£49 Starter');
-    expect(text).toContain('£99 Professional');
-    expect(text).toContain('£249 Enterprise');
+    expect(text).toContain('£29 Solo');
+    expect(text).toContain('£59 Practice');
+    expect(text).not.toContain('£49 Starter');
+    expect(text).not.toContain('£79');
     expect(text).toContain('Do not race to £9/client');
   });
 
