@@ -6,6 +6,9 @@
   "observability": {
     "enabled": true,
   },
+  // Keep dashboard-managed variables across wrangler deploy. MAINTENANCE_MODE
+  // is intentionally absent from vars so a deploy cannot switch it off.
+  "keep_vars": true,
   // Marketing page for anonymous visitors at /engage/ + its assets under /engage/site/.
   // run_worker_first so the worker's cookie gate decides, not the asset router.
   "assets": {

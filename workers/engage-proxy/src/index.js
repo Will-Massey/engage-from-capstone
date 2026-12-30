@@ -22,6 +22,7 @@
 
 import { cachePolicyForPath, spaIndexCacheKey, withCacheControl } from './cachePolicy.js';
 import { firstTouchSearch, rewriteEngageRegisterLinks } from './attributionLinks.js';
+import { isMaintenanceMode, maintenanceResponse } from './maintenance.js';
 
 const FRONTEND_UPSTREAM = 'https://engage-frontend-0g6u.onrender.com';
 const BACKEND_UPSTREAM = 'https://engage-backend-e1ue.onrender.com';
@@ -311,6 +312,12 @@ export default {
 
     if (!pathname.startsWith(PREFIX)) {
       return new Response('Not found', { status: 404 });
+    }
+
+    // Dashboard-managed MAINTENANCE_MODE only. Do not declare it in wrangler
+    // vars: a deploy would overwrite the dashboard value. Unset means off.
+    if (isMaintenanceMode(env)) {
+      return maintenanceResponse(pathname);
     }
 
     if (pathname === PREFIX) {
