@@ -32,7 +32,7 @@ Apply these on the existing Oregon web service `engage-backend` (`engage-backend
 
 Keep `NODE_VERSION` on 20.x. Render already sets `PORT`. Leave auto-deploy off.
 
-Optional: set `MAINTENANCE_MODE` to `on` to take the proxy offline with 503 responses on every path except `/healthz`. Leave it unset in normal operation.
+Set `MAINTENANCE_MODE` to `on` for the deploy. Every path except `/healthz` then returns 503 with `Retry-After: 600`. Switch `MAINTENANCE_MODE` to `off` only when the Frankfurt backend is verified.
 
 ### Environment variables to remove
 
@@ -115,10 +115,12 @@ Remove every current app variable from the Oregon service. The proxy does not us
 
 ## Cutover order
 
-1. Confirm the moved backend is live at `https://capstonesoftware.co.uk/engage`.
+1. Before the switch, save the Oregon service's current environment settings into the operator's secure store, using the Render dashboard environment export or the Render API env-vars list. Never put those values in the repo, a file or chat.
 2. Point the Cloudflare worker away from this Oregon host. The worker currently sends `/engage/api` to `engage-backend-e1ue.onrender.com`. If that remains after Oregon starts proxying to `/engage`, requests loop.
-3. Apply the Render settings above on `engage-backend` and deploy this folder.
-4. Check `GET https://engage-backend-e1ue.onrender.com/healthz` returns 200, then confirm a sample API path such as `/api/auth/me` reaches the new backend.
+3. Apply the Render settings above on `engage-backend`, set `MAINTENANCE_MODE=on`, and deploy this folder.
+4. Check `GET https://engage-backend-e1ue.onrender.com/healthz` returns 200.
+5. Verify the Frankfurt backend is serving `https://capstonesoftware.co.uk/engage`.
+6. Set `MAINTENANCE_MODE` to `off`, then confirm a sample API path such as `/api/auth/me` reaches the new backend.
 
 Passing QA is a prerequisite before this is deployed.
 
@@ -133,6 +135,8 @@ To put the Oregon service back to the Engage app, restore these settings on `eng
 | Start Command     | `cd backend && npm start`                                 |
 | Health Check Path | `/health`                                                 |
 
-Restore the environment variables from Render's own copy of the service settings. Never write those values to files in this repository or anywhere else.
+Restore the environment variables from the operator's secure store, where they were saved before the switch from the Render dashboard environment export or the Render API env-vars list. Never write those values to the repo, a file or chat.
 
-Remove `MAINTENANCE_MODE` if it was set for the proxy. Redeploy the previous Engage backend commit after the settings are restored.
+For the data side, follow the Engage move runbook, database rollback.
+
+Remove `MAINTENANCE_MODE` after the original Engage settings are restored. Redeploy the previous Engage backend commit after the settings are restored.

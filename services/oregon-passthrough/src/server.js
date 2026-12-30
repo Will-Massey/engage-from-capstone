@@ -25,6 +25,68 @@ function pathWithoutQuery(url) {
   return queryIndex === -1 ? url : url.slice(0, queryIndex);
 }
 
+function decodePathCandidate(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
+function pathHasDotDotSegment(rawPath) {
+  const candidates = [rawPath];
+  const decodedPath = decodePathCandidate(rawPath);
+  if (decodedPath !== null && decodedPath !== rawPath) {
+    candidates.push(decodedPath);
+  }
+
+  for (const candidate of candidates) {
+    for (const segment of candidate.split('/')) {
+      if (segment === '..') {
+        return true;
+      }
+      const decodedSegment = decodePathCandidate(segment);
+      if (decodedSegment === '..') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function headerValues(value) {
+  if (value === undefined) {
+    return [];
+  }
+  return Array.isArray(value) ? value : [value];
+}
+
+function connectionListedHeaders(headers) {
+  const names = new Set();
+  const sources = [];
+  if (headers) {
+    sources.push(headers.connection);
+    if (headers.Connection) {
+      sources.push(headers.Connection);
+    }
+  }
+  for (const source of sources) {
+    for (const value of headerValues(source)) {
+      for (const part of String(value).split(',')) {
+        const name = part.trim().toLowerCase();
+        if (name) {
+          names.add(name);
+        }
+      }
+    }
+  }
+  return names;
+}
+
+function isHopByHopHeader(name, connectionNames) {
+  return HOP_BY_HOP.has(name) || connectionNames.has(name);
+}
+
 function isMaintenanceOn(value) {
   return String(value || '') === 'on';
 }
@@ -80,16 +142,18 @@ function clientForwardedFor(req) {
 
 function buildForwardHeaders(req, target) {
   const headers = {};
+  const connectionNames = connectionListedHeaders(req.headers);
   for (const [name, value] of Object.entries(req.headers)) {
     if (value === undefined) {
       continue;
     }
-    if (HOP_BY_HOP.has(name) || name === 'host') {
+    if (isHopByHopHeader(name, connectionNames) || name === 'host') {
       continue;
     }
     headers[name] = value;
   }
   headers.host = target.host;
+  headers['x-forwarded-proto'] = 'https';
   const forwardedFor = clientForwardedFor(req);
   if (forwardedFor) {
     headers['x-forwarded-for'] = forwardedFor;
@@ -99,8 +163,9 @@ function buildForwardHeaders(req, target) {
 
 function copyUpstreamHeaders(upstreamRes, res) {
   const distinct = upstreamRes.headersDistinct || {};
+  const connectionNames = connectionListedHeaders(upstreamRes.headers);
   for (const [name, values] of Object.entries(distinct)) {
-    if (!values || HOP_BY_HOP.has(name)) {
+    if (!values || isHopByHopHeader(name, connectionNames)) {
       continue;
     }
     res.setHeader(name, values.length === 1 ? values[0] : values);
@@ -205,6 +270,11 @@ function createProxyServer(options = {}) {
 
     res.on('finish', logOnce);
     res.on('close', logOnce);
+
+    if (pathHasDotDotSegment(path)) {
+      sendLocal(res, 400, {}, 'Bad request');
+      return;
+    }
 
     if (path === '/healthz') {
       sendLocal(res, 200, {}, 'ok');

@@ -285,6 +285,72 @@ describe('oregon pass-through proxy', () => {
     const res = await request(proxyPort, { path: '/api/slow' });
     assert.equal(res.status, 504);
   });
+
+  it('strips hop-by-hop headers, including names listed in Connection', async () => {
+    resetMock();
+    mockHandler = (_req, res) => {
+      res.writeHead(200, {
+        'Content-Type': 'text/plain',
+        Connection: 'close, X-Upstream-Hop',
+        'Keep-Alive': 'timeout=99',
+        'X-Upstream-Hop': 'secret',
+        'X-Keep-Me': 'visible',
+      });
+      res.end('ok');
+    };
+    const res = await request(proxyPort, {
+      path: '/api/auth/me',
+      headers: {
+        Connection: 'keep-alive, X-Client-Hop',
+        'Keep-Alive': 'timeout=42',
+        'Proxy-Connection': 'keep-alive',
+        Upgrade: 'websocket',
+        TE: 'trailers',
+        'X-Client-Hop': 'drop-me',
+        'X-Keep-Me': 'visible',
+      },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(lastUpstream.headers['x-client-hop'], undefined);
+    assert.notEqual(lastUpstream.headers['keep-alive'], 'timeout=42');
+    assert.equal(lastUpstream.headers['proxy-connection'], undefined);
+    assert.equal(lastUpstream.headers.upgrade, undefined);
+    assert.equal(lastUpstream.headers.te, undefined);
+    assert.equal(lastUpstream.headers['x-keep-me'], 'visible');
+    assert.equal(res.headers['x-upstream-hop'], undefined);
+    assert.notEqual(res.headers['keep-alive'], 'timeout=99');
+    assert.equal(res.headers['x-keep-me'], 'visible');
+  });
+
+  it('rejects raw and percent-encoded .. path segments with 400', async () => {
+    resetMock();
+    const blocked = [
+      '/api/../secret',
+      '/api/%2e%2e/secret',
+      '/api/%2E%2E/secret',
+      '/api/.%2e/secret',
+      '/api/%2e./secret',
+    ];
+    for (const path of blocked) {
+      const res = await request(proxyPort, { path });
+      assert.equal(res.status, 400, path);
+      assert.equal(lastUpstream, null, path);
+    }
+
+    const allowed = await request(proxyPort, { path: '/api/foo..bar?next=../ok' });
+    assert.equal(allowed.status, 200);
+    assert.equal(lastUpstream.url, '/engage/api/foo..bar?next=../ok');
+  });
+
+  it('sets X-Forwarded-Proto to https', async () => {
+    resetMock();
+    const res = await request(proxyPort, {
+      path: '/api/auth/me',
+      headers: { 'X-Forwarded-Proto': 'http' },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(lastUpstream.headers['x-forwarded-proto'], 'https');
+  });
 });
 
 describe('maintenance mode', () => {
