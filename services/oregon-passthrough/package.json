@@ -1,0 +1,13 @@
+{
+  "name": "oregon-passthrough",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pass-through reverse proxy for older Engage mobile builds that still call the Oregon Render host.",
+  "engines": {
+    "node": ">=20 <21"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
