@@ -62,6 +62,8 @@ export async function runScheduledAutomations(): Promise<{
     logger.info(
       `Scheduled automations: ${tenants.length} tenant(s), ${totalActed} action(s) total`
     );
+    const { notifyStaffAfterBatch } = await import('../services/clientEmailApprovals/notify.js');
+    await notifyStaffAfterBatch(tenants.map((t) => t.id));
   }
   return { tenantsRun: tenants.length, totalActed };
 }

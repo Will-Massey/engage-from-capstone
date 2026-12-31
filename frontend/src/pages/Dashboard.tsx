@@ -25,6 +25,8 @@ import FirstProposalWizard from '../components/onboarding/FirstProposalWizard';
 import { isFirstProposalWizardDismissed } from '../components/onboarding/firstProposalWizardStorage';
 import RecurringRevenueWidget from '../components/analytics/RecurringRevenueWidget';
 import DunningQueue from '../components/analytics/DunningQueue';
+import PendingClientEmailsFlag from '../components/dashboard/PendingClientEmailsFlag';
+import type { EmailApprovalSummary } from '../utils/emailApprovals';
 
 const RevenueAndPieCharts = lazy(() =>
   import('./DashboardRecharts').then((m) => ({ default: m.RevenueAndPieCharts }))
@@ -110,6 +112,9 @@ const Dashboard = () => {
   const [sentProposalCount, setSentProposalCount] = useState<number | null>(null);
   const [showFirstProposalWizard, setShowFirstProposalWizard] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [emailApprovalSummary, setEmailApprovalSummary] = useState<EmailApprovalSummary | null>(
+    null
+  );
   const [jobsPipeline, setJobsPipeline] = useState<{
     openCount: number;
     openFeePence: number;
@@ -324,6 +329,16 @@ const Dashboard = () => {
       } catch {
         /* non-critical dashboard widget - ignore */
       }
+
+      try {
+        const approvalRes = (await timeout(
+          apiClient.getEmailApprovalSummary() as Promise<any>,
+          8000
+        )) as any;
+        setEmailApprovalSummary(approvalRes?.data || null);
+      } catch {
+        setEmailApprovalSummary(null);
+      }
     } catch (error) {
       // Error handled by UI - will use default empty data
     } finally {
@@ -469,6 +484,8 @@ const Dashboard = () => {
           </Link>
         </div>
       </div>
+
+      <PendingClientEmailsFlag summary={emailApprovalSummary} />
 
       <PracticeDayRail
         overdueJobs={jobsPipeline?.overdueCount ?? 0}

@@ -4,7 +4,6 @@
  */
 
 import { prisma } from '../config/database.js';
-import { tenantMailer } from '../services/tenantMailer.js';
 import logger from '../config/logger.js';
 import {
   tryGenerateFollowUpEmail,
@@ -14,6 +13,11 @@ import { getProposalSettings } from '../utils/tenantProposalSettings.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { penceToPounds } from '../utils/proposalPricing.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import {
+  findApprovalBySourceKey,
+  queueAutomaticClientEmail,
+} from '../services/clientEmailApprovals/queue.js';
+import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
 
 export const PROPOSAL_CHASE_SENT_ACTION = 'PROPOSAL_CHASE_SENT';
 
@@ -87,7 +91,11 @@ async function alreadySentChaseToday(proposalId: string): Promise<boolean> {
   return Boolean(existing);
 }
 
-async function alreadySentChaseForDay(proposalId: string, chaseDay: number): Promise<boolean> {
+async function alreadySentChaseForDay(
+  proposalId: string,
+  chaseDay: number,
+  tenantId: string
+): Promise<boolean> {
   const existing = await prisma.activityLog.findFirst({
     where: {
       entityType: 'PROPOSAL',
@@ -97,17 +105,23 @@ async function alreadySentChaseForDay(proposalId: string, chaseDay: number): Pro
     },
     select: { id: true },
   });
-  return Boolean(existing);
+  if (existing) return true;
+  const queued = await findApprovalBySourceKey(
+    tenantId,
+    `proposalChase:${proposalId}:day${chaseDay}`
+  );
+  return Boolean(queued);
 }
 
 async function nextChaseDayDue(
   proposalId: string,
   daysSinceSent: number,
-  sequence: number[]
+  sequence: number[],
+  tenantId: string
 ): Promise<number | null> {
   const sorted = [...sequence].sort((a, b) => a - b);
   for (const day of sorted) {
-    if (daysSinceSent >= day && !(await alreadySentChaseForDay(proposalId, day))) {
+    if (daysSinceSent >= day && !(await alreadySentChaseForDay(proposalId, day, tenantId))) {
       return day;
     }
   }
@@ -180,64 +194,24 @@ async function sendChaseEmail(
       body = fallback.body;
     }
 
-    const result = await tenantMailer.send({
+    const queued = await queueAutomaticClientEmail({
       tenantId: proposal.tenantId,
-      messageType: 'FOLLOW_UP',
-      message: {
-        to,
-        subject,
-        text: body,
-        html: body.replace(/\n/g, '<br>'),
-        replyTo: proposal.createdBy?.email || undefined,
-      },
-      relatedIds: { proposalId: proposal.id, clientId: proposal.clientId },
-    });
-
-    if (!result.success) {
-      logger.error(`Chase email failed for proposal ${proposal.id}: ${result.error}`);
-      return false;
-    }
-
-    const emailHistory = JSON.parse(proposal.emailHistory || '[]') as Array<
-      Record<string, unknown>
-    >;
-    emailHistory.push({
-      type: 'CHASE',
-      chaseDay,
-      sentAt: new Date().toISOString(),
-      to,
+      source: 'PROPOSAL_CHASE',
+      sourceKey: `proposalChase:${proposal.id}:day${chaseDay}`,
+      recipientEmail: to,
+      recipientName: proposal.client.contactName || proposal.client.name,
       subject,
-      messageId: result.messageId,
+      bodyText: body,
+      bodyHtml: body.replace(/\n/g, '<br>'),
+      replyTo: proposal.createdBy?.email || undefined,
+      messageType: 'FOLLOW_UP',
+      relatedProposalId: proposal.id,
+      relatedClientId: proposal.clientId,
+      payload: { chaseDay, aiPersonalised: Boolean(aiDraft) },
     });
 
-    await prisma.proposal.update({
-      where: { id: proposal.id },
-      data: {
-        lastEmailedAt: new Date(),
-        emailHistory: JSON.stringify(emailHistory),
-      },
-    });
-
-    await prisma.activityLog.create({
-      data: {
-        tenantId: proposal.tenantId,
-        userId: proposal.createdById,
-        action: PROPOSAL_CHASE_SENT_ACTION,
-        entityType: 'PROPOSAL',
-        entityId: proposal.id,
-        proposalId: proposal.id,
-        description: `Sent chase reminder email (day ${chaseDay} after send)`,
-        metadata: JSON.stringify({
-          chaseDay,
-          to,
-          messageId: result.messageId,
-          aiPersonalised: Boolean(aiDraft),
-        }),
-      },
-    });
-
-    logger.info(`Chase email sent for proposal ${proposal.id} (day ${chaseDay})`);
-    return true;
+    logger.info(`Chase email queued for approval on proposal ${proposal.id} (day ${chaseDay})`);
+    return queued.created || Boolean(queued.id);
   } catch (error) {
     logger.error(`Error sending chase for proposal ${proposal.id}:`, error);
     return false;
@@ -262,6 +236,8 @@ export async function runProposalChaseJob(): Promise<{
     const proposals = await loadChaseCandidates();
     logger.info(`Found ${proposals.length} unsigned proposals for chase evaluation`);
 
+    const tenantsQueued = new Set<string>();
+
     for (const proposal of proposals) {
       const settings = getProposalSettings(proposal.tenant.settings);
       if (!settings.chaseSequenceEnabled) {
@@ -284,7 +260,12 @@ export async function runProposalChaseJob(): Promise<{
         continue;
       }
 
-      const chaseDay = await nextChaseDayDue(proposal.id, daysSinceSent, sequence);
+      const chaseDay = await nextChaseDayDue(
+        proposal.id,
+        daysSinceSent,
+        sequence,
+        proposal.tenantId
+      );
       if (!chaseDay) {
         stats.skipped++;
         continue;
@@ -293,6 +274,7 @@ export async function runProposalChaseJob(): Promise<{
       const ok = await sendChaseEmail(proposal, chaseDay, sequence);
       if (ok) {
         stats.sent++;
+        tenantsQueued.add(proposal.tenantId);
       } else {
         stats.failed++;
       }
@@ -300,8 +282,10 @@ export async function runProposalChaseJob(): Promise<{
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
 
+    await notifyStaffAfterBatch(tenantsQueued);
+
     logger.info(
-      `Proposal chase job completed: ${stats.sent} sent, ${stats.failed} failed, ${stats.skipped} skipped`
+      `Proposal chase job completed: ${stats.sent} queued, ${stats.failed} not queued, ${stats.skipped} skipped`
     );
     return { success: true, ...stats };
   } catch (error) {

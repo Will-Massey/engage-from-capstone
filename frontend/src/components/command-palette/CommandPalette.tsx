@@ -20,6 +20,7 @@ import {
   ShieldCheckIcon,
   ArrowUpTrayIcon,
   InboxIcon,
+  ClipboardDocumentListIcon,
 } from '@heroicons/react/24/outline';
 import { useAuthStore } from '../../stores/authStore';
 import { apiClient } from '../../utils/api';
@@ -200,6 +201,14 @@ const CommandPalette = ({ isOpen, onClose }: CommandPaletteProps) => {
         icon: InboxIcon,
         category: 'Navigation',
         action: () => navigate('/inbox'),
+      },
+      {
+        id: 'nav-email-approvals',
+        title: 'Go to email approvals',
+        subtitle: 'Client emails waiting for a person to approve',
+        icon: ClipboardDocumentListIcon,
+        category: 'Navigation',
+        action: () => navigate('/email-approvals'),
       },
       {
         id: 'nav-jobs',

@@ -390,6 +390,7 @@ model Tenant {
   grokDraftConfirmations GrokDraftConfirmation[]
   xaiUsages             XaiUsage[]
   voicePendingChanges   VoicePendingChange[]
+  clientEmailApprovals  ClientEmailApproval[]
 
   @@index([subdomain])
   @@index([isActive])
@@ -1762,4 +1763,58 @@ model MailAiReplyDraft {
   @@index([tenantId, status])
   @@index([tenantId, conversationId])
   @@map("mail_ai_reply_drafts")
+}
+
+// ==================== CLIENT EMAIL APPROVALS ====================
+
+enum ClientEmailApprovalStatus {
+  PENDING
+  SENT
+  REJECTED
+  EXPIRED
+}
+
+enum ClientEmailApprovalSource {
+  EMAIL_AUTOMATION
+  PROPOSAL_CHASE
+  TOUCHPOINT
+  MAIL_AUTO_REPLY
+  DOCUMENT_REQUEST
+}
+
+/// Automatic client-facing email held until a staff member of the practice
+/// approves, edits and sends, or rejects it. Nothing in this table is sent
+/// without that decision. Staff notice emails are not stored here.
+model ClientEmailApproval {
+  id                    String                     @id @default(uuid())
+  tenantId              String
+  tenant                Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status                ClientEmailApprovalStatus  @default(PENDING)
+  source                ClientEmailApprovalSource
+  sourceJob             String
+  sourceKey             String
+  recipientEmail        String
+  recipientName         String?
+  subject               String
+  bodyText              String                     @db.Text
+  bodyHtml              String?                    @db.Text
+  replyTo               String?
+  messageType           String
+  relatedProposalId     String?
+  relatedClientId       String?
+  relatedTouchpointId   String?
+  relatedMailDraftId    String?
+  relatedDocumentRequestId String?
+  payloadJson           String                     @default("{}")
+  createdAt             DateTime                   @default(now())
+  expiresAt             DateTime
+  decidedAt             DateTime?
+  decidedById           String?
+  sentAt                DateTime?
+  rejectReason          String?
+
+  @@unique([tenantId, sourceKey])
+  @@index([tenantId, status, createdAt])
+  @@index([status, expiresAt])
+  @@map("client_email_approvals")
 }

@@ -72,6 +72,7 @@ const SidebarNavItems = ({ pathname, onNavigate }: SidebarNavItemsProps) => {
   const aiConfigured = useAiAssistantStore((s) => s.configured);
   const user = useAuthStore((s) => s.user);
   const [approvalQueueCount, setApprovalQueueCount] = useState(0);
+  const [emailApprovalCount, setEmailApprovalCount] = useState(0);
   const [jobsOverdueCount, setJobsOverdueCount] = useState(0);
   const [voiceOn, setVoiceOn] = useState(false);
 
@@ -125,6 +126,30 @@ const SidebarNavItems = ({ pathname, onNavigate }: SidebarNavItemsProps) => {
       window.clearInterval(interval);
     };
   }, [user?.role]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setEmailApprovalCount(0);
+      return;
+    }
+    let cancelled = false;
+    const loadEmailApprovals = async () => {
+      try {
+        const response = (await apiClient.getEmailApprovalSummary()) as {
+          data?: { pendingCount?: number };
+        };
+        if (!cancelled) setEmailApprovalCount(response.data?.pendingCount ?? 0);
+      } catch {
+        if (!cancelled) setEmailApprovalCount(0);
+      }
+    };
+    loadEmailApprovals();
+    const interval = window.setInterval(loadEmailApprovals, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -198,11 +223,13 @@ const SidebarNavItems = ({ pathname, onNavigate }: SidebarNavItemsProps) => {
                   pathname={pathname}
                   onNavigate={onNavigate}
                   badge={
-                    item.href === '/proposals'
-                      ? approvalQueueCount
-                      : item.href === '/jobs'
-                        ? jobsOverdueCount
-                        : undefined
+                    item.href === '/email-approvals'
+                      ? emailApprovalCount
+                      : item.href === '/proposals'
+                        ? approvalQueueCount
+                        : item.href === '/jobs'
+                          ? jobsOverdueCount
+                          : undefined
                   }
                 />
               ))}

@@ -45,6 +45,9 @@ router.get(
     }
 
     const settings = JSON.parse(tenant.settings || '{}');
+    if (settings.mailAutoReply && typeof settings.mailAutoReply === 'object') {
+      settings.mailAutoReply = { ...settings.mailAutoReply, mode: 'draft' };
+    }
 
     res.json({
       success: true,
@@ -204,10 +207,16 @@ router.put(
           portalTitle: z.string().max(120).optional(),
         })
         .optional(),
+      clientEmailApprovals: z
+        .object({
+          expiryDays: z.number().int().min(1).max(90).optional(),
+          reminderHours: z.number().int().min(1).max(168).optional(),
+        })
+        .optional(),
       mailAutoReply: z
         .object({
           enabled: z.boolean(),
-          mode: z.enum(['draft', 'auto']),
+          mode: z.enum(['draft', 'auto']).transform(() => 'draft' as const),
           businessHoursOnly: z.boolean().optional(),
         })
         .optional(),
@@ -280,8 +289,13 @@ router.put(
         ? { ...(currentSettings.clara || {}), ...data.clara }
         : currentSettings.clara,
       mailAutoReply: data.mailAutoReply
-        ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply }
-        : currentSettings.mailAutoReply,
+        ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply, mode: 'draft' }
+        : currentSettings.mailAutoReply
+          ? { ...currentSettings.mailAutoReply, mode: 'draft' }
+          : currentSettings.mailAutoReply,
+      clientEmailApprovals: data.clientEmailApprovals
+        ? { ...(currentSettings.clientEmailApprovals || {}), ...data.clientEmailApprovals }
+        : currentSettings.clientEmailApprovals,
       professionalBody: data.professionalBody || currentSettings.professionalBody,
       companyRegistration: data.companyRegistration || currentSettings.companyRegistration,
       phone: data.phone || currentSettings.phone,

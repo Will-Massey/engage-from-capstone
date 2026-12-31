@@ -16,6 +16,11 @@ jest.mock('../../config/database.js', () => ({ prisma: prismaMock }));
 const resendMock = jest.fn();
 jest.mock('../documentRequestService.js', () => ({
   resendDocumentRequest: (...args: unknown[]) => resendMock(...args),
+  queueDocumentRequestResend: (...args: unknown[]) => resendMock(...args),
+}));
+
+jest.mock('../clientEmailApprovals/notify.js', () => ({
+  notifyStaffAfterBatch: jest.fn().mockResolvedValue(undefined),
 }));
 
 import { runAutomationRules } from '../automationRulesService.js';

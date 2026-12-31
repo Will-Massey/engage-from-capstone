@@ -241,11 +241,15 @@ export interface UpdateTenantSettingsPayload {
   claraOnboarding?: ClaraOnboardingProfile;
   clara?: TenantClaraSettings;
   mailAutoReply?: TenantMailAutoReplySettings;
+  clientEmailApprovals?: {
+    expiryDays?: number;
+    reminderHours?: number;
+  };
 }
 
 /**
- * AI replies to client email. Absent means off. `mode: 'auto'` sends without a
- * human read and is a separate, confirm-gated opt-in; the server restricts this
+ * AI replies to client email. Absent means off. Replies are drafts only and
+ * wait for a person at the practice to approve them. The server restricts this
  * key to senior roles.
  */
 export interface TenantMailAutoReplySettings {

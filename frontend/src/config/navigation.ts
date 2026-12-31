@@ -58,6 +58,13 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { name: 'Home', href: '/', icon: HomeIcon, matchPrefix: false },
       {
+        name: 'Email approvals',
+        href: '/email-approvals',
+        icon: ClipboardDocumentListIcon,
+        description: 'Client emails waiting for a person to approve',
+        matchPrefix: true,
+      },
+      {
         name: 'Jobs',
         href: '/jobs',
         icon: BriefcaseIcon,

@@ -23,6 +23,8 @@ const ACTION_TITLES: Record<string, string> = {
   PAYMENT_COMPLETED: 'Payment received',
   PROPOSAL_CHASE_SENT: 'Chase reminder sent',
   REGULATORY_SIGNAL_RAISED: 'Regulatory signal',
+  CLIENT_EMAIL_STAFF_SUMMARY: 'Client emails waiting',
+  CLIENT_EMAIL_STAFF_REMINDER: 'Client emails still waiting',
 };
 
 export function notificationTitle(action: string): string {
@@ -34,6 +36,12 @@ export function notificationTarget(item: NotificationItem): string | null {
   const proposalId = item.proposalId || (item.entityType === 'PROPOSAL' ? item.entityId : null);
   if (proposalId) return `/proposals/${proposalId}`;
   if (item.entityType === 'CLIENT' && item.entityId) return `/clients/${item.entityId}`;
+  if (
+    item.action === 'CLIENT_EMAIL_STAFF_SUMMARY' ||
+    item.action === 'CLIENT_EMAIL_STAFF_REMINDER'
+  ) {
+    return '/email-approvals';
+  }
   return null;
 }
 

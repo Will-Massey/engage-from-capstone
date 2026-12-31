@@ -1595,6 +1595,21 @@ export const apiClient = {
     api.post('/ai/voice-proposal', { clientId, transcript }) as Promise<
       ApiResponse<AiVoiceProposalResult>
     >,
+
+  getEmailApprovalSummary: () =>
+    api.get('/email-approvals/summary') as Promise<
+      ApiResponse<import('./emailApprovals').EmailApprovalSummary>
+    >,
+
+  getEmailApprovals: () => api.get('/email-approvals') as Promise<ApiResponse<unknown[]>>,
+
+  approveEmailApproval: (id: string, data: { subject?: string; bodyText?: string }) =>
+    api.post(`/email-approvals/${id}/approve`, data) as Promise<ApiResponse<Record<string, never>>>,
+
+  rejectEmailApproval: (id: string, reason?: string) =>
+    api.post(`/email-approvals/${id}/reject`, { reason }) as Promise<
+      ApiResponse<Record<string, never>>
+    >,
 };
 
 export default api;

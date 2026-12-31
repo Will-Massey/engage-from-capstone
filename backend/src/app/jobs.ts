@@ -15,6 +15,7 @@ import { runRegulatoryScan } from '../jobs/regulatoryScan.js';
 import { runClaraAgenticDrafting } from '../jobs/claraAgenticDrafting.js';
 import { runScheduledAutomations } from '../jobs/automationRunJob.js';
 import { runMailboxSyncJob } from '../jobs/mailboxSyncJob.js';
+import { runClientEmailApprovalMaintenance } from '../jobs/clientEmailApprovalMaintenance.js';
 
 // Run immediately on startup in production, or every 24 hours
 const RENEWAL_CHECK_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
@@ -191,4 +192,27 @@ export function scheduleMailboxSync() {
   setInterval(tick, INTERVAL);
 
   logger.info(`✅ Mailbox sync scheduled (every ${Math.round(INTERVAL / 60000)} min)`);
+}
+
+export function scheduleClientEmailApprovalMaintenance() {
+  logger.info('Scheduling client email approval expiry and staff reminders...');
+
+  const INTERVAL = 60 * 60 * 1000; // hourly: expire overdue items and send due reminders
+
+  const tick = () =>
+    trackJobRun('clientEmailApprovals', () =>
+      withJobLock(
+        JOB_LOCKS.clientEmailApprovals,
+        'client email approvals',
+        runClientEmailApprovalMaintenance
+      )
+    ).catch((err) => {
+      logger.error('Client email approval maintenance did not complete:', err);
+      captureException(err, { job: 'clientEmailApprovals' });
+    });
+
+  setTimeout(tick, 150_000);
+  setInterval(tick, INTERVAL);
+
+  logger.info('Client email approval maintenance scheduled (every hour)');
 }

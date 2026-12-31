@@ -261,6 +261,58 @@ export async function createDocumentRequest(opts: {
   };
 }
 
+/** Automatic stale-request reminders wait on the approvals queue. Staff-initiated resends still send at once. */
+export async function queueDocumentRequestResend(opts: {
+  tenantId: string;
+  requestId: string;
+}): Promise<{ queued: boolean }> {
+  const request = await prisma.documentRequest.findFirst({
+    where: { id: opts.requestId, tenantId: opts.tenantId },
+    include: REQUEST_INCLUDE,
+  });
+  if (!request) throw new ApiError('NOT_FOUND', 'Document request not found', 404);
+  if (request.status !== 'OPEN') {
+    throw new ApiError('INVALID_STATUS', 'Only open requests can be resent', 400);
+  }
+  if (!request.client.contactEmail) {
+    return { queued: false };
+  }
+
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: opts.tenantId },
+    select: { name: true },
+  });
+  if (!tenant) return { queued: false };
+
+  const link = await createClientPortalLink(request.client.id, 90);
+  const html = requestEmailHtml({
+    practiceName: tenant.name,
+    contactName: request.client.contactName,
+    clientName: request.client.name,
+    title: request.title,
+    message: request.message,
+    items: request.items,
+    portalUrl: link.portalUrl,
+  });
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  const { queueAutomaticClientEmail } = await import('./clientEmailApprovals/queue.js');
+  const queued = await queueAutomaticClientEmail({
+    tenantId: opts.tenantId,
+    source: 'DOCUMENT_REQUEST',
+    sourceKey: `documentRequest:${request.id}`,
+    recipientEmail: request.client.contactEmail,
+    recipientName: request.client.contactName || request.client.name,
+    subject: `${tenant.name}: documents needed for ${request.title}`,
+    bodyText: text,
+    bodyHtml: html,
+    messageType: 'DOCUMENT_REQUEST',
+    relatedClientId: request.client.id,
+    relatedDocumentRequestId: request.id,
+  });
+  return { queued: queued.created };
+}
+
 export async function resendDocumentRequest(opts: {
   tenantId: string;
   requestId: string;

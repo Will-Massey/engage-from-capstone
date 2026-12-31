@@ -1,5 +1,4 @@
 import { prisma } from '../config/database.js';
-import { tenantMailer } from '../services/tenantMailer.js';
 import logger from '../config/logger.js';
 import {
   tryGenerateFollowUpEmail,
@@ -7,6 +6,11 @@ import {
 } from '../services/ai/lifecycleAiEmailService.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import {
+  findApprovalBySourceKey,
+  queueAutomaticClientEmail,
+} from '../services/clientEmailApprovals/queue.js';
+import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
 
 /**
  * Email Automation Job
@@ -63,7 +67,16 @@ async function shouldSendFollowUp(proposalId: string, actionTag: string): Promis
     },
   });
 
-  return !existingLog;
+  if (existingLog) return false;
+  return true;
+}
+
+async function alreadyQueuedFollowUp(tenantId: string, proposalId: string, actionTag: string) {
+  const existing = await findApprovalBySourceKey(
+    tenantId,
+    `emailAutomation:${proposalId}:${actionTag}`
+  );
+  return Boolean(existing);
 }
 
 function daysBetween(from: Date, to: Date): number {
@@ -259,44 +272,31 @@ async function sendFollowUp(proposal: any, config: FollowUpConfig): Promise<bool
       body = template.body;
     }
 
-    const result = await tenantMailer.send({
+    const queued = await queueAutomaticClientEmail({
       tenantId: proposal.tenantId,
+      source: 'EMAIL_AUTOMATION',
+      sourceKey: `emailAutomation:${proposal.id}:${config.actionTag}`,
+      recipientEmail: proposal.client.contactEmail,
+      recipientName: proposal.client.contactName || proposal.client.name,
+      subject,
+      bodyText: body,
+      bodyHtml: body.replace(/\n/g, '<br>'),
+      replyTo: proposal.createdBy?.email,
       messageType: 'FOLLOW_UP',
-      message: {
-        to: proposal.client.contactEmail,
-        subject,
-        text: body,
-        html: body.replace(/\n/g, '<br>'),
-        replyTo: proposal.createdBy?.email,
+      relatedProposalId: proposal.id,
+      relatedClientId: proposal.clientId,
+      payload: {
+        kind: config.kind,
+        actionTag: config.actionTag,
+        template: config.template,
       },
-      relatedIds: { proposalId: proposal.id, clientId: proposal.clientId },
     });
 
-    if (result.success) {
-      // Log the follow-up
-      await prisma.activityLog.create({
-        data: {
-          tenantId: proposal.tenantId,
-          userId: proposal.createdById,
-          action: 'FOLLOW_UP_SENT',
-          entityType: 'PROPOSAL',
-          entityId: proposal.id,
-          proposalId: proposal.id,
-          description: `Sent ${config.kind} reminder (${config.actionTag})`,
-          metadata: JSON.stringify({
-            kind: config.kind,
-            actionTag: config.actionTag,
-            template: config.template,
-          }),
-        },
-      });
-
-      logger.info(`Follow-up email sent for proposal ${proposal.id} (${config.actionTag})`);
-      return true;
-    } else {
-      logger.error(`Failed to send follow-up for proposal ${proposal.id}: ${result.error}`);
-      return false;
+    if (queued.created || queued.id) {
+      logger.info(`Follow-up queued for approval on proposal ${proposal.id} (${config.actionTag})`);
+      return queued.created;
     }
+    return false;
   } catch (error) {
     logger.error(`Error sending follow-up for proposal ${proposal.id}:`, error);
     return false;
@@ -351,6 +351,8 @@ export async function runEmailAutomation(): Promise<{
 
     logger.info(`Found ${proposals.length} proposals for potential follow-up`);
 
+    const tenantsQueued = new Set<string>();
+
     for (const proposal of proposals) {
       const followUpConfig = resolveReminderConfig(
         {
@@ -368,8 +370,13 @@ export async function runEmailAutomation(): Promise<{
       }
 
       const shouldSend = await shouldSendFollowUp(proposal.id, followUpConfig.actionTag);
+      const alreadyQueued = await alreadyQueuedFollowUp(
+        proposal.tenantId,
+        proposal.id,
+        followUpConfig.actionTag
+      );
 
-      if (!shouldSend) {
+      if (!shouldSend || alreadyQueued) {
         stats.skipped++;
         continue;
       }
@@ -378,6 +385,7 @@ export async function runEmailAutomation(): Promise<{
 
       if (sent) {
         stats.sent++;
+        tenantsQueued.add(proposal.tenantId);
       } else {
         stats.failed++;
       }
@@ -386,8 +394,10 @@ export async function runEmailAutomation(): Promise<{
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
 
+    await notifyStaffAfterBatch(tenantsQueued);
+
     logger.info(
-      `Email automation completed: ${stats.sent} sent, ${stats.failed} failed, ${stats.skipped} skipped`
+      `Email automation completed: ${stats.sent} queued, ${stats.failed} not queued, ${stats.skipped} skipped`
     );
 
     return { success: true, ...stats };

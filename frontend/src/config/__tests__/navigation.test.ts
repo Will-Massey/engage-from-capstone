@@ -15,7 +15,15 @@ describe('sidebar role gating', () => {
   });
 
   it('never gates the daily-use items', () => {
-    for (const name of ['Home', 'Jobs', 'Inbox', 'Clients', 'Documents', 'Proposals']) {
+    for (const name of [
+      'Home',
+      'Email approvals',
+      'Jobs',
+      'Inbox',
+      'Clients',
+      'Documents',
+      'Proposals',
+    ]) {
       const item = findItem(name);
       expect(item, `expected a nav item named "${name}"`).toBeTruthy();
       expect(item!.roles).toBeUndefined();

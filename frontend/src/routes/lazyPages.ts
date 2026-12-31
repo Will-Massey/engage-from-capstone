@@ -16,6 +16,7 @@ export const TwoFactorSetup = lazy(() => import('../pages/auth/TwoFactorSetup'))
 
 /** Staff dashboard shell pages */
 export const Dashboard = lazy(() => import('../pages/Dashboard'));
+export const EmailApprovals = lazy(() => import('../pages/EmailApprovals'));
 export const Proposals = lazy(() => import('../pages/proposals/Proposals'));
 export const ProposalDetail = lazy(() => import('../pages/proposals/ProposalDetail'));
 export const JobsBoard = lazy(() => import('../pages/jobs/JobsBoard'));
@@ -78,6 +79,7 @@ export const ROUTE_LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType<
   VerifyEmail,
   TwoFactorSetup,
   Dashboard,
+  EmailApprovals,
   Proposals,
   JobsBoard,
   JobDetail,
