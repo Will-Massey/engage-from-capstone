@@ -6,6 +6,9 @@
 
 import { loadEngagementClausePackages } from './loadEngagementClauses.js';
 import { clauseMatchesRegulatoryBody } from '../utils/professionalBodyClauses.js';
+import { selectAgencyClausesForServices } from './agencyEngagementClauses.js';
+import { AGENCY_TERMS_DRAFT_NOTICE } from '../templates/agencyProposalTerms.js';
+import type { TenantSector } from '@uk-proposal-platform/shared';
 
 export {
   REGULATORY_BODY_CLAUSE_TAGS,
@@ -43,12 +46,18 @@ export const ENGAGEMENT_CLAUSE_LIBRARY: EngagementClause[] = mergeClauseLibrarie
 export interface ClauseSelectionOptions {
   /** Tenant professional body — filters body-specific clauses (ACCA, ICAEW, ATT, etc.) */
   professionalBody?: string | null;
+  /** Missing sector stays accountancy so existing firms keep the current clause library. */
+  sector?: TenantSector;
 }
 
 export function selectClausesForServices(
   services: Array<{ name: string; tags?: string }>,
   options?: ClauseSelectionOptions
 ): EngagementClause[] {
+  if (options?.sector === 'agency') {
+    return selectAgencyClausesForServices(services);
+  }
+
   const professionalBody = options?.professionalBody;
   const selected = new Map<string, EngagementClause>();
 
@@ -87,7 +96,8 @@ export function assembleEngagementLetterFromClauses(
   clientName: string,
   clauses: EngagementClause[],
   feesSummary: string,
-  periodLabel: string
+  periodLabel: string,
+  options?: { sector?: TenantSector }
 ): string {
   const scopeSection = clauses
     .filter((c) => !c.tags.includes('_always'))
@@ -98,6 +108,38 @@ export function assembleEngagementLetterFromClauses(
     .filter((c) => c.tags.includes('_always'))
     .map((c) => `### ${c.title}\n\n${c.body}`)
     .join('\n\n');
+
+  if (options?.sector === 'agency') {
+    return `# Letter of engagement
+
+${AGENCY_TERMS_DRAFT_NOTICE}
+
+**${practiceName}** for **${clientName}**
+
+**Period:** ${periodLabel}
+
+---
+
+## Scope of services
+
+${scopeSection || '_Services as detailed in your accepted proposal._'}
+
+---
+
+## Fees
+
+${feesSummary}
+
+---
+
+## Terms
+
+${termsSection}
+
+---
+
+*This draft letter supplements your proposal and terms of business. Please retain a copy for your records.*`;
+  }
 
   return `# Letter of engagement
 

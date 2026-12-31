@@ -98,6 +98,7 @@ const Onboarding = () => {
   });
   const [heardAbout, setHeardAbout] = useState('');
   const [heardAboutOther, setHeardAboutOther] = useState('');
+  const [sector, setSector] = useState<'accountancy' | 'agency'>('accountancy');
 
   const {
     register,
@@ -143,6 +144,7 @@ const Onboarding = () => {
         adminFirstName: data.adminFirstName,
         adminLastName: data.adminLastName,
         adminPassword: data.adminPassword,
+        sector,
         ...(heardAbout ? { heardAbout } : {}),
         ...(heardAbout === 'other' && heardAboutOther.trim()
           ? { heardAboutOther: heardAboutOther.trim() }
@@ -336,6 +338,36 @@ const Onboarding = () => {
               {subdomainAvailable === false && (
                 <p className="mt-1 text-sm text-red-600">✗ Subdomain already taken</p>
               )}
+            </div>
+
+            <div>
+              <p className="block text-sm font-medium text-slate-800 mb-2">
+                What kind of firm is this?
+              </p>
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSector('accountancy')}
+                  className={`text-left rounded-xl border p-3 text-sm transition-all ${
+                    sector === 'accountancy'
+                      ? 'border-primary-500 bg-primary-50 text-primary-900 ring-2 ring-primary-500/30'
+                      : 'border-slate-200 hover:border-primary-300 bg-white'
+                  }`}
+                >
+                  Accountancy practice
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSector('agency')}
+                  className={`text-left rounded-xl border p-3 text-sm transition-all ${
+                    sector === 'agency'
+                      ? 'border-primary-500 bg-primary-50 text-primary-900 ring-2 ring-primary-500/30'
+                      : 'border-slate-200 hover:border-primary-300 bg-white'
+                  }`}
+                >
+                  Marketing, creative or digital agency
+                </button>
+              </div>
             </div>
 
             <button type="button" onClick={nextStep} className="w-full btn-primary py-2.5">

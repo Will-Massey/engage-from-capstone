@@ -10,6 +10,7 @@ import { asyncHandler, ApiError } from '../../middleware/errorHandler.js';
 import { authenticate } from '../../middleware/auth.js';
 import { extractTenant } from '../../middleware/tenant.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 import {
   createClientPortalLink,
   revokeClientPortalLink,
@@ -191,6 +192,7 @@ router.get(
           name: client.tenant.name,
           primaryColor: client.tenant.primaryColor,
           logo: client.tenant.logo,
+          sector: getTenantSector(client.tenant.settings),
         },
         proposals: proposals.map((p) => ({
           id: p.id,

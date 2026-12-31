@@ -7,12 +7,14 @@ import { z } from 'zod';
 import { prisma } from '../../config/database.js';
 import { asyncHandler, ApiError } from '../../middleware/errorHandler.js';
 import { generateProposalTerms } from '../../templates/ukEngagementLetter.js';
+import { generateAgencyProposalTerms } from '../../templates/agencyProposalTerms.js';
 import {
   getProposalByShareToken,
   trackProposalView,
 } from '../../services/proposalSharingService.js';
 import logger from '../../config/logger.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 import {
   askPublicProposalQuestion,
   getPublicSigningSummary,
@@ -151,6 +153,7 @@ router.get(
           name: proposal.tenant.name,
           primaryColor: proposal.tenant.primaryColor,
           logo: proposal.tenant.logo,
+          sector: getTenantSector(proposal.tenant.settings),
         },
         services: proposal.services.map((s) => ({
           id: s.id,
@@ -281,7 +284,11 @@ router.get(
       throw new ApiError('PROPOSAL_NOT_FOUND', 'Proposal not found or link expired', 404);
     }
 
-    const terms = proposal.terms || generateProposalTerms();
+    const terms =
+      proposal.terms ||
+      (getTenantSector(proposal.tenant.settings) === 'agency'
+        ? generateAgencyProposalTerms()
+        : generateProposalTerms());
 
     res.json({
       success: true,

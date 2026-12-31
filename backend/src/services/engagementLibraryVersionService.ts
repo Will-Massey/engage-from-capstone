@@ -8,6 +8,7 @@ import {
   EngagementClause,
   selectClausesForServices,
 } from '../data/engagementClauseLibrary.js';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 
 const INITIAL_VERSION_LABEL = '2026.2';
 const INITIAL_CHANGELOG =
@@ -176,7 +177,13 @@ export async function isProposalTemplateAffected(
   }
 
   const serviceRows = await resolveServiceRows(tenantId, serviceConfig);
-  const selected = selectClausesForServices(serviceRows);
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: { settings: true },
+  });
+  const selected = selectClausesForServices(serviceRows, {
+    sector: getTenantSector(tenant?.settings),
+  });
   return selected.some((c) => changedClauseIds.has(c.id));
 }
 

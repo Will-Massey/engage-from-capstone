@@ -8,7 +8,7 @@ import {
   backfillLibraryTemplateFlagsForTenant,
   countLibraryTemplatesForTenant,
   ensureProposalTemplateLibraryForTenant,
-  getExpectedPackageCount,
+  getExpectedPackageCountForTenant,
   seedProposalTemplatesForTenant,
 } from './proposalTemplateSeedService.js';
 
@@ -24,7 +24,7 @@ export async function provisionTenantEngageLibrary(
   tenantId: string,
   userId: string
 ): Promise<TenantLibraryProvisionResult> {
-  const expected = getExpectedPackageCount();
+  const expected = await getExpectedPackageCountForTenant(tenantId);
 
   const catalogue = await ensureTenantUkServiceCatalogue(tenantId);
   await backfillLibraryTemplateFlagsForTenant(tenantId);
@@ -45,7 +45,7 @@ export async function provisionTenantEngageLibraryBatched(
   userId: string,
   options: { maxBatches?: number; batchSize?: number } = {}
 ): Promise<TenantLibraryProvisionResult> {
-  const expected = getExpectedPackageCount();
+  const expected = await getExpectedPackageCountForTenant(tenantId);
   const maxBatches = options.maxBatches ?? 4;
   const batchSize = options.batchSize ?? 50;
 

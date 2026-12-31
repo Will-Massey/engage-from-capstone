@@ -13,7 +13,7 @@ import { getCurrentVersionId } from '../services/engagementLibraryVersionService
 import {
   seedProposalTemplatesForTenant,
   sanityCheckTemplatePricing,
-  getExpectedPackageCount,
+  getExpectedPackageCountForTenant,
   countLibraryTemplatesForTenant,
 } from '../services/proposalTemplateSeedService.js';
 import { countActiveServicesForTenant } from '../services/catalogueSeedService.js';
@@ -114,7 +114,7 @@ router.get(
   '/',
   authenticate,
   asyncHandler(async (req, res) => {
-    const expected = getExpectedPackageCount();
+    const expected = await getExpectedPackageCountForTenant(req.tenantId!);
     let libraryCount = await countLibraryTemplatesForTenant(req.tenantId!);
     let catalogueCount = await countActiveServicesForTenant(req.tenantId!);
     let libraryComplete = libraryCount >= expected;
@@ -213,7 +213,7 @@ router.post(
     res.json({
       success: true,
       data: {
-        expectedPackages: getExpectedPackageCount(),
+        expectedPackages: await getExpectedPackageCountForTenant(req.tenantId!),
         seed,
         ...(sanity ? { sanity } : {}),
       },
@@ -231,7 +231,7 @@ router.get(
     res.json({
       success: true,
       data: {
-        expectedPackages: getExpectedPackageCount(),
+        expectedPackages: await getExpectedPackageCountForTenant(req.tenantId!),
         sanity,
       },
     });

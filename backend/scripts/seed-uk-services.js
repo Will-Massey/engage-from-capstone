@@ -29,6 +29,18 @@ async function main() {
 
   console.log(`✅ Found tenant: ${tenant.name} (${tenant.subdomain})`);
 
+  let sector = 'accountancy';
+  try {
+    const parsed = JSON.parse(tenant.settings || '{}');
+    if (parsed && parsed.sector === 'agency') sector = 'agency';
+  } catch {
+    sector = 'accountancy';
+  }
+  if (sector === 'agency') {
+    console.log('Agency firm: skipping UK accountancy service seed and price updates.');
+    return;
+  }
+
   // Check if services already exist for this tenant
   const existingCount = await prisma.serviceTemplate.count({
     where: { tenantId: tenant.id },

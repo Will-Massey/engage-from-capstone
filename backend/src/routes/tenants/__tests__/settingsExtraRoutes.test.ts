@@ -31,10 +31,11 @@ jest.mock('../../../middleware/auth.js', () => ({
 }));
 
 const previewEngageDefaultTermsForTenant = jest.fn();
-const getEngageDefaultTermsTemplate = jest.fn();
+const getEngageDefaultTermsTemplateForTenant = jest.fn();
 jest.mock('../../../services/proposalTermsService.js', () => ({
   previewEngageDefaultTermsForTenant: (...a: unknown[]) => previewEngageDefaultTermsForTenant(...a),
-  getEngageDefaultTermsTemplate: (...a: unknown[]) => getEngageDefaultTermsTemplate(...a),
+  getEngageDefaultTermsTemplateForTenant: (...a: unknown[]) =>
+    getEngageDefaultTermsTemplateForTenant(...a),
 }));
 
 const sendTestIntegrationWebhook = jest.fn();
@@ -66,7 +67,7 @@ beforeEach(() => {
 describe('GET /api/tenants/settings/proposal-terms-default', () => {
   it('returns the rendered preview and the editable template', async () => {
     previewEngageDefaultTermsForTenant.mockResolvedValue('RENDERED PREVIEW');
-    getEngageDefaultTermsTemplate.mockReturnValue('EDITABLE {{PRACTICE_NAME}} TEMPLATE');
+    getEngageDefaultTermsTemplateForTenant.mockResolvedValue('EDITABLE {{PRACTICE_NAME}} TEMPLATE');
 
     const res = await request(app()).get('/api/tenants/settings/proposal-terms-default');
 

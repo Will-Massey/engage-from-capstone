@@ -242,6 +242,7 @@ describe('POST /api/tenants — settings serialisation', () => {
       defaultCurrency: 'GBP',
       vatRegistered: true,
       professionalBody: 'ACCA',
+      sector: 'accountancy',
     });
   });
 
@@ -251,6 +252,35 @@ describe('POST /api/tenants — settings serialisation', () => {
     expect(res.status).toBe(201);
     const settingsArg = txMock.tenant.create.mock.calls[0][0].data.settings;
     expect(typeof settingsArg).toBe('string');
-    expect(JSON.parse(settingsArg)).toEqual({});
+    expect(JSON.parse(settingsArg)).toEqual({ sector: 'accountancy' });
+  });
+
+  it('stores agency sector before default services are created', async () => {
+    const res = await request(buildApp())
+      .post('/api/tenants')
+      .send({ ...SIGNUP_PAYLOAD, subdomain: 'agency-studio', sector: 'agency' });
+
+    expect(res.status).toBe(201);
+    const settingsArg = txMock.tenant.create.mock.calls[0][0].data.settings;
+    expect(JSON.parse(settingsArg).sector).toBe('agency');
+    const createdNames = txMock.serviceTemplate.create.mock.calls.map(
+      (call: [{ data: { name: string } }]) => call[0].data.name
+    );
+    expect(createdNames).toContain('Monthly marketing retainer');
+    expect(createdNames).toContain('Hourly support');
+    expect(createdNames).not.toContain('Annual Accounts Preparation');
+    expect(createdNames).not.toContain('Self Assessment Tax Return');
+  });
+
+  it('keeps the accountancy starter services when sector is omitted', async () => {
+    const res = await request(buildApp()).post('/api/tenants').send(SIGNUP_PAYLOAD);
+
+    expect(res.status).toBe(201);
+    const createdNames = txMock.serviceTemplate.create.mock.calls.map(
+      (call: [{ data: { name: string } }]) => call[0].data.name
+    );
+    expect(createdNames).toContain('Annual Accounts Preparation');
+    expect(createdNames).toContain('Self Assessment Tax Return');
+    expect(createdNames).not.toContain('Monthly marketing retainer');
   });
 });

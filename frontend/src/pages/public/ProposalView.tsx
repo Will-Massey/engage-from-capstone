@@ -79,6 +79,7 @@ interface ProposalData {
     name: string;
     primaryColor: string;
     logo?: string;
+    sector?: 'accountancy' | 'agency';
   };
   services: Array<{
     id: string;

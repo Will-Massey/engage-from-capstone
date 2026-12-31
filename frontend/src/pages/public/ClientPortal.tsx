@@ -101,6 +101,7 @@ interface PortalData {
     name: string;
     primaryColor: string;
     logo: string;
+    sector?: 'accountancy' | 'agency';
   };
   proposals: PortalProposal[];
   jobs?: PortalJob[];

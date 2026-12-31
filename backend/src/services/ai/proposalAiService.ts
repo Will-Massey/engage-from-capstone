@@ -18,6 +18,7 @@ import {
   tokenMetaFromUsage,
 } from './aiClient.js';
 import { VALID_BILLING_FREQUENCIES, penceToPounds } from '../../utils/proposalPricing.js';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 import { AI_COPILOT } from '../../config/aiCopilot.js';
 import { getVoiceOfPracticePromptContext } from '../voiceOfPracticeService.js';
 import { dedupeLeadingGreetings } from '@uk-proposal-platform/shared';
@@ -382,7 +383,8 @@ export async function assembleAiEngagementLetter(
   }));
 
   const professionalBody = professionalBodyFromTenantSettings(proposal.tenant.settings);
-  const clauses = selectClausesForServices(serviceRows, { professionalBody });
+  const sector = getTenantSector(proposal.tenant.settings);
+  const clauses = selectClausesForServices(serviceRows, { professionalBody, sector });
   const feesSummary = proposal.services
     .map(
       (s) =>
@@ -402,7 +404,8 @@ export async function assembleAiEngagementLetter(
     proposal.client.name,
     clauses,
     feesSummary,
-    `${periodStart} to ${periodEnd}`
+    `${periodStart} to ${periodEnd}`,
+    { sector }
   );
 
   let aiUsage;
@@ -450,7 +453,8 @@ export async function* assembleAiEngagementLetterStream(
 
   const serviceRows = proposal.services.map((s) => ({ name: s.name, tags: '' }));
   const professionalBody = professionalBodyFromTenantSettings(proposal.tenant.settings);
-  const clauses = selectClausesForServices(serviceRows, { professionalBody });
+  const sector = getTenantSector(proposal.tenant.settings);
+  const clauses = selectClausesForServices(serviceRows, { professionalBody, sector });
   const feesSummary = proposal.services
     .map(
       (s) =>
@@ -470,7 +474,8 @@ export async function* assembleAiEngagementLetterStream(
     proposal.client.name,
     clauses,
     feesSummary,
-    `${periodStart} to ${periodEnd}`
+    `${periodStart} to ${periodEnd}`,
+    { sector }
   );
 
   if (options?.includeAiIntro && isAiConfigured()) {
