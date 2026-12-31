@@ -64,6 +64,58 @@ export function mountPreCsrfRoutes(app: express.Express): void {
         return;
       }
 
+      const { getTenantSector } = await import('@uk-proposal-platform/shared');
+      const { agencyServices } = await import('../data/ukAgencyServices.js');
+      if (getTenantSector(tenant.settings) === 'agency') {
+        const existingAgencyCount = await prisma.serviceTemplate.count({
+          where: { tenantId: tenant.id },
+        });
+        if (existingAgencyCount > 0) {
+          res.json({
+            success: true,
+            data: {
+              message: `Tenant already has ${existingAgencyCount} services. No changes made.`,
+              servicesCount: existingAgencyCount,
+            },
+          });
+          return;
+        }
+
+        const created = await prisma.serviceTemplate.createMany({
+          data: agencyServices.map((s) => ({
+            tenantId: tenant.id,
+            category: s.category as any,
+            subcategory: s.subcategory,
+            name: s.name,
+            description: s.description,
+            longDescription: s.longDescription,
+            basePrice: s.basePrice,
+            priceAmount: s.basePrice,
+            baseHours: s.baseHours,
+            pricingModel: s.pricingModel,
+            billingCycle: s.billingCycle,
+            vatRate: s.vatRate,
+            isVatApplicable: s.isVatApplicable,
+            frequencyOptions: s.frequencyOptions.join(','),
+            defaultFrequency: s.defaultFrequency as any,
+            applicableEntityTypes: s.applicableEntityTypes.join(','),
+            tags: s.tags.join(','),
+            isActive: true,
+            isPopular: s.isPopular,
+            complexityFactors: JSON.stringify(s.complexityFactors),
+            requirements: JSON.stringify(s.requirements),
+            deliverables: JSON.stringify(s.deliverables),
+          })),
+        });
+
+        res.json({
+          success: true,
+          data: { created: created.count, totalExpected: agencyServices.length },
+          message: `Seeded ${created.count} agency services`,
+        });
+        return;
+      }
+
       // Check if services already exist - fix billingCycle/priceAmount if needed
       const existingCount = await prisma.serviceTemplate.count({ where: { tenantId: tenant.id } });
       if (existingCount > 0) {

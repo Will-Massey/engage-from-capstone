@@ -2,12 +2,15 @@
  * W3.2 — Seed ICAEW/ACCA proposal template library and verify catalogue pricing alignment.
  */
 import { prisma } from '../config/database.js';
-import { allServices } from '../data/ukAccountancyServices.js';
 import {
-  getUkProposalTemplatePackages,
-  getUkProposalTemplatePackageCount,
-} from '../data/ukProposalTemplatePackages.js';
+  getCatalogueServicesForSector,
+  getExpectedPackageCountForSector,
+  getProposalTemplatePackagesForSector,
+} from '../data/sectorCatalogue.js';
+import { getUkProposalTemplatePackageCount } from '../data/ukProposalTemplatePackages.js';
+import { loadTenantSector } from '../utils/tenantSectorSettings.js';
 import { getCurrentVersionId } from './engagementLibraryVersionService.js';
+import type { TenantSector } from '@uk-proposal-platform/shared';
 
 export interface TemplateServiceConfigItem {
   serviceId: string;
@@ -76,9 +79,9 @@ function parseServiceConfig(raw: string): TemplateServiceConfigItem[] {
   }
 }
 
-function cataloguePriceBands(): Map<string, { min: number; max: number }> {
+function cataloguePriceBands(sector: TenantSector): Map<string, { min: number; max: number }> {
   const bands = new Map<string, { min: number; max: number }>();
-  for (const svc of allServices) {
+  for (const svc of getCatalogueServicesForSector(sector)) {
     const base = svc.basePrice;
     const min = Math.max(1, Math.floor(base * 0.5));
     const max = Math.ceil(base * 2.5);
@@ -124,7 +127,8 @@ export async function seedProposalTemplatesForTenant(
     libraryVersionId = null;
   }
 
-  const packages = getUkProposalTemplatePackages();
+  const sector = await loadTenantSector(tenantId);
+  const packages = getProposalTemplatePackagesForSector(sector);
   const slice = packages.slice(offset, offset + limit);
   let created = 0;
   let skipped = 0;
@@ -234,7 +238,8 @@ export async function sanityCheckTemplatePricing(
   ]);
 
   const catalogueById = new Map(catalogue.map((s) => [s.id, s]));
-  const bands = cataloguePriceBands();
+  const sector = await loadTenantSector(tenantId);
+  const bands = cataloguePriceBands(sector);
 
   const mismatches: TemplatePricingMismatch[] = [];
   const missingServiceIds: TemplatePricingSanityResult['missingServiceIds'] = [];
@@ -323,8 +328,14 @@ export async function sanityCheckTemplatePricing(
   };
 }
 
+/** Accountancy library size. Prefer getExpectedPackageCountForTenant for seeding. */
 export function getExpectedPackageCount(): number {
   return getUkProposalTemplatePackageCount();
+}
+
+export async function getExpectedPackageCountForTenant(tenantId: string): Promise<number> {
+  const sector = await loadTenantSector(tenantId);
+  return getExpectedPackageCountForSector(sector);
 }
 
 export async function countLibraryTemplatesForTenant(tenantId: string): Promise<number> {
@@ -338,7 +349,8 @@ export async function countLibraryTemplatesForTenant(tenantId: string): Promise<
  * Custom templates with unique names are never touched.
  */
 export async function backfillLibraryTemplateFlagsForTenant(tenantId: string): Promise<number> {
-  const packageNames = new Set(getUkProposalTemplatePackages().map((pkg) => pkg.name));
+  const sector = await loadTenantSector(tenantId);
+  const packageNames = new Set(getProposalTemplatePackagesForSector(sector).map((pkg) => pkg.name));
   const candidates = await prisma.proposalTemplate.findMany({
     where: { tenantId, isActive: true, isDefault: false },
     select: { id: true, name: true },
@@ -362,7 +374,7 @@ export async function ensureProposalTemplateLibraryForTenant(
   tenantId: string,
   userId: string
 ): Promise<SeedProposalTemplatesResult & { librarySeeded: boolean }> {
-  const expected = getExpectedPackageCount();
+  const expected = await getExpectedPackageCountForTenant(tenantId);
   let offset = 0;
   let hasMore = true;
   let lastResult: SeedProposalTemplatesResult | null = null;

@@ -4,7 +4,8 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { allServices } from '../data/ukAccountancyServices';
+import { getCatalogueServicesForSector } from '../data/sectorCatalogue';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 
 const prisma = new PrismaClient();
 
@@ -21,10 +22,13 @@ async function seedServices() {
 
   console.log(`📍 Using tenant: ${tenant.name} (${tenant.id})\n`);
 
+  const sector = getTenantSector(tenant.settings);
+  const services = getCatalogueServicesForSector(sector);
+
   let created = 0;
   let skipped = 0;
 
-  for (const service of allServices) {
+  for (const service of services) {
     try {
       // Check if service already exists
       const existing = await prisma.serviceTemplate.findFirst({

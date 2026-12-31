@@ -9,6 +9,8 @@ import {
   previewEngageDefaultTermsForTenant,
 } from '../../services/proposalTermsService.js';
 import { sendTestIntegrationWebhook } from '../../services/integrationEvents.js';
+import { getTenantSector, isTenantSector } from '@uk-proposal-platform/shared';
+import { hasFullAccess } from '../../constants/roles.js';
 
 const WEBHOOK_FORMAT_ENUM = z.enum(['default', 'hubspot', 'zapier', 'senta', 'karbon']);
 
@@ -50,6 +52,7 @@ router.get(
       success: true,
       data: {
         ...settings,
+        sector: getTenantSector(settings),
         vat: {
           vatRegistered: tenant.vatRegistered,
           vatNumber: tenant.vatNumber,
@@ -169,8 +172,13 @@ router.put(
         })
         .optional(),
       professionalBody: z
-        .enum(['ACCA', 'ICAEW', 'ICAS', 'CIMA', 'AAT', 'ATT', 'CIOT', 'CPAA', 'OTHER'])
+        .union([
+          z.enum(['ACCA', 'ICAEW', 'ICAS', 'CIMA', 'AAT', 'ATT', 'CIOT', 'CPAA', 'OTHER']),
+          z.literal(''),
+          z.null(),
+        ])
         .optional(),
+      sector: z.enum(['accountancy', 'agency']).optional(),
       companyRegistration: z.string().optional(),
       phone: z.string().optional(),
       website: z.string().optional(),
@@ -248,6 +256,13 @@ router.put(
       }
     }
 
+    if (data.sector !== undefined) {
+      const role = req.user?.role;
+      if (!role || !hasFullAccess(role)) {
+        throw new ApiError('FORBIDDEN', 'Only an administrator can change the firm sector', 403);
+      }
+    }
+
     if (data.branding?.logo !== undefined) {
       const logoCheck = validateTenantLogoForStorage(data.branding.logo);
       if (logoCheck.ok === false) {
@@ -282,7 +297,14 @@ router.put(
       mailAutoReply: data.mailAutoReply
         ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply }
         : currentSettings.mailAutoReply,
-      professionalBody: data.professionalBody || currentSettings.professionalBody,
+      professionalBody:
+        data.professionalBody !== undefined
+          ? data.professionalBody || null
+          : currentSettings.professionalBody,
+      sector:
+        data.sector !== undefined && isTenantSector(data.sector)
+          ? data.sector
+          : currentSettings.sector,
       companyRegistration: data.companyRegistration || currentSettings.companyRegistration,
       phone: data.phone || currentSettings.phone,
       website: data.website || currentSettings.website,
@@ -333,6 +355,24 @@ router.put(
       where: { id: tenantId },
       data: updateData,
     });
+
+    if (data.sector !== undefined) {
+      const before = getTenantSector(currentSettings);
+      const after = getTenantSector({ ...currentSettings, sector: data.sector });
+      if (before !== after) {
+        await prisma.activityLog.create({
+          data: {
+            action: 'TENANT_SECTOR_CHANGED',
+            entityType: 'Tenant',
+            entityId: tenantId,
+            description: `Firm sector changed from ${before} to ${after}`,
+            metadata: JSON.stringify({ before, after }),
+            tenantId,
+            userId: req.user?.id,
+          },
+        });
+      }
+    }
 
     if (data.mailAutoReply !== undefined) {
       const before = currentSettings.mailAutoReply?.enabled === true;

@@ -31,6 +31,7 @@ import { createEmailService } from '../services/emailService.js';
 import { setAuthCookies, clearAuthCookies, issueCsrfToken } from '../utils/authCookies.js';
 import { isNativeClient } from '../utils/nativeClient.js';
 import { canAssignRole, canManageUser } from '../constants/roles.js';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET!;
@@ -51,8 +52,26 @@ type AuthUser = {
     subdomain: string;
     primaryColor: string | null;
     settings: unknown;
+    sector?: string;
   };
 };
+
+function tenantAuthPayload(tenant: {
+  id: string;
+  name: string;
+  subdomain: string;
+  primaryColor: string | null;
+  settings: unknown;
+}) {
+  return {
+    id: tenant.id,
+    name: tenant.name,
+    subdomain: tenant.subdomain,
+    primaryColor: tenant.primaryColor,
+    settings: tenant.settings,
+    sector: getTenantSector(tenant.settings),
+  };
+}
 
 async function issueAuthSession(
   req: import('express').Request,
@@ -93,13 +112,7 @@ async function issueAuthSession(
         jobTitle: user.jobTitle,
         role: user.role,
         twoFactorEnabled: user.twoFactorEnabled,
-        tenant: {
-          id: user.tenant.id,
-          name: user.tenant.name,
-          subdomain: user.tenant.subdomain,
-          primaryColor: user.tenant.primaryColor,
-          settings: user.tenant.settings,
-        },
+        tenant: tenantAuthPayload(user.tenant),
       },
     },
   });
@@ -478,13 +491,7 @@ router.get(
           isActive: user.isActive,
           lastLoginAt: user.lastLoginAt,
           twoFactorEnabled: user.twoFactorEnabled,
-          tenant: {
-            id: user.tenant.id,
-            name: user.tenant.name,
-            subdomain: user.tenant.subdomain,
-            primaryColor: user.tenant.primaryColor,
-            settings: user.tenant.settings,
-          },
+          tenant: tenantAuthPayload(user.tenant),
         },
       },
     });
@@ -602,13 +609,7 @@ router.put(
           role: user.role,
           isActive: user.isActive,
           lastLoginAt: user.lastLoginAt,
-          tenant: {
-            id: user.tenant.id,
-            name: user.tenant.name,
-            subdomain: user.tenant.subdomain,
-            primaryColor: user.tenant.primaryColor,
-            settings: user.tenant.settings,
-          },
+          tenant: tenantAuthPayload(user.tenant),
         },
       },
       message: 'Profile updated successfully',

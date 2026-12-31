@@ -13,6 +13,7 @@ import {
 } from '../../services/proposalSharingService.js';
 import logger from '../../config/logger.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
+import { getTenantSector } from '@uk-proposal-platform/shared';
 import {
   askPublicProposalQuestion,
   getPublicSigningSummary,
@@ -151,6 +152,7 @@ router.get(
           name: proposal.tenant.name,
           primaryColor: proposal.tenant.primaryColor,
           logo: proposal.tenant.logo,
+          sector: getTenantSector(proposal.tenant.settings),
         },
         services: proposal.services.map((s) => ({
           id: s.id,
