@@ -48,6 +48,7 @@ const createTenantSchema = z.object({
   utmMedium: z.preprocess((value) => clipOptional(value, 200), z.string().optional()),
   utmCampaign: z.preprocess((value) => clipOptional(value, 200), z.string().optional()),
   signupReferrer: z.preprocess((value) => clipOptional(value, 500), z.string().optional()),
+  clientEmailMode: z.enum(['fully_automated', 'approve_before_sending']).optional(),
   primaryColor: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
@@ -160,7 +161,10 @@ router.post(
           // passing the validated object through (as it did) made Prisma throw
           // and rolled the whole signup back with a bare 500 for any caller
           // sending the settings block this route's own schema documents.
-          settings: JSON.stringify(data.settings ?? {}),
+          settings: JSON.stringify({
+            ...(data.settings ?? {}),
+            clientEmailMode: data.clientEmailMode || 'fully_automated',
+          }),
           subscriptionStatus: 'trial',
           subscriptionTier: 'PROFESSIONAL',
           trialEndsAt,

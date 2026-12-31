@@ -4,7 +4,6 @@
  */
 
 import { prisma } from '../config/database.js';
-import { tenantMailer } from '../services/tenantMailer.js';
 import logger from '../config/logger.js';
 import {
   tryGenerateFollowUpEmail,
@@ -14,6 +13,7 @@ import { getProposalSettings } from '../utils/tenantProposalSettings.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { penceToPounds } from '../utils/proposalPricing.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import { sendOrHoldAutomatedClientEmail } from '../services/clientEmailApprovals/queue.js';
 
 export const PROPOSAL_CHASE_SENT_ACTION = 'PROPOSAL_CHASE_SENT';
 
@@ -180,21 +180,30 @@ async function sendChaseEmail(
       body = fallback.body;
     }
 
-    const result = await tenantMailer.send({
+    const result = await sendOrHoldAutomatedClientEmail({
       tenantId: proposal.tenantId,
+      settingsJson: proposal.tenant.settings,
+      source: 'PROPOSAL_CHASE',
+      sourceKey: `proposalChase:${proposal.id}:${chaseDay}`,
+      recipientEmail: to,
+      recipientName: proposal.client.contactName || proposal.client.name,
+      subject,
+      bodyText: body,
+      bodyHtml: body.replace(/\n/g, '<br>'),
+      replyTo: proposal.createdBy?.email || undefined,
       messageType: 'FOLLOW_UP',
-      message: {
-        to,
-        subject,
-        text: body,
-        html: body.replace(/\n/g, '<br>'),
-        replyTo: proposal.createdBy?.email || undefined,
-      },
-      relatedIds: { proposalId: proposal.id, clientId: proposal.clientId },
+      relatedProposalId: proposal.id,
+      relatedClientId: proposal.clientId,
+      payload: { chaseDay },
     });
 
-    if (!result.success) {
-      logger.error(`Chase email failed for proposal ${proposal.id}: ${result.error}`);
+    if (result.outcome === 'held' || result.outcome === 'already_handled') {
+      logger.info(`Chase email held for approval for proposal ${proposal.id} (day ${chaseDay})`);
+      return true;
+    }
+
+    if (result.outcome !== 'sent') {
+      logger.error(`Chase email did not send for proposal ${proposal.id}: ${result.error}`);
       return false;
     }
 

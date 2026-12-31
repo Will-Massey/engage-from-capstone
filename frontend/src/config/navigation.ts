@@ -14,6 +14,7 @@ import {
   BoltIcon,
   ArrowsRightLeftIcon,
   InboxIcon,
+  EnvelopeIcon,
   ClipboardDocumentListIcon,
   FolderOpenIcon,
   CreditCardIcon,
@@ -69,6 +70,13 @@ export const NAV_SECTIONS: NavSection[] = [
         href: '/inbox',
         icon: InboxIcon,
         description: 'Two-way mailbox, SMS, portal messages',
+        matchPrefix: true,
+      },
+      {
+        name: 'Email approvals',
+        href: '/email-approvals',
+        icon: EnvelopeIcon,
+        description: 'Client emails waiting for approval',
         matchPrefix: true,
       },
       {

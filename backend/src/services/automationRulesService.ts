@@ -357,7 +357,7 @@ export async function runAutomationRules(
           }
           if (!(await passesCooldown(result, rule.id, reqRow.id, label))) continue;
           const { resendDocumentRequest } = await import('./documentRequestService.js');
-          await resendDocumentRequest({ tenantId, requestId: reqRow.id });
+          await resendDocumentRequest({ tenantId, requestId: reqRow.id, automated: true });
           if (cooldownDays) {
             await recordActed(tenantId, rule.id, rule.action, reqRow.id, `resend → ${label}`);
           }

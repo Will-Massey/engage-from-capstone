@@ -266,6 +266,8 @@ export async function resendDocumentRequest(opts: {
   requestId: string;
   actorId?: string | null;
   frontendOrigin?: string;
+  /** When true, approval-mode firms hold the reminder instead of sending it. */
+  automated?: boolean;
 }) {
   const request = await prisma.documentRequest.findFirst({
     where: { id: opts.requestId, tenantId: opts.tenantId },
@@ -276,13 +278,68 @@ export async function resendDocumentRequest(opts: {
     throw new ApiError('INVALID_STATUS', 'Only open requests can be resent', 400);
   }
 
-  const sendResult = await sendRequestEmail({
-    tenantId: opts.tenantId,
-    request,
-    frontendOrigin: opts.frontendOrigin,
-  });
-  if (!sendResult.sent) {
-    throw new ApiError('EMAIL_FAILED', sendResult.error || 'Email could not be sent', 502);
+  if (opts.automated) {
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: opts.tenantId },
+      select: { name: true, settings: true },
+    });
+    if (!tenant) throw new ApiError('TENANT_NOT_FOUND', 'Tenant not found', 404);
+    if (!request.client.contactEmail) {
+      throw new ApiError('EMAIL_FAILED', 'Client has no contact email', 400);
+    }
+    const { sendOrHoldAutomatedClientEmail } = await import('./clientEmailApprovals/queue.js');
+    const link = await createClientPortalLink(request.client.id, 90, opts.frontendOrigin);
+    const html = requestEmailHtml({
+      practiceName: tenant.name,
+      contactName: request.client.contactName,
+      clientName: request.client.name,
+      title: request.title,
+      message: request.message,
+      items: request.items,
+      portalUrl: link.portalUrl,
+    });
+    const heldOrSent = await sendOrHoldAutomatedClientEmail({
+      tenantId: opts.tenantId,
+      settingsJson: tenant.settings,
+      source: 'DOCUMENT_REQUEST',
+      sourceKey: `documentRequest:${request.id}:${request.lastSentAt?.toISOString() || 'none'}`,
+      recipientEmail: request.client.contactEmail,
+      recipientName: request.client.contactName || request.client.name,
+      subject: `${tenant.name}: documents needed — ${request.title}`,
+      bodyText: html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+      bodyHtml: html,
+      messageType: 'DOCUMENT_REQUEST',
+      relatedClientId: request.client.id,
+      relatedDocumentRequestId: request.id,
+    });
+    if (heldOrSent.outcome === 'held' || heldOrSent.outcome === 'already_handled') {
+      const freshHeld = await prisma.documentRequest.findUnique({
+        where: { id: request.id },
+        include: REQUEST_INCLUDE,
+      });
+      return serializeDocumentRequest(freshHeld);
+    }
+    if (heldOrSent.outcome !== 'sent') {
+      throw new ApiError(
+        'EMAIL_FAILED',
+        heldOrSent.outcome === 'send_failed'
+          ? heldOrSent.error || 'Email could not be sent'
+          : 'Email could not be sent',
+        502
+      );
+    }
+  } else {
+    const sendResult = await sendRequestEmail({
+      tenantId: opts.tenantId,
+      request,
+      frontendOrigin: opts.frontendOrigin,
+    });
+    if (!sendResult.sent) {
+      throw new ApiError('EMAIL_FAILED', sendResult.error || 'Email could not be sent', 502);
+    }
   }
 
   await prisma.documentRequest.update({

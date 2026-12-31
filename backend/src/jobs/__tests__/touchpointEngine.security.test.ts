@@ -10,6 +10,9 @@ jest.mock('../../config/database.js', () => ({
     client: {
       update: jest.fn(),
     },
+    clientEmailApproval: {
+      findUnique: jest.fn().mockResolvedValue(null),
+    },
   },
 }));
 

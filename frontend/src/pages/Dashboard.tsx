@@ -25,6 +25,7 @@ import FirstProposalWizard from '../components/onboarding/FirstProposalWizard';
 import { isFirstProposalWizardDismissed } from '../components/onboarding/firstProposalWizardStorage';
 import RecurringRevenueWidget from '../components/analytics/RecurringRevenueWidget';
 import DunningQueue from '../components/analytics/DunningQueue';
+import PendingClientEmailsFlag from '../components/dashboard/PendingClientEmailsFlag';
 
 const RevenueAndPieCharts = lazy(() =>
   import('./DashboardRecharts').then((m) => ({ default: m.RevenueAndPieCharts }))
@@ -469,6 +470,8 @@ const Dashboard = () => {
           </Link>
         </div>
       </div>
+
+      <PendingClientEmailsFlag />
 
       <PracticeDayRail
         overdueJobs={jobsPipeline?.overdueCount ?? 0}

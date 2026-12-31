@@ -9,6 +9,8 @@ import {
   previewEngageDefaultTermsForTenant,
 } from '../../services/proposalTermsService.js';
 import { sendTestIntegrationWebhook } from '../../services/integrationEvents.js';
+import { canDecideClientEmails } from '../../constants/roles.js';
+import { parseClientEmailMode } from '../../services/clientEmailApprovals/settings.js';
 
 const WEBHOOK_FORMAT_ENUM = z.enum(['default', 'hubspot', 'zapier', 'senta', 'karbon']);
 
@@ -45,6 +47,9 @@ router.get(
     }
 
     const settings = JSON.parse(tenant.settings || '{}');
+    if (!settings.clientEmailMode) {
+      settings.clientEmailMode = parseClientEmailMode(tenant.settings);
+    }
 
     res.json({
       success: true,
@@ -211,6 +216,7 @@ router.put(
           businessHoursOnly: z.boolean().optional(),
         })
         .optional(),
+      clientEmailMode: z.enum(['fully_automated', 'approve_before_sending']).optional(),
     });
 
     const data = schema.parse(req.body);
@@ -243,6 +249,17 @@ router.put(
         throw new ApiError(
           'FORBIDDEN',
           'Only ADMIN, PARTNER or MD can change AI mailbox autoreply settings',
+          403
+        );
+      }
+    }
+
+    if (data.clientEmailMode !== undefined) {
+      const role = req.user?.role;
+      if (!role || !canDecideClientEmails(role)) {
+        throw new ApiError(
+          'FORBIDDEN',
+          'Only a firm owner or admin can change how client emails are sent',
           403
         );
       }
@@ -282,6 +299,8 @@ router.put(
       mailAutoReply: data.mailAutoReply
         ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply }
         : currentSettings.mailAutoReply,
+      clientEmailMode:
+        data.clientEmailMode !== undefined ? data.clientEmailMode : currentSettings.clientEmailMode,
       professionalBody: data.professionalBody || currentSettings.professionalBody,
       companyRegistration: data.companyRegistration || currentSettings.companyRegistration,
       phone: data.phone || currentSettings.phone,
@@ -333,6 +352,30 @@ router.put(
       where: { id: tenantId },
       data: updateData,
     });
+
+    if (data.clientEmailMode !== undefined) {
+      const before = parseClientEmailMode(tenant?.settings);
+      if (before !== data.clientEmailMode) {
+        await prisma.activityLog.create({
+          data: {
+            action: 'CLIENT_EMAIL_MODE_CHANGED',
+            entityType: 'Tenant',
+            entityId: tenantId,
+            description:
+              data.clientEmailMode === 'approve_before_sending'
+                ? 'Client emails set to approve before sending'
+                : 'Client emails set to fully automated',
+            metadata: JSON.stringify({
+              before,
+              after: data.clientEmailMode,
+              changedAt: new Date().toISOString(),
+            }),
+            tenantId,
+            userId: req.user?.id,
+          },
+        });
+      }
+    }
 
     if (data.mailAutoReply !== undefined) {
       const before = currentSettings.mailAutoReply?.enabled === true;

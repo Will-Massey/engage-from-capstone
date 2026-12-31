@@ -54,6 +54,19 @@ describe('notificationTarget', () => {
     ).toBe('/clients/c1');
   });
 
+  it('routes waiting client emails to the approvals queue', () => {
+    expect(
+      notificationTarget(
+        item({
+          action: 'CLIENT_EMAILS_WAITING',
+          entityType: 'CLIENT_EMAIL_APPROVAL',
+          entityId: 't1',
+          proposalId: null,
+        })
+      )
+    ).toBe('/email-approvals');
+  });
+
   it('returns null when there is no destination', () => {
     expect(
       notificationTarget(item({ entityType: 'TENANT', entityId: null, proposalId: null }))

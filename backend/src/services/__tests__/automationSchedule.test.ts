@@ -58,7 +58,11 @@ describe('document_request.stale trigger', () => {
         }),
       })
     );
-    expect(resendMock).toHaveBeenCalledWith({ tenantId: 't1', requestId: 'req1' });
+    expect(resendMock).toHaveBeenCalledWith({
+      tenantId: 't1',
+      requestId: 'req1',
+      automated: true,
+    });
     expect(results[0]).toMatchObject({ matched: 1, acted: 1, skippedCooldown: 0 });
   });
 

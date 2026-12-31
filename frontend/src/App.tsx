@@ -454,6 +454,17 @@ const AnimatedRoutes = () => {
             }
           />
 
+          <Route
+            path="email-approvals"
+            element={
+              <AnimatedPage>
+                <PageSuspense>
+                  <Pages.EmailApprovals />
+                </PageSuspense>
+              </AnimatedPage>
+            }
+          />
+
           {/* Settings */}
           <Route
             path="settings"

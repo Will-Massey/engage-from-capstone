@@ -50,6 +50,7 @@ export const PricingCalculatorPage = lazy(() => import('../pages/pricing/Pricing
 
 /** Settings, billing, analytics */
 export const Settings = lazy(() => import('../pages/Settings'));
+export const EmailApprovals = lazy(() => import('../pages/EmailApprovals'));
 export const Subscription = lazy(() => import('../pages/Subscription'));
 export const Analytics = lazy(() => import('../pages/Analytics'));
 export const Assistant = lazy(() => import('../pages/assistant/Assistant'));
@@ -104,6 +105,7 @@ export const ROUTE_LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType<
   PricingCalculatorPage,
   ProposalTemplates,
   Settings,
+  EmailApprovals,
   Subscription,
   Analytics,
   Assistant,

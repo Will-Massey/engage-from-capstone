@@ -131,6 +131,7 @@ export interface CreateTenantPayload {
   utmMedium?: string;
   utmCampaign?: string;
   signupReferrer?: string;
+  clientEmailMode?: 'fully_automated' | 'approve_before_sending';
 }
 
 export interface CreateTenantUser {
@@ -212,6 +213,7 @@ export interface TenantSettingsRecord {
   claraOnboarding?: ClaraOnboardingProfile;
   clara?: TenantClaraSettings;
   defaultCurrency?: string;
+  clientEmailMode?: 'fully_automated' | 'approve_before_sending';
 }
 
 /** PUT /tenants/settings body - matches backend update schema plus frontend-only keys */
@@ -241,6 +243,7 @@ export interface UpdateTenantSettingsPayload {
   claraOnboarding?: ClaraOnboardingProfile;
   clara?: TenantClaraSettings;
   mailAutoReply?: TenantMailAutoReplySettings;
+  clientEmailMode?: 'fully_automated' | 'approve_before_sending';
 }
 
 /**
