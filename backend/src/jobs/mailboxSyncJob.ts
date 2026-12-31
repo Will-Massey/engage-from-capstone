@@ -13,6 +13,7 @@ import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
 import { syncMailbox, normalizeMailProvider } from '../services/mailboxService.js';
 import { ensureGraphSubscription } from '../services/mail/graphMailClient.js';
+import { runWithTenant } from '../db/tenantContext.js';
 
 const SUBSCRIPTION_RENEW_MARGIN_MS = 60 * 60 * 1000; // 1 hour
 
@@ -46,7 +47,9 @@ async function findMailTenants(): Promise<MailTenant[]> {
 
 async function renewGraphSubscriptionIfNeeded(tenantId: string): Promise<void> {
   try {
-    const syncState = await prisma.mailboxSyncState.findUnique({ where: { tenantId } });
+    const syncState = await runWithTenant(tenantId, () =>
+      prisma.mailboxSyncState.findUnique({ where: { tenantId } })
+    );
     const expiry = syncState?.subscriptionExpiry;
     const needsRenewal = !expiry || expiry.getTime() < Date.now() + SUBSCRIPTION_RENEW_MARGIN_MS;
     if (!needsRenewal) return;
@@ -72,13 +75,13 @@ export async function runMailboxSyncJob(): Promise<MailboxSyncJobResult> {
 
   for (const tenant of mailTenants) {
     try {
-      await syncMailbox(tenant.id);
+      await runWithTenant(tenant.id, () => syncMailbox(tenant.id));
     } catch (e) {
       logger.error(`Mailbox sync job: sync failed for tenant ${tenant.id}`, e);
     }
 
     if (tenant.provider === 'OUTLOOK' || tenant.provider === 'MICROSOFT365') {
-      await renewGraphSubscriptionIfNeeded(tenant.id);
+      await runWithTenant(tenant.id, () => renewGraphSubscriptionIfNeeded(tenant.id));
     }
   }
 

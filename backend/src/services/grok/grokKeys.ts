@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import type { UserRole } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { hasFullAccess } from '../../constants/roles.js';
+import { runWithLookup } from '../../db/tenantContext.js';
 
 export const GROK_TOKEN_PREFIX = 'eng_grok_';
 export const DEFAULT_GROK_SCOPES = 'read,draft_proposals,send_proposals';
@@ -103,22 +104,24 @@ function assertUserCanHoldToken(user: UserWithTenant): void {
 export async function lookupActiveGrokToken(token: string) {
   const trimmed = token.trim();
   if (!trimmed.startsWith(GROK_TOKEN_PREFIX) || trimmed.length < 20) return null;
-  const row = await prisma.grokConnectorToken.findUnique({
-    where: { keyHash: hashGrokToken(trimmed) },
-    include: {
-      tenant: { select: { id: true, name: true, isActive: true } },
-      user: {
-        select: {
-          id: true,
-          tenantId: true,
-          firstName: true,
-          lastName: true,
-          isActive: true,
-          deletedAt: true,
+  const row = await runWithLookup({ connectorKeyHash: hashGrokToken(trimmed) }, () =>
+    prisma.grokConnectorToken.findUnique({
+      where: { keyHash: hashGrokToken(trimmed) },
+      include: {
+        tenant: { select: { id: true, name: true, isActive: true } },
+        user: {
+          select: {
+            id: true,
+            tenantId: true,
+            firstName: true,
+            lastName: true,
+            isActive: true,
+            deletedAt: true,
+          },
         },
       },
-    },
-  });
+    })
+  );
   if (!row || row.revokedAt) return null;
   if (!row.user.isActive || row.user.deletedAt) return null;
   if (!row.tenant.isActive) return null;

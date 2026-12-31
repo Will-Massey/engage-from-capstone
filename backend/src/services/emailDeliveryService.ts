@@ -5,6 +5,7 @@
 import type { EmailDeliveryStatus } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
+import { runWithLookup, runWithTenant } from '../db/tenantContext.js';
 
 export interface ProcessEmailDeliveryEventInput {
   emailLogId?: string;
@@ -91,10 +92,12 @@ async function updateProposalEmailHistory(params: {
   const proposalId = await resolveProposalId(params);
   if (!proposalId) return;
 
-  const proposal = await prisma.proposal.findUnique({
-    where: { id: proposalId },
-    select: { emailHistory: true },
-  });
+  const proposal = await runWithLookup({ proposalIdLookup: proposalId }, () =>
+    prisma.proposal.findUnique({
+      where: { id: proposalId },
+      select: { emailHistory: true, tenantId: true },
+    })
+  );
   if (!proposal) return;
 
   const history = JSON.parse(proposal.emailHistory || '[]') as Array<Record<string, unknown>>;
@@ -113,10 +116,12 @@ async function updateProposalEmailHistory(params: {
 
   if (!updated) return;
 
-  await prisma.proposal.update({
-    where: { id: proposalId },
-    data: { emailHistory: JSON.stringify(history) },
-  });
+  await runWithTenant(proposal.tenantId, () =>
+    prisma.proposal.update({
+      where: { id: proposalId },
+      data: { emailHistory: JSON.stringify(history) },
+    })
+  );
 }
 
 export async function processEmailDeliveryEvent(

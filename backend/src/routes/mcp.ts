@@ -3,6 +3,7 @@ import { asyncHandler } from '../middleware/errorHandler.js';
 import { lookupActiveMcpKey, parseScopes, touchMcpKey } from '../services/mcp/mcpKeys.js';
 import { handleMcpBody } from '../services/mcp/mcpProtocol.js';
 import type { McpToolContext } from '../services/mcp/mcpTools.js';
+import { bindRequestTenant } from '../db/tenantContext.js';
 
 const router = Router();
 
@@ -52,6 +53,8 @@ router.post(
       return;
     }
 
+    // Practice comes from the token row, never from the request.
+    bindRequestTenant(ctx.tenantId);
     const { status, payload } = await handleMcpBody(req.body, ctx);
     if (status === 202) {
       res.status(202).end();

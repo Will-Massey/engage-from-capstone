@@ -10,6 +10,7 @@ import logger from '../config/logger.js';
 import { saveSignaturePng, readSignature } from './fileStorage.js';
 import { penceToPounds, poundsToPence } from '../utils/proposalPricing.js';
 import { calculateRenewalDate } from '../jobs/renewalReminders.js';
+import { bindRequestTenant, runWithLookup } from '../db/tenantContext.js';
 import {
   parseProposalCustomFields,
   serializeProposalCustomFields,
@@ -101,8 +102,27 @@ export async function revokeShareableLink(proposalId: string): Promise<void> {
 // Get proposal by share token
 export async function getProposalByShareToken(token: string) {
   try {
+    const matched = await runWithLookup({ proposalShareToken: token }, () =>
+      prisma.proposal.findFirst({
+        where: {
+          shareToken: token,
+          publicAccessEnabled: true,
+          shareTokenExpiry: {
+            gt: new Date(),
+          },
+        },
+        select: { id: true, tenantId: true },
+      })
+    );
+    if (!matched) return null;
+
+    // Practice comes from the proposal row, never from the request.
+    bindRequestTenant(matched.tenantId);
+
     const proposal = await prisma.proposal.findFirst({
       where: {
+        id: matched.id,
+        tenantId: matched.tenantId,
         shareToken: token,
         publicAccessEnabled: true,
         shareTokenExpiry: {
@@ -880,8 +900,26 @@ export async function revokeClientPortalLink(clientId: string): Promise<void> {
 // Get client by portal token
 export async function getClientByPortalToken(token: string) {
   try {
+    const matched = await runWithLookup({ clientPortalToken: token }, () =>
+      prisma.client.findFirst({
+        where: {
+          portalToken: token,
+          portalEnabled: true,
+          portalTokenExpiry: {
+            gt: new Date(),
+          },
+        },
+        select: { id: true, tenantId: true },
+      })
+    );
+    if (!matched) return null;
+
+    bindRequestTenant(matched.tenantId);
+
     const client = await prisma.client.findFirst({
       where: {
+        id: matched.id,
+        tenantId: matched.tenantId,
         portalToken: token,
         portalEnabled: true,
         portalTokenExpiry: {

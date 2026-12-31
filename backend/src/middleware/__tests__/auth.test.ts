@@ -168,6 +168,80 @@ describe('authenticate middleware', () => {
     expect(result.nextCalled).toBe(false);
   });
 
+  it('rejects a repeated X-Tenant-Id header so it cannot switch practice', async () => {
+    const token = jwt.sign(
+      {
+        userId: 'user-1',
+        email: 'admin@demo.practice',
+        firstName: 'Sarah',
+        lastName: 'Johnson',
+        role: 'ADMIN',
+        tenantId: 'tenant-a',
+      },
+      secret,
+      { expiresIn: '1h' }
+    );
+
+    (prisma.user.findFirst as jest.Mock).mockResolvedValue({
+      id: 'user-1',
+      email: 'admin@demo.practice',
+      firstName: 'Sarah',
+      lastName: 'Johnson',
+      role: 'ADMIN',
+      tenantId: 'tenant-a',
+      isActive: true,
+    });
+
+    const result = await callAuthenticate({
+      headers: {
+        authorization: `Bearer ${token}`,
+        'x-tenant-id': ['tenant-a', 'tenant-b'] as unknown as string,
+      },
+    });
+
+    expect(result.status).toBe(403);
+    expect(result.body).toMatchObject({
+      error: { code: 'TENANT_MISMATCH' },
+    });
+    expect(result.nextCalled).toBe(false);
+    expect(result.tenantId).toBeUndefined();
+  });
+
+  it('keeps the JWT practice when X-Tenant-Id matches', async () => {
+    const token = jwt.sign(
+      {
+        userId: 'user-1',
+        email: 'admin@demo.practice',
+        firstName: 'Sarah',
+        lastName: 'Johnson',
+        role: 'ADMIN',
+        tenantId: 'tenant-a',
+      },
+      secret,
+      { expiresIn: '1h' }
+    );
+
+    (prisma.user.findFirst as jest.Mock).mockResolvedValue({
+      id: 'user-1',
+      email: 'admin@demo.practice',
+      firstName: 'Sarah',
+      lastName: 'Johnson',
+      role: 'ADMIN',
+      tenantId: 'tenant-a',
+      isActive: true,
+    });
+
+    const result = await callAuthenticate({
+      headers: {
+        authorization: `Bearer ${token}`,
+        'x-tenant-id': 'tenant-a',
+      },
+    });
+
+    expect(result.nextCalled).toBe(true);
+    expect(result.tenantId).toBe('tenant-a');
+  });
+
   it('attaches user and tenant on valid token', async () => {
     const token = jwt.sign(
       {

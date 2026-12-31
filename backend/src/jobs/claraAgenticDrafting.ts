@@ -7,6 +7,7 @@
 import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
 import { runClaraDraftingForTenant } from '../services/claraAgenticService.js';
+import { runWithTenant } from '../db/tenantContext.js';
 
 export interface ClaraAgenticDraftingResult {
   tenants: number;
@@ -34,7 +35,9 @@ export async function runClaraAgenticDrafting(
 
   for (const tenant of tenants) {
     try {
-      const result = await runClaraDraftingForTenant(tenant.id, now);
+      const result = await runWithTenant(tenant.id, () =>
+        runClaraDraftingForTenant(tenant.id, now)
+      );
       totals.tenants += 1;
       totals.signalDrafts += result.signalDrafts;
       totals.renewalDrafts += result.renewalDrafts;

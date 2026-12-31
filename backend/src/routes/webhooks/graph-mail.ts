@@ -15,6 +15,7 @@ import { asyncHandler } from '../../middleware/errorHandler.js';
 import logger from '../../config/logger.js';
 import { prisma } from '../../config/database.js';
 import { syncMailbox } from '../../services/mailboxService.js';
+import { runWithLookup, runWithTenant } from '../../db/tenantContext.js';
 
 const router = Router();
 
@@ -53,15 +54,19 @@ router.post(
       // response, so a lookup failure (DB hiccup) must never bubble into a
       // 500 — log and drop the notification, still ack 202 below.
       try {
-        const syncState = await prisma.mailboxSyncState.findFirst({ where: { clientState } });
+        const syncState = await runWithLookup({ mailboxClientState: clientState }, () =>
+          prisma.mailboxSyncState.findFirst({ where: { clientState } })
+        );
         if (!syncState) {
           logger.warn('Graph mail webhook: no tenant matched clientState — dropped');
           continue;
         }
 
+        // Practice comes from the stored clientState row, never from the request.
+        const tenantId = syncState.tenantId;
         // Fire-and-forget: ack fast, don't block the webhook response on the sync.
-        syncMailbox(syncState.tenantId).catch((e: unknown) => {
-          logger.error(`Graph mail webhook: sync failed for tenant ${syncState.tenantId}`, e);
+        runWithTenant(tenantId, () => syncMailbox(tenantId)).catch((e: unknown) => {
+          logger.error(`Graph mail webhook: sync failed for tenant ${tenantId}`, e);
         });
       } catch (e) {
         logger.warn('Graph mail webhook: clientState lookup failed — notification dropped', e);

@@ -26,6 +26,7 @@ import {
 } from '../templates/touchpoint.js';
 import { tryGenerateTouchpointEmail } from '../services/ai/lifecycleAiEmailService.js';
 import { recordPracticeFirstWin } from '../services/firstWin.js';
+import { runWithTenant } from '../db/tenantContext.js';
 
 import type {
   ClientLifecycleStage,
@@ -65,11 +66,19 @@ export async function runTouchpointEngine(): Promise<{
   const stats = { checked: 0, sent: 0, skipped: 0, errors: 0, humanApprovalQueued: 0 };
 
   try {
-    const due = await findDueTouchpoints();
+    const tenants = await prisma.tenant.findMany({
+      where: { isActive: true },
+      select: { id: true },
+    });
+    const due = (
+      await Promise.all(
+        tenants.map((tenant) => runWithTenant(tenant.id, () => findDueTouchpoints(tenant.id)))
+      )
+    ).flat();
     stats.checked = due.length;
 
     for (const tp of due) {
-      const result = await processDueTouchpoint(tp);
+      const result = await runWithTenant(tp.tenantId, () => processDueTouchpoint(tp));
       if (result.sent) stats.sent++;
       if (result.humanApproval) stats.humanApprovalQueued++;
       if (result.skipped) stats.skipped++;
@@ -84,11 +93,12 @@ export async function runTouchpointEngine(): Promise<{
   }
 }
 
-async function findDueTouchpoints() {
+async function findDueTouchpoints(tenantId: string) {
   const now = new Date();
 
   return prisma.touchpoint.findMany({
     where: {
+      tenantId,
       status: 'PENDING',
       scheduledFor: { lte: now },
       client: {
