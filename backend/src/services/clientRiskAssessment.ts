@@ -14,14 +14,27 @@ export function riskAssessmentUpdate(input: {
   reviewDueAt?: Date | null;
   userId: string;
   now?: Date;
+  existing?: {
+    riskAssessmentNotes?: string | null;
+    riskReviewDueAt?: Date | null;
+  };
 }) {
   const now = input.now ?? new Date();
   const assessed = input.rating !== 'NOT_ASSESSED';
+  const notes =
+    input.notes === undefined
+      ? (input.existing?.riskAssessmentNotes ?? null)
+      : input.notes?.trim()
+        ? input.notes.trim()
+        : null;
+  const reviewDueAt =
+    input.reviewDueAt === undefined ? (input.existing?.riskReviewDueAt ?? null) : input.reviewDueAt;
+
   return {
     riskRating: input.rating,
-    riskAssessmentNotes: input.notes?.trim() ? input.notes.trim() : null,
+    riskAssessmentNotes: notes,
     riskAssessedAt: assessed ? now : null,
     riskAssessedByUserId: assessed ? input.userId : null,
-    riskReviewDueAt: input.reviewDueAt ?? null,
+    riskReviewDueAt: reviewDueAt,
   };
 }

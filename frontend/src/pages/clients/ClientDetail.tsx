@@ -43,7 +43,10 @@ import { describeQuoteSendHistory } from './quoteSendHistory';
 const ClientDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
-  const { tenant } = useAuthStore();
+  const { tenant, user } = useAuthStore();
+  const canEditRiskAssessment = ['ADMIN', 'PARTNER', 'MD', 'MANAGER', 'SENIOR'].includes(
+    user?.role || ''
+  );
   const [client, setClient] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const tabFromUrl = searchParams.get('tab');
@@ -1336,6 +1339,7 @@ const ClientDetail = () => {
               riskAssessmentNotes={client.riskAssessmentNotes}
               riskAssessedAt={client.riskAssessedAt}
               riskReviewDueAt={client.riskReviewDueAt}
+              canEdit={canEditRiskAssessment}
               onUpdated={() => void loadClient()}
             />
           )}

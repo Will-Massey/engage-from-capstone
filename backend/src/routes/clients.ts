@@ -1331,7 +1331,12 @@ router.patch(
 
     const existing = await prisma.client.findFirst({
       where: { id, tenantId },
-      select: { id: true, name: true },
+      select: {
+        id: true,
+        name: true,
+        riskAssessmentNotes: true,
+        riskReviewDueAt: true,
+      },
     });
     if (!existing) throw new ApiError('NOT_FOUND', 'Client not found', 404);
 
@@ -1345,8 +1350,9 @@ router.patch(
     const data = riskAssessmentUpdate({
       rating: body.rating,
       notes: body.notes,
-      reviewDueAt: reviewDueAt === undefined ? null : reviewDueAt,
+      reviewDueAt,
       userId: req.user!.id,
+      existing,
     });
 
     const client = await prisma.client.update({

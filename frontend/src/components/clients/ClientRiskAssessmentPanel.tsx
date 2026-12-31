@@ -18,6 +18,7 @@ interface ClientRiskAssessmentPanelProps {
   riskAssessmentNotes?: string | null;
   riskAssessedAt?: string | null;
   riskReviewDueAt?: string | null;
+  canEdit?: boolean;
   onUpdated?: () => void;
 }
 
@@ -28,6 +29,10 @@ function toDateInput(value?: string | null): string {
   return date.toISOString().slice(0, 10);
 }
 
+function ratingLabel(value?: string | null): string {
+  return RATINGS.find((item) => item.value === value)?.label || 'Not assessed';
+}
+
 export default function ClientRiskAssessmentPanel({
   clientId,
   clientName,
@@ -35,6 +40,7 @@ export default function ClientRiskAssessmentPanel({
   riskAssessmentNotes,
   riskAssessedAt,
   riskReviewDueAt,
+  canEdit = true,
   onUpdated,
 }: ClientRiskAssessmentPanelProps) {
   const [rating, setRating] = useState<Rating>(
@@ -83,42 +89,63 @@ export default function ClientRiskAssessmentPanel({
         run an identity check.
       </p>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
-          Risk rating
-          <select
-            className="input-field mt-1"
-            value={rating}
-            onChange={(event) => setRating(event.target.value as Rating)}
-          >
-            {RATINGS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
-          Review due
-          <input
-            type="date"
-            className="input-field mt-1"
-            value={reviewDue}
-            onChange={(event) => setReviewDue(event.target.value)}
-          />
-        </label>
-      </div>
+      {canEdit ? (
+        <>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
+              Risk rating
+              <select
+                className="input-field mt-1"
+                value={rating}
+                onChange={(event) => setRating(event.target.value as Rating)}
+              >
+                {RATINGS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
+              Review due
+              <input
+                type="date"
+                className="input-field mt-1"
+                value={reviewDue}
+                onChange={(event) => setReviewDue(event.target.value)}
+              />
+            </label>
+          </div>
 
-      <label className="mt-4 block text-sm font-medium text-slate-800 dark:text-slate-200">
-        Assessment notes
-        <textarea
-          className="input-field mt-1 min-h-24"
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          maxLength={4000}
-          placeholder="Why this rating was chosen, and any follow-up the practice needs."
-        />
-      </label>
+          <label className="mt-4 block text-sm font-medium text-slate-800 dark:text-slate-200">
+            Assessment notes
+            <textarea
+              className="input-field mt-1 min-h-24"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              maxLength={4000}
+              placeholder="Why this rating was chosen, and any follow-up the practice needs."
+            />
+          </label>
+        </>
+      ) : (
+        <div className="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-200">
+          <p>
+            <span className="font-medium">Risk rating:</span> {ratingLabel(riskRating)}
+          </p>
+          <p>
+            <span className="font-medium">Review due:</span>{' '}
+            {riskReviewDueAt ? new Date(riskReviewDueAt).toLocaleDateString('en-GB') : 'Not set'}
+          </p>
+          <p>
+            <span className="font-medium">Assessment notes:</span>{' '}
+            {riskAssessmentNotes?.trim() || 'None recorded'}
+          </p>
+          <p className="text-slate-500 dark:text-slate-400">
+            Junior staff can view this record. A senior colleague records any change.
+          </p>
+        </div>
+      )}
 
       {riskAssessedAt && (
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -126,14 +153,16 @@ export default function ClientRiskAssessmentPanel({
         </p>
       )}
 
-      <button
-        type="button"
-        className="btn-primary mt-4 text-sm"
-        disabled={saving}
-        onClick={() => void save()}
-      >
-        {saving ? 'Saving…' : 'Save risk assessment'}
-      </button>
+      {canEdit && (
+        <button
+          type="button"
+          className="btn-primary mt-4 text-sm"
+          disabled={saving}
+          onClick={() => void save()}
+        >
+          {saving ? 'Saving…' : 'Save risk assessment'}
+        </button>
+      )}
     </section>
   );
 }
