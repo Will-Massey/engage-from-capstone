@@ -296,7 +296,9 @@ async function sendFollowUp(proposal: any, config: FollowUpConfig): Promise<bool
       });
 
       if (queued.created || queued.id) {
-        logger.info(`Follow-up queued for approval on proposal ${proposal.id} (${config.actionTag})`);
+        logger.info(
+          `Follow-up queued for approval on proposal ${proposal.id} (${config.actionTag})`
+        );
         return queued.created;
       }
       return false;

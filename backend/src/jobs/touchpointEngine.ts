@@ -238,9 +238,10 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
   }
 }
 
-async function prepareTouchpointMessage(tp: any): Promise<
-  | { ok: true; subject: string; htmlBody: string; textBody: string }
-  | { ok: false; error: string }
+async function prepareTouchpointMessage(
+  tp: any
+): Promise<
+  { ok: true; subject: string; htmlBody: string; textBody: string } | { ok: false; error: string }
 > {
   const { client, template, tenant, channel } = tp;
   if (!template) return { ok: false, error: 'No template attached' };

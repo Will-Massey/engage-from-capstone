@@ -17,11 +17,7 @@ jest.mock('../queue.js', () => ({
   expireOverdueApprovals: jest.fn().mockResolvedValue(0),
 }));
 
-import {
-  notifyStaffAfterBatch,
-  notifyStaffOfWaitingApprovals,
-  reminderIsDue,
-} from '../notify.js';
+import { notifyStaffAfterBatch, notifyStaffOfWaitingApprovals, reminderIsDue } from '../notify.js';
 
 describe('staff notices for waiting client emails', () => {
   beforeEach(() => {

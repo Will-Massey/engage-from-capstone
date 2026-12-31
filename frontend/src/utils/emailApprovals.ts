@@ -33,7 +33,9 @@ export function oldestWaitFromCreatedAt(
   return { oldestWaitMs, oldestWaitLabel: formatWaitAge(oldestWaitMs) };
 }
 
-export function pendingBadgeCount(summary: Pick<EmailApprovalSummary, 'pendingCount'> | null): number {
+export function pendingBadgeCount(
+  summary: Pick<EmailApprovalSummary, 'pendingCount'> | null
+): number {
   const n = summary?.pendingCount ?? 0;
   return n > 0 ? n : 0;
 }

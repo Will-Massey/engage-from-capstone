@@ -29,7 +29,12 @@ export function formatWaitAge(ms: number): string {
 export function summarisePendingQueue(
   items: Array<{ createdAt: Date | string }>,
   now = new Date()
-): { pendingCount: number; oldestCreatedAt: Date | null; oldestWaitMs: number; oldestWaitLabel: string | null } {
+): {
+  pendingCount: number;
+  oldestCreatedAt: Date | null;
+  oldestWaitMs: number;
+  oldestWaitLabel: string | null;
+} {
   const pendingCount = items.length;
   const oldest = oldestCreatedAt(items.map((item) => item.createdAt));
   if (!oldest) {

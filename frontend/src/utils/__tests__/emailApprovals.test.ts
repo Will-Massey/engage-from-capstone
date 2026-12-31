@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formatWaitAge,
-  oldestWaitFromCreatedAt,
-  pendingBadgeCount,
-} from '../emailApprovals';
+import { formatWaitAge, oldestWaitFromCreatedAt, pendingBadgeCount } from '../emailApprovals';
 
 describe('pendingBadgeCount', () => {
   it('returns the pending count for the navigation badge', () => {

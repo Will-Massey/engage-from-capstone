@@ -640,9 +640,8 @@ router.post(
     const body = z.object({ body: z.string().min(1).max(20000).optional() }).parse(req.body);
     const result = await approveDraft(req.tenantId!, req.params.id, req.user!.id, body.body);
     if (result.sent) {
-      const { syncQueueAfterInboxDecision } = await import(
-        '../services/clientEmailApprovals/queue.js'
-      );
+      const { syncQueueAfterInboxDecision } =
+        await import('../services/clientEmailApprovals/queue.js');
       await syncQueueAfterInboxDecision({
         tenantId: req.tenantId!,
         draftId: req.params.id,
@@ -664,9 +663,8 @@ router.post(
   authorize(...MAILBOX_WRITE_ROLES),
   asyncHandler(async (req, res) => {
     await dismissDraft(req.tenantId!, req.params.id, req.user!.id);
-    const { syncQueueAfterInboxDecision } = await import(
-      '../services/clientEmailApprovals/queue.js'
-    );
+    const { syncQueueAfterInboxDecision } =
+      await import('../services/clientEmailApprovals/queue.js');
     await syncQueueAfterInboxDecision({
       tenantId: req.tenantId!,
       draftId: req.params.id,

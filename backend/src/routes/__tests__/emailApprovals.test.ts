@@ -20,8 +20,11 @@ jest.mock('../../middleware/auth.js', () => ({
 }));
 
 jest.mock('../../middleware/tenant.js', () => ({
-  validateTenantMembership: (_req: express.Request, _res: express.Response, next: express.NextFunction) =>
-    next(),
+  validateTenantMembership: (
+    _req: express.Request,
+    _res: express.Response,
+    next: express.NextFunction
+  ) => next(),
 }));
 
 const listPendingApprovals = jest.fn();

@@ -360,7 +360,8 @@ export async function runAutomationRules(
             where: { id: tenantId },
             select: { settings: true },
           });
-          const { requiresClientEmailApproval } = await import('./clientEmailApprovals/settings.js');
+          const { requiresClientEmailApproval } =
+            await import('./clientEmailApprovals/settings.js');
           if (requiresClientEmailApproval(tenant?.settings)) {
             const { queueDocumentRequestResend } = await import('./documentRequestService.js');
             await queueDocumentRequestResend({ tenantId, requestId: reqRow.id });

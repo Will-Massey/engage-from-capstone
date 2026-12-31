@@ -137,11 +137,7 @@ async function sendApprovedItem(
     const { approveDraft } = await import('../mailAutoReply/index.js');
     const result = await approveDraft(item.tenantId, item.relatedMailDraftId, userId, bodyText);
     if (!result.sent) {
-      throw new ApiError(
-        'SEND_UNAVAILABLE',
-        'The email did not go out. Please try again.',
-        502
-      );
+      throw new ApiError('SEND_UNAVAILABLE', 'The email did not go out. Please try again.', 502);
     }
     return;
   }
@@ -153,11 +149,7 @@ async function sendApprovedItem(
       bodyText,
     });
     if (!ok) {
-      throw new ApiError(
-        'SEND_UNAVAILABLE',
-        'The email did not go out. Please try again.',
-        502
-      );
+      throw new ApiError('SEND_UNAVAILABLE', 'The email did not go out. Please try again.', 502);
     }
     return;
   }
@@ -175,9 +167,10 @@ async function sendApprovedItem(
     }
   }
 
-  const html = item.bodyHtml && subject === item.subject && bodyText === item.bodyText
-    ? item.bodyHtml
-    : bodyText.replace(/\n/g, '<br>');
+  const html =
+    item.bodyHtml && subject === item.subject && bodyText === item.bodyText
+      ? item.bodyHtml
+      : bodyText.replace(/\n/g, '<br>');
 
   const result = await tenantMailer.send({
     tenantId: item.tenantId,
@@ -226,7 +219,9 @@ async function sendApprovedItem(
       where: { id: item.relatedProposalId, tenantId: item.tenantId },
       select: { emailHistory: true },
     });
-    const emailHistory = JSON.parse(proposal?.emailHistory || '[]') as Array<Record<string, unknown>>;
+    const emailHistory = JSON.parse(proposal?.emailHistory || '[]') as Array<
+      Record<string, unknown>
+    >;
     emailHistory.push({
       type: 'CHASE',
       chaseDay: payload.chaseDay || null,
@@ -277,7 +272,11 @@ export async function approveAndSendApproval(opts: {
   }
   if (item.expiresAt.getTime() <= Date.now()) {
     await expireOne(item);
-    throw new ApiError('EXPIRED', 'This email expired before it was approved, so it was not sent', 409);
+    throw new ApiError(
+      'EXPIRED',
+      'This email expired before it was approved, so it was not sent',
+      409
+    );
   }
 
   const subject = (opts.subject ?? item.subject).trim();

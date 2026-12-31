@@ -34,8 +34,10 @@ describe('oldest wait calculation', () => {
   });
 
   it('formats wait age in plain UK English', () => {
-    expect(formatWaitAge(waitMs(new Date('2026-12-31T11:00:00.000Z'), new Date('2026-12-31T12:00:00.000Z')))).toBe(
-      '1 hour'
-    );
+    expect(
+      formatWaitAge(
+        waitMs(new Date('2026-12-31T11:00:00.000Z'), new Date('2026-12-31T12:00:00.000Z'))
+      )
+    ).toBe('1 hour');
   });
 });

@@ -294,7 +294,10 @@ export async function queueDocumentRequestResend(opts: {
     items: request.items,
     portalUrl: link.portalUrl,
   });
-  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   const { queueAutomaticClientEmail } = await import('./clientEmailApprovals/queue.js');
   const queued = await queueAutomaticClientEmail({

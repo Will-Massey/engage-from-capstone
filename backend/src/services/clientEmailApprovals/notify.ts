@@ -182,9 +182,7 @@ export async function notifyStaffOfWaitingApprovals(
 }
 
 /** One summary per firm for a job batch that queued at least one new item. */
-export async function notifyStaffAfterBatch(
-  tenantIds: Iterable<string>
-): Promise<void> {
+export async function notifyStaffAfterBatch(tenantIds: Iterable<string>): Promise<void> {
   const unique = [...new Set([...tenantIds].filter(Boolean))];
   for (const tenantId of unique) {
     try {

@@ -117,7 +117,9 @@ describe('existing firm default fully_automated', () => {
         },
         tenant: {
           ...existingTenant,
-          settings: JSON.stringify({ proposals: { chaseSequenceEnabled: true, chaseSequenceDays: [3] } }),
+          settings: JSON.stringify({
+            proposals: { chaseSequenceEnabled: true, chaseSequenceDays: [3] },
+          }),
         },
         services: [{ name: 'Accounts' }],
         createdBy: {

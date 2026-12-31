@@ -359,7 +359,9 @@ const Onboarding = () => {
                   className="mt-1"
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-800">Send automatically</span>
+                  <span className="block text-sm font-semibold text-slate-800">
+                    Send automatically
+                  </span>
                   <span className="block text-xs text-slate-600">
                     Reminders, chase emails and touchpoints go to clients as they do today.
                   </span>
@@ -378,7 +380,8 @@ const Onboarding = () => {
                     Approve before sending
                   </span>
                   <span className="block text-xs text-slate-600">
-                    Automatic client emails wait in a queue until someone at the practice approves them.
+                    Automatic client emails wait in a queue until someone at the practice approves
+                    them.
                   </span>
                 </span>
               </label>
