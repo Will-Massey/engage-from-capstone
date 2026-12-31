@@ -45,6 +45,9 @@ router.get(
     }
 
     const settings = JSON.parse(tenant.settings || '{}');
+    if (!settings.clientEmailMode) {
+      settings.clientEmailMode = 'fully_automated';
+    }
 
     res.json({
       success: true,
@@ -204,6 +207,13 @@ router.put(
           portalTitle: z.string().max(120).optional(),
         })
         .optional(),
+      clientEmailMode: z.enum(['fully_automated', 'approve_before_sending']).optional(),
+      clientEmailApprovals: z
+        .object({
+          expiryDays: z.number().int().min(1).max(90).optional(),
+          reminderHours: z.number().int().min(1).max(168).optional(),
+        })
+        .optional(),
       mailAutoReply: z
         .object({
           enabled: z.boolean(),
@@ -248,6 +258,17 @@ router.put(
       }
     }
 
+    if (data.clientEmailMode !== undefined) {
+      const role = req.user?.role;
+      if (!role || !['ADMIN', 'MD'].includes(role)) {
+        throw new ApiError(
+          'FORBIDDEN',
+          'Only a firm owner or admin can change how automatic client emails are sent',
+          403
+        );
+      }
+    }
+
     if (data.branding?.logo !== undefined) {
       const logoCheck = validateTenantLogoForStorage(data.branding.logo);
       if (logoCheck.ok === false) {
@@ -282,6 +303,10 @@ router.put(
       mailAutoReply: data.mailAutoReply
         ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply }
         : currentSettings.mailAutoReply,
+      clientEmailMode: data.clientEmailMode || currentSettings.clientEmailMode,
+      clientEmailApprovals: data.clientEmailApprovals
+        ? { ...(currentSettings.clientEmailApprovals || {}), ...data.clientEmailApprovals }
+        : currentSettings.clientEmailApprovals,
       professionalBody: data.professionalBody || currentSettings.professionalBody,
       companyRegistration: data.companyRegistration || currentSettings.companyRegistration,
       phone: data.phone || currentSettings.phone,

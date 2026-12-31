@@ -212,7 +212,13 @@ const Settings = () => {
     businessHoursOnly: true,
   });
   const [mailAutoReplySaving, setMailAutoReplySaving] = useState(false);
-  const [mailAutoReplyConfirmOpen, setMailAutoReplyConfirmOpen] = useState(false);
+  const [approvalQueueForm, setApprovalQueueForm] = useState({
+    expiryDays: 14,
+    reminderHours: 24,
+  });
+  const [clientEmailMode, setClientEmailMode] = useState<
+    'fully_automated' | 'approve_before_sending'
+  >('fully_automated');
 
   // Password form state
   const [passwordForm, setPasswordForm] = useState({
@@ -691,10 +697,22 @@ const Settings = () => {
           setMailAutoReplyForm((prev) => ({
             ...prev,
             enabled: m.enabled === true,
-            mode: m.mode === 'auto' ? 'auto' : 'draft',
+            mode: 'draft',
             businessHoursOnly: m.businessHoursOnly !== false,
           }));
         }
+        if (data.clientEmailApprovals) {
+          const q = data.clientEmailApprovals as Record<string, unknown>;
+          setApprovalQueueForm({
+            expiryDays: typeof q.expiryDays === 'number' ? q.expiryDays : 14,
+            reminderHours: typeof q.reminderHours === 'number' ? q.reminderHours : 24,
+          });
+        }
+        setClientEmailMode(
+          data.clientEmailMode === 'approve_before_sending'
+            ? 'approve_before_sending'
+            : 'fully_automated'
+        );
         if (data.vat) {
           setVatForm((prev) => ({
             ...prev,
@@ -1982,9 +2000,7 @@ const Settings = () => {
                     </h2>
                     <p className="text-sm text-slate-500 dark:text-slate-300">
                       {mailAutoReplyForm.enabled
-                        ? mailAutoReplyForm.mode === 'auto'
-                          ? 'Live. Simpler replies send to clients automatically. Anything mentioning an amount, a deadline figure or a payment still waits for you.'
-                          : 'Draft only. Every reply waits for someone at the practice to approve it before it sends.'
+                        ? 'Draft only. Every reply waits for someone at the practice to approve it before it sends.'
                         : 'Off. No AI replies are drafted or sent.'}
                     </p>
                   </div>
@@ -2020,30 +2036,10 @@ const Settings = () => {
 
                     {mailAutoReplyForm.enabled && (
                       <>
-                        <label className="flex items-start gap-3 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={mailAutoReplyForm.mode === 'auto'}
-                            disabled={mailAutoReplySaving}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setMailAutoReplyConfirmOpen(true);
-                              } else {
-                                void saveMailAutoReply({ mode: 'draft' });
-                              }
-                            }}
-                            className="mt-1 h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-200"
-                          />
-                          <span>
-                            <span className="block text-sm font-semibold text-slate-700 dark:text-slate-100">
-                              Send replies automatically, without review
-                            </span>
-                            <span className="block text-xs text-slate-500 dark:text-slate-300 mt-1">
-                              Clients receive AI-drafted replies straight away, with no one at the
-                              practice reading them first.
-                            </span>
-                          </span>
-                        </label>
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
+                          Mailbox AI can only create drafts. A person at the practice must approve
+                          each reply in Email approvals before it is sent.
+                        </p>
 
                         <label className="flex items-center gap-3 cursor-pointer">
                           <input
@@ -2056,51 +2052,11 @@ const Settings = () => {
                             className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-200"
                           />
                           <span className="text-sm font-medium text-slate-700 dark:text-slate-100">
-                            Only send Monday to Friday, 8am to 6pm UK time
+                            Prefer drafting during Monday to Friday, 8am to 6pm UK time
                           </span>
                         </label>
                       </>
                     )}
-                  </div>
-                </div>
-              )}
-
-              {mailAutoReplyConfirmOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                  <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-3">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                      Send replies automatically?
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                      Replies will be sent to your clients automatically, without anyone reading
-                      them first. They are drafted from the email thread and your client records. In
-                      practice many replies still wait for you: anything mentioning an amount, a
-                      deadline figure or a payment is always held back, which covers most
-                      substantive answers. Expect this to send the simpler replies and to leave the
-                      rest in your inbox with the reason shown.
-                    </p>
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setMailAutoReplyConfirmOpen(false)}
-                        className="btn-secondary text-sm cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        disabled={mailAutoReplySaving}
-                        onClick={() => {
-                          void (async () => {
-                            const ok = await saveMailAutoReply({ mode: 'auto' });
-                            if (ok) setMailAutoReplyConfirmOpen(false);
-                          })();
-                        }}
-                        className="btn-primary text-sm cursor-pointer"
-                      >
-                        {mailAutoReplySaving ? 'Saving…' : 'Enable automatic sending'}
-                      </button>
-                    </div>
                   </div>
                 </div>
               )}
@@ -2333,6 +2289,140 @@ const Settings = () => {
                       {isSaving === 'communications' ? 'Saving...' : 'Save chase settings'}
                     </button>
                   </div>
+                </div>
+              </div>
+
+              <div className="glass-tile overflow-hidden">
+                <div className="px-8 py-5 border-b border-slate-200 dark:border-slate-700 bg-white/40 dark:bg-slate-800/30">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    Automatic client emails
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-300">
+                    Existing practices keep sending automatically. A firm owner or admin can switch
+                    to approval before sending.
+                  </p>
+                </div>
+                <div className="p-6 space-y-3">
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="settingsClientEmailMode"
+                      checked={clientEmailMode === 'fully_automated'}
+                      onChange={() => setClientEmailMode('fully_automated')}
+                      className="mt-1"
+                    />
+                    <span className="text-sm text-slate-700 dark:text-slate-100">
+                      Send automatically
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="settingsClientEmailMode"
+                      checked={clientEmailMode === 'approve_before_sending'}
+                      onChange={() => setClientEmailMode('approve_before_sending')}
+                      className="mt-1"
+                    />
+                    <span className="text-sm text-slate-700 dark:text-slate-100">
+                      Approve before sending
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={isSaving === 'client-email-mode'}
+                    onClick={() => {
+                      void (async () => {
+                        setIsSaving('client-email-mode');
+                        try {
+                          const response = (await apiClient.updateTenantSettings({
+                            clientEmailMode,
+                          })) as any;
+                          if (response.success) toast.success('Client email setting saved');
+                          else toast.error(response.error?.message || 'Could not save settings');
+                        } catch (error: any) {
+                          toast.error(error.message || 'Could not save settings');
+                        } finally {
+                          setIsSaving(null);
+                        }
+                      })();
+                    }}
+                  >
+                    {isSaving === 'client-email-mode' ? 'Saving...' : 'Save client email setting'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="glass-tile overflow-hidden">
+                <div className="px-8 py-5 border-b border-slate-200 dark:border-slate-700 bg-white/40 dark:bg-slate-800/30">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    Client email approvals
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-300">
+                    Automatic client emails wait for a person to approve them. Unapproved items
+                    expire without sending. Staff reminders repeat while items are still waiting.
+                  </p>
+                </div>
+                <div className="p-6 space-y-4">
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700 dark:text-slate-100">
+                      Expire unapproved emails after (days)
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={90}
+                      className="input-field mt-1 w-full sm:w-40"
+                      value={approvalQueueForm.expiryDays}
+                      onChange={(e) =>
+                        setApprovalQueueForm({
+                          ...approvalQueueForm,
+                          expiryDays: Number(e.target.value) || 14,
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700 dark:text-slate-100">
+                      Remind staff after (hours)
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={168}
+                      className="input-field mt-1 w-full sm:w-40"
+                      value={approvalQueueForm.reminderHours}
+                      onChange={(e) =>
+                        setApprovalQueueForm({
+                          ...approvalQueueForm,
+                          reminderHours: Number(e.target.value) || 24,
+                        })
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={isSaving === 'approval-queue'}
+                    onClick={() => {
+                      void (async () => {
+                        setIsSaving('approval-queue');
+                        try {
+                          const response = (await apiClient.updateTenantSettings({
+                            clientEmailApprovals: approvalQueueForm,
+                          })) as any;
+                          if (response.success) toast.success('Approval queue settings saved');
+                          else toast.error(response.error?.message || 'Could not save settings');
+                        } catch (error: any) {
+                          toast.error(error.message || 'Could not save settings');
+                        } finally {
+                          setIsSaving(null);
+                        }
+                      })();
+                    }}
+                  >
+                    {isSaving === 'approval-queue' ? 'Saving...' : 'Save approval settings'}
+                  </button>
                 </div>
               </div>
             </div>

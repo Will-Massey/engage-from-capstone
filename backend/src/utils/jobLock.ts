@@ -16,6 +16,7 @@ export const JOB_LOCKS = {
   claraAgenticDrafting: 4107,
   automationRules: 4108,
   mailboxSync: 4109,
+  clientEmailApprovals: 4110,
 } as const;
 
 /**

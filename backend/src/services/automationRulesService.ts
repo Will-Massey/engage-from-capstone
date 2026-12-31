@@ -356,8 +356,19 @@ export async function runAutomationRules(
             break;
           }
           if (!(await passesCooldown(result, rule.id, reqRow.id, label))) continue;
-          const { resendDocumentRequest } = await import('./documentRequestService.js');
-          await resendDocumentRequest({ tenantId, requestId: reqRow.id });
+          const tenant = await prisma.tenant.findUnique({
+            where: { id: tenantId },
+            select: { settings: true },
+          });
+          const { requiresClientEmailApproval } =
+            await import('./clientEmailApprovals/settings.js');
+          if (requiresClientEmailApproval(tenant?.settings)) {
+            const { queueDocumentRequestResend } = await import('./documentRequestService.js');
+            await queueDocumentRequestResend({ tenantId, requestId: reqRow.id });
+          } else {
+            const { resendDocumentRequest } = await import('./documentRequestService.js');
+            await resendDocumentRequest({ tenantId, requestId: reqRow.id });
+          }
           if (cooldownDays) {
             await recordActed(tenantId, rule.id, rule.action, reqRow.id, `resend → ${label}`);
           }

@@ -26,6 +26,12 @@ import {
 } from '../templates/touchpoint.js';
 import { tryGenerateTouchpointEmail } from '../services/ai/lifecycleAiEmailService.js';
 import { recordPracticeFirstWin } from '../services/firstWin.js';
+import {
+  findApprovalBySourceKey,
+  queueAutomaticClientEmail,
+} from '../services/clientEmailApprovals/queue.js';
+import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
 
 import type {
   ClientLifecycleStage,
@@ -68,13 +74,19 @@ export async function runTouchpointEngine(): Promise<{
     const due = await findDueTouchpoints();
     stats.checked = due.length;
 
+    const tenantsQueued = new Set<string>();
     for (const tp of due) {
       const result = await processDueTouchpoint(tp);
       if (result.sent) stats.sent++;
-      if (result.humanApproval) stats.humanApprovalQueued++;
+      if (result.humanApproval) {
+        stats.humanApprovalQueued++;
+        tenantsQueued.add(tp.tenantId);
+      }
       if (result.skipped) stats.skipped++;
       if (result.error) stats.errors++;
     }
+
+    await notifyStaffAfterBatch(tenantsQueued);
 
     logger.info('Touchpoint engine run complete', stats);
     return stats;
@@ -132,9 +144,32 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
     return { skipped: true };
   }
 
-  // Human approval gate
-  if (tp.requiresHumanApproval) {
-    // Leave as PENDING; the approval queue UI will handle sending
+  // Approval-mode firms hold every automatic client email for a staff member.
+  if (tp.channel === 'EMAIL' && requiresClientEmailApproval(tenant?.settings)) {
+    const sourceKey = `touchpoint:${tp.id}`;
+    const existing = await findApprovalBySourceKey(tp.tenantId, sourceKey);
+    if (existing) {
+      return { humanApproval: existing.status === 'PENDING' };
+    }
+    const prepared = await prepareTouchpointMessage(tp);
+    if (!prepared.ok) {
+      logger.error(`Could not prepare touchpoint ${tp.id}: ${prepared.error}`);
+      return { error: true };
+    }
+    await queueAutomaticClientEmail({
+      tenantId: tp.tenantId,
+      source: 'TOUCHPOINT',
+      sourceKey,
+      recipientEmail: client.contactEmail,
+      recipientName: client.contactName || client.name,
+      subject: prepared.subject,
+      bodyText: prepared.textBody,
+      bodyHtml: prepared.htmlBody,
+      messageType: 'TOUCHPOINT',
+      relatedClientId: client.id,
+      relatedTouchpointId: tp.id,
+      payload: { stage: tp.stage },
+    });
     await logActivity({
       tenantId: tp.tenantId,
       action: `${TOUCHPOINT_ACTION_PREFIX}AWAITING_APPROVAL`,
@@ -146,7 +181,19 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
     return { humanApproval: true };
   }
 
-  // Send it
+  // Existing firms stay fully automated. Keep the original per-touchpoint gate.
+  if (tp.requiresHumanApproval) {
+    await logActivity({
+      tenantId: tp.tenantId,
+      action: `${TOUCHPOINT_ACTION_PREFIX}AWAITING_APPROVAL`,
+      entityType: 'TOUCHPOINT',
+      entityId: tp.id,
+      clientId: client.id,
+      description: `Touchpoint awaiting human approval: ${tp.stage}`,
+    });
+    return { humanApproval: true };
+  }
+
   const result = await sendTouchpoint(tp);
 
   if (result.success) {
@@ -191,15 +238,15 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
   }
 }
 
-async function sendTouchpoint(tp: any): Promise<SendResult> {
+async function prepareTouchpointMessage(
+  tp: any
+): Promise<
+  { ok: true; subject: string; htmlBody: string; textBody: string } | { ok: false; error: string }
+> {
   const { client, template, tenant, channel } = tp;
-
-  if (!template) {
-    return { success: false, error: 'No template attached' };
-  }
+  if (!template) return { ok: false, error: 'No template attached' };
 
   const mergeExtras = await buildTouchpointMergeExtras(tp.stage, client.id, tp.tenantId);
-
   const context = buildMergeContext({
     client,
     tenant,
@@ -238,6 +285,26 @@ async function sendTouchpoint(tp: any): Promise<SendResult> {
       logger.info(`Using Clara touchpoint email for client ${client.id} (${tp.stage})`);
     }
   }
+
+  return { ok: true, subject, htmlBody, textBody };
+}
+
+async function sendTouchpoint(
+  tp: any,
+  override?: { subject: string; bodyText: string }
+): Promise<SendResult> {
+  const { client, channel } = tp;
+
+  const prepared = await prepareTouchpointMessage(tp);
+  if (!prepared.ok) {
+    return { success: false, error: prepared.error };
+  }
+
+  const subject = override?.subject || prepared.subject;
+  const textBody = override?.bodyText || prepared.textBody;
+  const htmlBody = override?.bodyText
+    ? override.bodyText.replace(/\n/g, '<br>')
+    : prepared.htmlBody;
 
   const attachments = await buildTouchpointAttachments(tp.stage, client.id, tp.tenantId);
 
@@ -808,18 +875,19 @@ function inferNextStep(stage: ClientLifecycleStage): string {
 /**
  * Admin helper: approve and immediately send a human-gated touchpoint
  */
-export async function approveAndSendTouchpoint(
+export async function sendApprovedTouchpoint(
   touchpointId: string,
   tenantId: string,
-  userId?: string
+  userId?: string,
+  override?: { subject: string; bodyText: string }
 ): Promise<boolean> {
   const tp = await prisma.touchpoint.findFirst({
     where: { id: touchpointId, tenantId },
     include: { client: true, tenant: true, template: true },
   });
-  if (!tp || tp.status !== 'PENDING' || !tp.requiresHumanApproval) return false;
+  if (!tp || tp.status !== 'PENDING') return false;
 
-  const result = await sendTouchpoint(tp);
+  const result = await sendTouchpoint(tp, override);
   if (result.success) {
     await prisma.touchpoint.update({
       where: { id: touchpointId },
@@ -835,6 +903,10 @@ export async function approveAndSendTouchpoint(
       await fireStageWebhook(tp.tenantId, tp.clientId, tp.stage, newStage);
     }
 
+    if (tp.stage === 'INFO_REQUESTED') {
+      await scheduleInfoChaseEscalation(tp.clientId, tp);
+    }
+
     await logActivity({
       tenantId: tp.tenantId,
       action: `${TOUCHPOINT_ACTION_PREFIX}APPROVED_AND_SENT`,
@@ -845,6 +917,24 @@ export async function approveAndSendTouchpoint(
     return true;
   }
   return false;
+}
+
+export async function approveAndSendTouchpoint(
+  touchpointId: string,
+  tenantId: string,
+  userId?: string
+): Promise<boolean> {
+  const queued = await findApprovalBySourceKey(tenantId, `touchpoint:${touchpointId}`);
+  if (queued && queued.status === 'PENDING' && userId) {
+    const { approveAndSendApproval } = await import('../services/clientEmailApprovals/queue.js');
+    await approveAndSendApproval({
+      tenantId,
+      id: queued.id,
+      userId,
+    });
+    return true;
+  }
+  return sendApprovedTouchpoint(touchpointId, tenantId, userId);
 }
 
 /**

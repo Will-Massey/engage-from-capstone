@@ -14,6 +14,12 @@ import { getProposalSettings } from '../utils/tenantProposalSettings.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { penceToPounds } from '../utils/proposalPricing.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import {
+  findApprovalBySourceKey,
+  queueAutomaticClientEmail,
+} from '../services/clientEmailApprovals/queue.js';
+import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
 
 export const PROPOSAL_CHASE_SENT_ACTION = 'PROPOSAL_CHASE_SENT';
 
@@ -87,7 +93,11 @@ async function alreadySentChaseToday(proposalId: string): Promise<boolean> {
   return Boolean(existing);
 }
 
-async function alreadySentChaseForDay(proposalId: string, chaseDay: number): Promise<boolean> {
+async function alreadySentChaseForDay(
+  proposalId: string,
+  chaseDay: number,
+  tenantId: string
+): Promise<boolean> {
   const existing = await prisma.activityLog.findFirst({
     where: {
       entityType: 'PROPOSAL',
@@ -97,17 +107,23 @@ async function alreadySentChaseForDay(proposalId: string, chaseDay: number): Pro
     },
     select: { id: true },
   });
-  return Boolean(existing);
+  if (existing) return true;
+  const queued = await findApprovalBySourceKey(
+    tenantId,
+    `proposalChase:${proposalId}:day${chaseDay}`
+  );
+  return Boolean(queued);
 }
 
 async function nextChaseDayDue(
   proposalId: string,
   daysSinceSent: number,
-  sequence: number[]
+  sequence: number[],
+  tenantId: string
 ): Promise<number | null> {
   const sorted = [...sequence].sort((a, b) => a - b);
   for (const day of sorted) {
-    if (daysSinceSent >= day && !(await alreadySentChaseForDay(proposalId, day))) {
+    if (daysSinceSent >= day && !(await alreadySentChaseForDay(proposalId, day, tenantId))) {
       return day;
     }
   }
@@ -178,6 +194,27 @@ async function sendChaseEmail(
       const fallback = getFallbackChaseEmail(proposal, chaseDay);
       subject = fallback.subject;
       body = fallback.body;
+    }
+
+    if (requiresClientEmailApproval(proposal.tenant.settings)) {
+      const queued = await queueAutomaticClientEmail({
+        tenantId: proposal.tenantId,
+        source: 'PROPOSAL_CHASE',
+        sourceKey: `proposalChase:${proposal.id}:day${chaseDay}`,
+        recipientEmail: to,
+        recipientName: proposal.client.contactName || proposal.client.name,
+        subject,
+        bodyText: body,
+        bodyHtml: body.replace(/\n/g, '<br>'),
+        replyTo: proposal.createdBy?.email || undefined,
+        messageType: 'FOLLOW_UP',
+        relatedProposalId: proposal.id,
+        relatedClientId: proposal.clientId,
+        payload: { chaseDay, aiPersonalised: Boolean(aiDraft) },
+      });
+
+      logger.info(`Chase email queued for approval on proposal ${proposal.id} (day ${chaseDay})`);
+      return queued.created || Boolean(queued.id);
     }
 
     const result = await tenantMailer.send({
@@ -262,6 +299,8 @@ export async function runProposalChaseJob(): Promise<{
     const proposals = await loadChaseCandidates();
     logger.info(`Found ${proposals.length} unsigned proposals for chase evaluation`);
 
+    const tenantsQueued = new Set<string>();
+
     for (const proposal of proposals) {
       const settings = getProposalSettings(proposal.tenant.settings);
       if (!settings.chaseSequenceEnabled) {
@@ -284,7 +323,12 @@ export async function runProposalChaseJob(): Promise<{
         continue;
       }
 
-      const chaseDay = await nextChaseDayDue(proposal.id, daysSinceSent, sequence);
+      const chaseDay = await nextChaseDayDue(
+        proposal.id,
+        daysSinceSent,
+        sequence,
+        proposal.tenantId
+      );
       if (!chaseDay) {
         stats.skipped++;
         continue;
@@ -293,6 +337,7 @@ export async function runProposalChaseJob(): Promise<{
       const ok = await sendChaseEmail(proposal, chaseDay, sequence);
       if (ok) {
         stats.sent++;
+        tenantsQueued.add(proposal.tenantId);
       } else {
         stats.failed++;
       }
@@ -300,8 +345,10 @@ export async function runProposalChaseJob(): Promise<{
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
 
+    await notifyStaffAfterBatch(tenantsQueued);
+
     logger.info(
-      `Proposal chase job completed: ${stats.sent} sent, ${stats.failed} failed, ${stats.skipped} skipped`
+      `Proposal chase job completed: ${stats.sent} queued, ${stats.failed} not queued, ${stats.skipped} skipped`
     );
     return { success: true, ...stats };
   } catch (error) {

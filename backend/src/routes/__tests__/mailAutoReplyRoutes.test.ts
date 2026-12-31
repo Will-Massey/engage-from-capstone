@@ -42,6 +42,10 @@ jest.mock('../../services/mailAutoReply/index.js', () => ({
   dismissDraft: (...a: unknown[]) => dismissDraftMock(...a),
 }));
 
+jest.mock('../../services/clientEmailApprovals/queue.js', () => ({
+  syncQueueAfterInboxDecision: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock('../../services/mailboxService.js', () => ({
   getMailboxConnection: jest.fn(),
   listMailboxMessages: jest.fn(),

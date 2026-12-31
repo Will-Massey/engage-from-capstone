@@ -192,6 +192,16 @@ const AnimatedRoutes = () => {
               </AnimatedPage>
             }
           />
+          <Route
+            path="email-approvals"
+            element={
+              <AnimatedPage>
+                <PageSuspense>
+                  <Pages.EmailApprovals />
+                </PageSuspense>
+              </AnimatedPage>
+            }
+          />
 
           {/* Jobs (practice delivery) */}
           <Route

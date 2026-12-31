@@ -19,6 +19,7 @@ import {
   isWithinBusinessHours,
   containsMoneyFigure,
 } from './eligibility.js';
+import { requiresClientEmailApproval } from '../clientEmailApprovals/settings.js';
 import {
   buildAutoReplyMessages,
   type AutoReplyContext,
@@ -43,6 +44,35 @@ export const AUTO_REPLY_MAX_MESSAGE_AGE_MS = 2 * 60 * 60 * 1000;
 export const AUTO_REPLY_MAX_BATCH_SIZE = 10;
 
 const CONTEXT_LIST_LIMIT = 5;
+
+async function findFailingGuard(
+  tenantId: string,
+  conversationId: string,
+  generatedBody: string,
+  businessHoursOnly: boolean
+): Promise<string | null> {
+  const recentSent = await prisma.mailAiReplyDraft.findFirst({
+    where: {
+      tenantId,
+      conversationId,
+      status: 'sent',
+      decidedAt: { gte: new Date(Date.now() - AI_REPLY_CONVERSATION_COOLDOWN_MS) },
+    },
+  });
+  if (recentSent) return 'conversation-cooldown';
+
+  const sentToday = await prisma.mailAiReplyDraft.count({
+    where: {
+      tenantId,
+      status: 'sent',
+      decidedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    },
+  });
+  if (sentToday >= AI_REPLY_TENANT_DAILY_CAP) return 'tenant-daily-cap';
+  if (containsMoneyFigure(generatedBody)) return 'money-figure';
+  if (businessHoursOnly && !isWithinBusinessHours(new Date())) return 'business-hours';
+  return null;
+}
 
 export type MailAiReplyDraftDto = {
   id: string;
@@ -125,42 +155,6 @@ async function buildContext(
     outstandingRequests: documentRequests.map((d: any) => d.title),
     thread,
   };
-}
-
-/**
- * Auto-send guards, checked in order. Returns the name of the first guard
- * that failed, or null when all four pass and the draft is safe to send.
- */
-async function findFailingGuard(
-  tenantId: string,
-  conversationId: string,
-  generatedBody: string,
-  businessHoursOnly: boolean
-): Promise<string | null> {
-  const recentSent = await prisma.mailAiReplyDraft.findFirst({
-    where: {
-      tenantId,
-      conversationId,
-      status: 'sent',
-      decidedAt: { gte: new Date(Date.now() - AI_REPLY_CONVERSATION_COOLDOWN_MS) },
-    },
-  });
-  if (recentSent) return 'conversation-cooldown';
-
-  const sentToday = await prisma.mailAiReplyDraft.count({
-    where: {
-      tenantId,
-      status: 'sent',
-      decidedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-    },
-  });
-  if (sentToday >= AI_REPLY_TENANT_DAILY_CAP) return 'tenant-daily-cap';
-
-  if (containsMoneyFigure(generatedBody)) return 'money-figure';
-
-  if (businessHoursOnly && !isWithinBusinessHours(new Date())) return 'business-hours';
-
-  return null;
 }
 
 /**
@@ -261,6 +255,11 @@ export async function processNewInboundMessages(
       }
     }
   }
+
+  if (generated > 0) {
+    const { notifyStaffAfterBatch } = await import('../clientEmailApprovals/notify.js');
+    await notifyStaffAfterBatch([tenantId]);
+  }
 }
 
 async function processOneMessage(
@@ -351,6 +350,28 @@ async function processOneMessage(
     throw err;
   }
 
+  const tenantSettings = (
+    await prisma.tenant.findUnique({ where: { id: tenantId }, select: { settings: true } })
+  )?.settings;
+
+  if (requiresClientEmailApproval(tenantSettings)) {
+    const { queueAutomaticClientEmail } = await import('../clientEmailApprovals/queue.js');
+    await queueAutomaticClientEmail({
+      tenantId,
+      source: 'MAIL_AUTO_REPLY',
+      sourceKey: `mailAutoReply:${draft.id}`,
+      recipientEmail: inbound.fromAddress,
+      recipientName: null,
+      subject,
+      bodyText: generatedBody,
+      messageType: 'OTHER',
+      relatedClientId: inbound.clientId,
+      relatedMailDraftId: draft.id,
+      payload: { conversationId: inbound.conversationId || '' },
+    });
+    return true;
+  }
+
   if (settings.mode !== 'auto') return true;
 
   const failingGuard = await findFailingGuard(
@@ -367,15 +388,10 @@ async function processOneMessage(
     return true;
   }
 
-  // F1: claim the row before sending, mirroring approveDraft's atomic
-  // pending -> sending claim, so a crash or throw here can never be mistaken
-  // for "not sent" and re-drafted/re-sent by a later run.
   const claim = await prisma.mailAiReplyDraft.updateMany({
     where: { id: draft.id, tenantId, status: 'pending' },
     data: { status: 'sending' },
   });
-  // Lost the claim to a concurrent run — it owns the send. The AI call above
-  // still happened, so this message consumed a generation slot.
   if (claim.count === 0) return true;
 
   try {
@@ -396,8 +412,6 @@ async function processOneMessage(
         },
       });
     } else {
-      // Unambiguous failure — the provider never accepted it, so it is safe
-      // to return the draft to 'pending' for a legitimate retry.
       await prisma.mailAiReplyDraft.update({
         where: { id: draft.id },
         data: {
@@ -407,12 +421,6 @@ async function processOneMessage(
       });
     }
   } catch (err: any) {
-    // Ambiguous failure — sendMailboxMessage's provider send can succeed and
-    // then still reject (its own local sent-message insert runs after the
-    // provider accepted it), so we cannot tell whether the client already
-    // got the email. Never put the draft back to 'pending' here — a retry
-    // could send a genuine duplicate. Land it as 'failed' for a human to
-    // inspect instead, same contract as approveDraft.
     await prisma.mailAiReplyDraft.update({
       where: { id: draft.id },
       data: { status: 'failed', error: err?.message || String(err) },

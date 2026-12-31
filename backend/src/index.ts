@@ -43,6 +43,7 @@ import {
   scheduleClaraAgenticDrafting,
   scheduleAutomationRules,
   scheduleMailboxSync,
+  scheduleClientEmailApprovalMaintenance,
 } from './app/jobs.js';
 import { registerProcessHandlers } from './app/shutdown.js';
 
@@ -152,6 +153,7 @@ if (shouldStartServer) {
     scheduleClaraAgenticDrafting();
     scheduleAutomationRules();
     scheduleMailboxSync();
+    scheduleClientEmailApprovalMaintenance();
     initEngageSuperadmin();
 
     if (isSuperadminSyncConfigured()) {
