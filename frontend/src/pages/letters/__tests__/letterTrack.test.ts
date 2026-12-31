@@ -29,4 +29,17 @@ describe('letterTrack helpers', () => {
   it('names the client in the consent sentence', () => {
     expect(letterSignConsentText('Fortis Ltd')).toContain('Fortis Ltd');
   });
+
+  it('reads a cleared tracking note as empty', () => {
+    const json = JSON.stringify({
+      sign: { signedBy: 'Jane Client', signedAt: '2026-08-30T10:00:00.000Z' },
+      hmrc64_8: {
+        stage: 'SENT_TO_CLIENT',
+        updatedAt: '2026-08-30T11:00:00.000Z',
+        history: [{ stage: 'SENT_TO_CLIENT', at: '2026-08-30T11:00:00.000Z' }],
+      },
+    });
+    expect(readHmrc648Track(json)?.notes).toBeUndefined();
+    expect(readLetterSign(json)?.signedBy).toBe('Jane Client');
+  });
 });

@@ -18,6 +18,7 @@ import {
   getHmrc648Track,
   getLetterSign,
   isValidHmrc648Stage,
+  letterMetaIsReadable,
   parseLetterMeta,
   seedHmrc648Track,
 } from '../services/practiceLetterTrack.js';
@@ -293,7 +294,7 @@ router.patch(
     const body = z
       .object({
         stage: z.string().min(1),
-        note: z.string().max(500).optional(),
+        note: z.string().max(500).nullable().optional(),
       })
       .parse(req.body);
     if (!isValidHmrc648Stage(body.stage)) {
@@ -305,6 +306,13 @@ router.patch(
     if (!existing) throw new ApiError('NOT_FOUND', 'Letter not found', 404);
     if (existing.type !== 'HMRC_64_8') {
       throw new ApiError('NOT_64_8', 'Status track is only for HMRC 64-8 packs', 400);
+    }
+    if (!letterMetaIsReadable(existing.metaJson)) {
+      throw new ApiError(
+        'LETTER_META_UNREADABLE',
+        'This letter record could not be read, so the 64-8 track was left unchanged',
+        409
+      );
     }
     const meta = applyHmrc648Stage(parseLetterMeta(existing.metaJson), body.stage, body.note);
     const letter = await prisma.practiceLetter.update({

@@ -64,6 +64,16 @@ export function parseLetterMeta(metaJson?: string | null): Record<string, unknow
   }
 }
 
+export function letterMetaIsReadable(metaJson?: string | null): boolean {
+  if (metaJson == null || metaJson === '') return true;
+  try {
+    const parsed = JSON.parse(metaJson);
+    return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
+  } catch {
+    return false;
+  }
+}
+
 export function getLetterSign(meta: Record<string, unknown>): LetterSignState | null {
   const sign = meta.sign;
   if (!sign || typeof sign !== 'object' || Array.isArray(sign)) return null;
@@ -140,16 +150,28 @@ export function seedHmrc648Track(): Hmrc648Track {
 export function applyHmrc648Stage(
   meta: Record<string, unknown>,
   stage: Hmrc648Stage,
-  note?: string
+  note?: string | null
 ): Record<string, unknown> {
   const current = getHmrc648Track(meta) || seedHmrc648Track();
   const at = new Date().toISOString();
-  const history = [...current.history, { stage, at, ...(note ? { note } : {}) }].slice(-20);
+  const noteProvided = note !== undefined;
+  const trimmed = typeof note === 'string' ? note.trim() : '';
+  const history = [...current.history, { stage, at, ...(trimmed ? { note: trimmed } : {}) }].slice(
+    -20
+  );
   const next: Hmrc648Track = {
     stage,
     updatedAt: at,
-    notes: note || current.notes,
     history,
   };
-  return { ...meta, hmrc64_8: next };
+  if (noteProvided) {
+    if (trimmed) next.notes = trimmed;
+  } else if (current.notes) {
+    next.notes = current.notes;
+  }
+  return {
+    ...meta,
+    ...(meta.sign !== undefined ? { sign: meta.sign } : {}),
+    hmrc64_8: next,
+  };
 }

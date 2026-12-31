@@ -32,18 +32,19 @@ export default function Hmrc648Track({ letterId, metaJson, onUpdated }: Props) {
   const [note, setNote] = useState(track?.notes || '');
 
   useEffect(() => {
-    setNote(track?.notes || '');
-  }, [letterId, track?.notes]);
+    setNote(readHmrc648Track(metaJson)?.notes || '');
+  }, [letterId, metaJson]);
 
   async function saveTrack(stage: Hmrc648Stage, nextNote?: string) {
     setBusy(true);
     try {
       const res = await apiClient.patch(`/practice-letters/${letterId}/track`, {
         stage,
-        ...(nextNote?.trim() ? { note: nextNote.trim() } : {}),
+        note: nextNote?.trim() || '',
       });
       const letter = res.data?.data ?? res.data;
       onUpdated(letter);
+      setNote(readHmrc648Track(letter?.metaJson)?.notes || '');
       toast.success(`64-8 marked ${HMRC_64_8_STAGE_LABELS[stage]}`);
     } catch (e: unknown) {
       const err = e as { response?: { data?: { error?: { message?: string } } } };
