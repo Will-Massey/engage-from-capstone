@@ -113,7 +113,7 @@ router.post(
       },
     });
     try {
-      const secret = await mintRealtimeClientSecret();
+      const secret = await mintRealtimeClientSecret(fetch, tenant.id);
       const name = `${user.firstName} ${user.lastName}`.trim();
       res.json({
         success: true,

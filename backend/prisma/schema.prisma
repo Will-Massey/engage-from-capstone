@@ -388,6 +388,7 @@ model Tenant {
   mcpApiKeys            McpApiKey[]
   grokConnectorTokens   GrokConnectorToken[]
   grokDraftConfirmations GrokDraftConfirmation[]
+  aiProviderKeys        TenantAiProviderKey[]
   xaiUsages             XaiUsage[]
   voicePendingChanges   VoicePendingChange[]
 
@@ -448,6 +449,7 @@ model User {
   mcpApiKeysCreated          McpApiKey[]
   grokConnectorTokens        GrokConnectorToken[]
   grokDraftConfirmations     GrokDraftConfirmation[]
+  aiProviderKeysCreated      TenantAiProviderKey[]
   xaiUsages                  XaiUsage[]
   voicePendingChanges        VoicePendingChange[]
 
@@ -847,12 +849,36 @@ model GrokConnectorToken {
   createdAt  DateTime  @default(now()) @map("created_at")
   lastUsedAt DateTime? @map("last_used_at")
   revokedAt  DateTime? @map("revoked_at")
+  /// Null means the token does not expire. New tokens set this to createdAt + 90 days.
+  expiresAt  DateTime? @map("expires_at")
 
   audits GrokConnectorAudit[]
 
   @@index([userId, revokedAt])
   @@index([tenantId, revokedAt])
+  @@index([expiresAt])
   @@map("grok_connector_tokens")
+}
+
+/// A practice's own AI provider key (xAI or OpenAI). The plaintext is never stored.
+/// wrappedDek is the data key sealed with the versioned app ENCRYPTION_KEY.
+model TenantAiProviderKey {
+  id               String   @id @default(uuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  provider         String
+  wrappedDek       String   @map("wrapped_dek")
+  ciphertext       String
+  encryptionKeyId  String   @map("encryption_key_id")
+  keyLastFour      String   @map("key_last_four")
+  createdByUserId  String?  @map("created_by_user_id")
+  createdBy        User?    @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, provider])
+  @@index([tenantId])
+  @@map("tenant_ai_provider_keys")
 }
 
 /// One row per change the Grok connector makes. Reads are not recorded here.

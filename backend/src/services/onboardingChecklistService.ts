@@ -135,7 +135,7 @@ Return JSON only:
         { role: 'system', content: AI_COPILOT.systemPersona },
         { role: 'user', content: prompt },
       ],
-      { jsonMode: true, temperature: 0.4, maxTokens: 1200 }
+      { jsonMode: true, temperature: 0.4, maxTokens: 1200, tenantId }
     );
 
     const parsed = parseJsonResponse<{

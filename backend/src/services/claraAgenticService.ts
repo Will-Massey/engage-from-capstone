@@ -53,6 +53,7 @@ import {
   tokenMetaFromUsage,
 } from './ai/aiClient.js';
 import { logAiUsage, UK_SYSTEM } from './ai/proposalAiService.js';
+import { runWithAiTenant } from './ai/aiTenantContext.js';
 import { createRenewalDraft, findRenewalCandidates } from './renewalProposalService.js';
 import { resolveProposalTerms } from './proposalTermsService.js';
 
@@ -421,6 +422,13 @@ async function draftProposalForSignal(
 export async function runClaraDraftingForTenant(
   tenantId: string,
   now: Date = new Date()
+): Promise<ClaraDraftingSummary> {
+  return runWithAiTenant(tenantId, () => runClaraDraftingForTenantInner(tenantId, now));
+}
+
+async function runClaraDraftingForTenantInner(
+  tenantId: string,
+  now: Date
 ): Promise<ClaraDraftingSummary> {
   const tenant = await prisma.tenant.findUnique({
     where: { id: tenantId },

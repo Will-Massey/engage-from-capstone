@@ -340,6 +340,7 @@ export async function askPublicProposalQuestion(
   const { content: answer } = await chatCompletion(messages, {
     temperature: 0.2,
     maxTokens: 400,
+    tenantId: proposal.tenantId,
   });
 
   await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_proposal_ask');
@@ -377,7 +378,7 @@ export async function getPublicSigningSummary(proposal: PublicProposalRecord) {
         content: `Proposal JSON:\n${JSON.stringify(ctx, null, 2)}\n\nWrite the signing summary.`,
       },
     ],
-    { temperature: 0.25, maxTokens: 500 }
+    { temperature: 0.25, maxTokens: 500, tenantId: proposal.tenantId }
   );
 
   await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_signing_summary');

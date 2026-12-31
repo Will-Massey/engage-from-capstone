@@ -158,7 +158,7 @@ Return JSON only: { "subject": "...", "body": "plain text email body with paragr
 Sign off as ${senderName} from ${proposal.tenant.name}. UK English.`,
       },
     ],
-    { jsonMode: true, temperature: 0.5, maxTokens: 900 }
+    { jsonMode: true, temperature: 0.5, maxTokens: 900, tenantId }
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -223,7 +223,7 @@ Return JSON only: { "subject": "...", "body": "plain text, 4-6 short paragraphs"
 UK English. Do not mention third-party AI.`,
       },
     ],
-    { jsonMode: true, temperature: 0.55, maxTokens: 1100 }
+    { jsonMode: true, temperature: 0.55, maxTokens: 1100, tenantId }
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -286,7 +286,7 @@ Return JSON only: { "subject": "...", "body": "plain text, 3-5 paragraphs" }
 Warm professional UK tone. Mention that a formal renewal proposal will follow or is attached. UK English.`,
       },
     ],
-    { jsonMode: true, temperature: 0.55, maxTokens: 1000 }
+    { jsonMode: true, temperature: 0.55, maxTokens: 1000, tenantId }
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -352,7 +352,7 @@ Match the tone for stage ${touchpointType} (warm for welcome, clear for AML, pro
 Include merge placeholders only if links were provided above. UK English.`,
       },
     ],
-    { jsonMode: true, temperature: 0.5, maxTokens: 900 }
+    { jsonMode: true, temperature: 0.5, maxTokens: 900, tenantId }
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -481,7 +481,7 @@ Requirements:
 Return JSON only: { "subject": "short celebratory subject with client name", "body": "plain text body without greeting — greeting added separately" }`,
       },
     ],
-    { jsonMode: true, temperature: 0.6, maxTokens: 700 }
+    { jsonMode: true, temperature: 0.6, maxTokens: 700, tenantId }
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);

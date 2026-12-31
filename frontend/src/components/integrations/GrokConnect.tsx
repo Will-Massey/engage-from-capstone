@@ -9,6 +9,8 @@ type ActiveToken = {
   scopes: string;
   created_at: string;
   last_used_at: string | null;
+  expires_at: string | null;
+  expiry_reminder: boolean;
 };
 
 type Status = {
@@ -46,15 +48,16 @@ export default function GrokConnect() {
 
   const canManage = status ? status.can_manage : canManageLocally;
 
-  async function mint() {
+  async function mint(rotate = false) {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiClient.post<{ token: string }>('/integrations/grok/token', {});
+      const path = rotate ? '/integrations/grok/token/rotate' : '/integrations/grok/token';
+      const res = await apiClient.post<{ token: string }>(path, {});
       setToken(res?.data?.token ?? null);
       await load();
     } catch (e: unknown) {
-      setError(messageOf(e, 'Could not create a token'));
+      setError(messageOf(e, rotate ? 'Could not rotate the token' : 'Could not create a token'));
     } finally {
       setBusy(false);
     }
@@ -106,12 +109,23 @@ export default function GrokConnect() {
       </div>
 
       {status?.configured && status.active && (
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Active token {status.active.prefix}
-          {status.active.last_used_at
-            ? ` · last used ${new Date(status.active.last_used_at).toLocaleString()}`
-            : ' · not used yet'}
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Active token {status.active.prefix}
+            {status.active.last_used_at
+              ? ` · last used ${new Date(status.active.last_used_at).toLocaleString()}`
+              : ' · not used yet'}
+            {status.active.expires_at
+              ? ` · expires ${new Date(status.active.expires_at).toLocaleString()}`
+              : ' · no expiry until you rotate it'}
+          </p>
+          {status.active.expiry_reminder && status.active.expires_at && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+              This token expires on {new Date(status.active.expires_at).toLocaleString()}. Rotate it
+              before then so the connected assistant keeps working.
+            </p>
+          )}
+        </div>
       )}
 
       {error && <p className="text-sm text-red-700">{error}</p>}
@@ -127,6 +141,17 @@ export default function GrokConnect() {
           >
             {busy ? 'Working…' : status?.configured ? 'Create a new token' : 'Create token'}
           </button>
+          {status?.configured && (
+            <button
+              type="button"
+              className="btn-secondary text-sm"
+              disabled={busy}
+              data-testid="grok-connector-rotate"
+              onClick={() => void mint(true)}
+            >
+              Rotate
+            </button>
+          )}
           {status?.configured && (
             <button
               type="button"

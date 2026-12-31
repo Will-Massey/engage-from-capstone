@@ -6,6 +6,7 @@ import { StatusChip } from '../../components/ui/StatusChip';
 import MailboxConnect from '../../components/email/MailboxConnect';
 import McpConnect from '../../components/integrations/McpConnect';
 import GrokConnect from '../../components/integrations/GrokConnect';
+import AiProviderKeys from '../../components/integrations/AiProviderKeys';
 import WebhookSettings from '../../components/settings/WebhookSettings';
 import XeroConnect from '../../components/integrations/XeroConnect';
 import QuickBooksConnect from '../../components/integrations/QuickBooksConnect';
@@ -179,6 +180,13 @@ export default function IntegrationsHub() {
         <span className="metal-specular" aria-hidden />
         <div className="relative z-[1]">
           <McpConnect />
+        </div>
+      </section>
+
+      <section className="metal-tile p-6 space-y-4" data-testid="ai-keys-integration">
+        <span className="metal-specular" aria-hidden />
+        <div className="relative z-[1]">
+          <AiProviderKeys />
         </div>
       </section>
 

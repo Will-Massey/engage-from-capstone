@@ -5,11 +5,34 @@ import {
   resolveXaiApiKey,
 } from './xaiConfig.js';
 import { ApiError } from '../../middleware/errorHandler.js';
+import {
+  listFirmProviders,
+  loadFirmProviderSecret,
+  parseTenantAiSettings,
+} from '../tenantAiKeys.js';
+import { prisma } from '../../config/database.js';
+
+async function resolveVoiceApiKey(tenantId?: string): Promise<string | null> {
+  if (tenantId) {
+    const providers = await listFirmProviders(tenantId);
+    if (providers.includes('xai')) {
+      const firmKey = await loadFirmProviderSecret(tenantId, 'xai');
+      if (firmKey) return firmKey;
+    }
+    const tenant = await prisma.tenant.findFirst({
+      where: { id: tenantId },
+      select: { settings: true },
+    });
+    if (!parseTenantAiSettings(tenant?.settings).usePlatformKey) return null;
+  }
+  return resolveXaiApiKey();
+}
 
 export async function mintRealtimeClientSecret(
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  tenantId?: string
 ): Promise<{ value: string; expiresAt: number | null }> {
-  const apiKey = resolveXaiApiKey();
+  const apiKey = await resolveVoiceApiKey(tenantId);
   if (!apiKey) {
     throw new ApiError('VOICE_NOT_CONFIGURED', 'Voice is not configured on this server.', 503);
   }

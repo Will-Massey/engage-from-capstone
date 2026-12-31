@@ -14,6 +14,7 @@ jest.mock('../../config/logger.js', () => ({
 jest.mock('../../services/grok/grokKeys.js', () => ({
   GROK_STAFF_ROLES: ['ADMIN', 'PARTNER', 'MANAGER', 'SENIOR'],
   canManageGrokConnector: (role: string) => role !== 'JUNIOR',
+  grokTokenExpiryReminder: (expiresAt: Date | null) => Boolean(expiresAt),
   activeGrokTokenSummary: (...args: unknown[]) => activeGrokTokenSummary(...args),
   mintGrokToken: (...args: unknown[]) => mintGrokToken(...args),
   revokeGrokTokens: (...args: unknown[]) => revokeGrokTokens(...args),
@@ -88,6 +89,7 @@ describe('staff grok connector token', () => {
       scopes: 'read,draft_proposals,send_proposals',
       createdAt: new Date('2026-12-10T09:00:00.000Z'),
       lastUsedAt: null,
+      expiresAt: null,
     });
   });
 
@@ -129,6 +131,21 @@ describe('staff grok connector token', () => {
     expect(res.body.data.token).toBeUndefined();
     expect(JSON.stringify(res.body)).not.toContain(SECRET);
     expect(activeGrokTokenSummary).toHaveBeenCalledWith('u1');
+  });
+
+  it('rotates the signed-in user token and shows the replacement once', async () => {
+    const res = await request(app())
+      .post('/api/integrations/grok/token/rotate')
+      .set('x-test-user', '1')
+      .set('x-test-role', 'PARTNER')
+      .send({});
+    expect(res.status).toBe(201);
+    expect(res.body.data.token).toBe(SECRET);
+    expect(mintGrokToken).toHaveBeenCalledWith({
+      userId: 'u1',
+      name: 'Grok Bot',
+      rotate: true,
+    });
   });
 
   it('revokes only the signed-in user', async () => {

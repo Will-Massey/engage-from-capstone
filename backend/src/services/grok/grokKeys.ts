@@ -5,6 +5,44 @@ import { hasFullAccess } from '../../constants/roles.js';
 
 export const GROK_TOKEN_PREFIX = 'eng_grok_';
 export const DEFAULT_GROK_SCOPES = 'read,draft_proposals,send_proposals';
+export const GROK_TOKEN_TTL_DAYS = 90;
+export const GROK_TOKEN_REMINDER_DAYS = 14;
+
+export function grokTokenExpiryFrom(now = new Date()): Date {
+  return new Date(now.getTime() + GROK_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000);
+}
+
+export function grokTokenExpiryReminder(
+  expiresAt: Date | null | undefined,
+  now = new Date()
+): boolean {
+  if (!expiresAt) return false;
+  const remainingMs = expiresAt.getTime() - now.getTime();
+  return remainingMs > 0 && remainingMs <= GROK_TOKEN_REMINDER_DAYS * 24 * 60 * 60 * 1000;
+}
+
+async function auditGrokToken(input: {
+  tenantId: string;
+  userId: string;
+  action: string;
+  prefix: string;
+  expiresAt?: Date | null;
+}): Promise<void> {
+  await prisma.activityLog.create({
+    data: {
+      tenantId: input.tenantId,
+      userId: input.userId,
+      action: input.action,
+      entityType: 'GROK_CONNECTOR_TOKEN',
+      entityId: input.prefix,
+      description: input.prefix,
+      metadata: JSON.stringify({
+        prefix: input.prefix,
+        expiresAt: input.expiresAt ? input.expiresAt.toISOString() : null,
+      }),
+    },
+  });
+}
 
 /** Staff who may mint their own connector token. MD is admitted by hasFullAccess. */
 export const GROK_STAFF_ROLES: UserRole[] = ['ADMIN', 'PARTNER', 'MANAGER', 'SENIOR'];
@@ -120,6 +158,7 @@ export async function lookupActiveGrokToken(token: string) {
     },
   });
   if (!row || row.revokedAt) return null;
+  if (row.expiresAt && row.expiresAt.getTime() <= Date.now()) return null;
   if (!row.user.isActive || row.user.deletedAt) return null;
   if (!row.tenant.isActive) return null;
   if (row.user.tenantId !== row.tenantId || row.user.tenantId !== row.tenant.id) return null;
@@ -143,21 +182,25 @@ export type MintedGrokToken = {
   userName: string;
   tenantName: string;
   previousRevoked: number;
+  expiresAt: Date;
 };
 
 /**
  * Mint a token for one user. Any earlier active token for that user is revoked.
+ * New tokens expire after 90 days. Existing tokens with a null expiry keep working.
  * The plaintext token is returned to the caller and must not be logged or stored.
  */
 export async function mintGrokToken(input: {
   email?: string;
   userId?: string;
   name?: string;
+  rotate?: boolean;
 }): Promise<MintedGrokToken> {
   const user = await resolveUser(input);
   assertUserCanHoldToken(user);
   const generated = generateGrokToken();
   const name = (input.name || 'Grok Bot').trim() || 'Grok Bot';
+  const expiresAt = grokTokenExpiryFrom();
   const previousRevoked = await prisma.$transaction(async (tx) => {
     const prior = await tx.grokConnectorToken.updateMany({
       where: { userId: user.id, revokedAt: null },
@@ -171,9 +214,18 @@ export async function mintGrokToken(input: {
         prefix: generated.prefix,
         keyHash: generated.hash,
         scopes: DEFAULT_GROK_SCOPES,
+        expiresAt,
       },
     });
     return prior.count;
+  });
+  const rotated = Boolean(input.rotate) || previousRevoked > 0;
+  await auditGrokToken({
+    tenantId: user.tenantId,
+    userId: user.id,
+    action: rotated ? 'GROK_CONNECTOR_TOKEN_ROTATED' : 'GROK_CONNECTOR_TOKEN_CREATED',
+    prefix: generated.prefix,
+    expiresAt,
   });
   return {
     ...generated,
@@ -183,6 +235,7 @@ export async function mintGrokToken(input: {
     userName: `${user.firstName} ${user.lastName}`.trim(),
     tenantName: user.tenant.name,
     previousRevoked,
+    expiresAt,
   };
 }
 
@@ -193,17 +246,41 @@ export async function revokeGrokTokens(input: {
 }): Promise<number> {
   const prefix = input.prefix?.trim();
   if (prefix) {
+    const active = await prisma.grokConnectorToken.findMany({
+      where: { prefix, revokedAt: null },
+      select: { tenantId: true, userId: true, prefix: true },
+    });
     const result = await prisma.grokConnectorToken.updateMany({
       where: { prefix, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+    for (const row of active) {
+      await auditGrokToken({
+        tenantId: row.tenantId,
+        userId: row.userId,
+        action: 'GROK_CONNECTOR_TOKEN_REVOKED',
+        prefix: row.prefix,
+      });
+    }
     return result.count;
   }
   const user = await resolveUser(input);
+  const active = await prisma.grokConnectorToken.findMany({
+    where: { userId: user.id, revokedAt: null },
+    select: { prefix: true },
+  });
   const result = await prisma.grokConnectorToken.updateMany({
     where: { userId: user.id, revokedAt: null },
     data: { revokedAt: new Date() },
   });
+  for (const row of active) {
+    await auditGrokToken({
+      tenantId: user.tenantId,
+      userId: user.id,
+      action: 'GROK_CONNECTOR_TOKEN_REVOKED',
+      prefix: row.prefix,
+    });
+  }
   return result.count;
 }
 
@@ -217,6 +294,7 @@ export async function activeGrokTokenSummary(userId: string) {
       scopes: true,
       createdAt: true,
       lastUsedAt: true,
+      expiresAt: true,
     },
   });
 }
@@ -234,6 +312,7 @@ export async function listGrokTokens(input: { email?: string; userId?: string })
       createdAt: true,
       lastUsedAt: true,
       revokedAt: true,
+      expiresAt: true,
     },
   });
   return {
