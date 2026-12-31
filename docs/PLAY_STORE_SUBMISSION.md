@@ -134,12 +134,10 @@ before submitting, Play checks it).
 Play requires at least two phone screenshots, 16:9 to 9:16, minimum 320px on
 the short edge. They should show the real app, not marketing art.
 
-They are not captured yet because it needs the app running against seeded
-data: either the local stack (`.claude/skills/run-local`, then a phone-sized
-viewport capture) or a signed-in session on a demo tenant. Worth capturing:
-the proposal builder, a signed engagement letter, the jobs board, and the
-client portal. Reuse Graft's approach in `docs/PLAY-STORE-SUBMISSION.md` in
-the graft repo, which padded iOS captures to Play's ratio limits.
+Phone-width captures of the staff journeys and the client signing view can
+be taken from the local stack at 390×844. Store upload of those images is a
+separate owner step. Worth capturing: the proposal builder, a signed
+engagement letter, the jobs board, and the client portal.
 
 ## 7. Order of operations
 

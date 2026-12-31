@@ -4,6 +4,7 @@ import {
   Bars3Icon,
   PlusIcon,
   MagnifyingGlassIcon,
+  SparklesIcon,
   UserCircleIcon,
   ArrowRightOnRectangleIcon,
 } from '@heroicons/react/24/outline';
@@ -12,6 +13,8 @@ import ThemeToggle from '../theme/ThemeToggle';
 import NotificationsBell from './NotificationsBell';
 import toast from 'react-hot-toast';
 import useCommandPalette from '../../hooks/useCommandPalette';
+import { useAiAssistantStore } from '../../stores/aiAssistantStore';
+import { AI_COPILOT } from '../../config/aiCopilot';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -22,6 +25,7 @@ const Header = ({ onMenuClick }: HeaderProps) => {
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const { open: openCommandPalette } = useCommandPalette();
+  const toggleClara = useAiAssistantStore((s) => s.toggle);
 
   const handleLogout = () => {
     clearAuth();
@@ -34,14 +38,14 @@ const Header = ({ onMenuClick }: HeaderProps) => {
   return (
     <div
       data-testid="app-header"
-      className="px-4 sm:px-6 lg:px-8 pr-[max(1rem,env(safe-area-inset-right))]"
+      className="px-3 sm:px-6 lg:px-8 pr-[max(0.75rem,env(safe-area-inset-right))]"
     >
-      <div className="flex items-center justify-between h-16 min-w-0 gap-2">
-        <div className="flex items-center min-w-0 flex-1 gap-2">
+      <div className="flex h-16 min-w-0 items-center justify-between gap-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
           <button
             type="button"
             onClick={onMenuClick}
-            className="shell-menu inline-flex min-h-11 min-w-11 items-center justify-center -ml-1 text-slate-500 dark:text-slate-300 rounded-xl lg:hidden transition-colors cursor-pointer neu neu-convex"
+            className="shell-menu inline-flex h-10 w-10 shrink-0 items-center justify-center text-slate-500 dark:text-slate-300 rounded-xl lg:hidden transition-colors cursor-pointer neu neu-convex"
             aria-label="Open navigation menu"
           >
             <Bars3Icon className="w-6 h-6" />
@@ -58,14 +62,23 @@ const Header = ({ onMenuClick }: HeaderProps) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={openCommandPalette}
-            className="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl cursor-pointer neu neu-convex"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer neu neu-convex"
             aria-label="Search and jump to"
           >
-            <MagnifyingGlassIcon className="w-6 h-6" />
+            <MagnifyingGlassIcon className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleClara}
+            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer neu neu-convex"
+            aria-label={AI_COPILOT.panelAriaLabel}
+          >
+            <SparklesIcon className="w-5 h-5" />
           </button>
 
           <div className="hidden md:flex items-center">
@@ -91,7 +104,7 @@ const Header = ({ onMenuClick }: HeaderProps) => {
             <button
               type="button"
               onClick={() => setShowUserMenu(!showUserMenu)}
-              className="flex items-center gap-2 min-h-11 rounded-xl px-1.5 transition-colors min-w-0 max-w-full cursor-pointer"
+              className="flex min-h-10 items-center gap-2 rounded-xl px-0.5 transition-colors cursor-pointer"
               title={fullName || undefined}
               aria-expanded={showUserMenu}
               aria-haspopup="menu"

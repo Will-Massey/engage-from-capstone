@@ -387,7 +387,7 @@ const Dashboard = () => {
             {stat.value}
           </p>
           <p
-            className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate"
+            className="mt-1 break-words text-xs leading-snug text-slate-500 dark:text-slate-400"
             title={stat.change}
           >
             {stat.change}

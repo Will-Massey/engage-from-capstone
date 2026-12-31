@@ -204,7 +204,7 @@ export default function AiAssistant() {
   return (
     <>
       {/* Floating launcher */}
-      <div className="fixed bottom-6 right-[max(1.5rem,env(safe-area-inset-right))] z-[60] flex flex-col items-end gap-2 print:hidden">
+      <div className="fixed bottom-6 right-[max(1.5rem,env(safe-area-inset-right))] z-40 hidden flex-col items-end gap-2 print:hidden lg:flex">
         <AnimatePresence>
           {!isOpen && (
             <motion.span

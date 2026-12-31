@@ -178,6 +178,13 @@
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2;
   }
 
+  @media (max-width: 639.98px) {
+    .path-tile {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
   /* Editorial badges - solid tints, no blur, quiet borders */
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
@@ -584,6 +591,27 @@ html {
 @media (max-width: 1023.98px) {
   html.capacitor-native body {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 767.98px), (max-width: 1023.98px) and (max-height: 599.98px) {
+  .shell-tabbar {
+    display: block;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .settings-page .glass-tile {
+    padding: 1rem;
+  }
+
+  .settings-page .px-8 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .settings-page .p-8 {
+    padding: 1rem;
   }
 }
 

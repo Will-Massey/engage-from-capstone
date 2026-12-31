@@ -1722,11 +1722,18 @@ const PublicProposalView = () => {
           )}
         </div>
 
+        <footer className="mt-8 pb-4 text-center text-xs text-slate-500 dark:text-slate-400">
+          Capstone Software Ltd ·{' '}
+          <a href="tel:+441327228522" className="underline-offset-2 hover:underline">
+            01327 228522
+          </a>
+        </footer>
+
         {/* Mobile sticky accept bar */}
         {!isAccepted && !isExpired && !inSigningFlow && !showDecline && (
           <div
             data-testid="mobile-accept-bar"
-            className="fixed bottom-0 left-0 right-0 z-40 p-4 bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-700 backdrop-blur-md sm:hidden"
+            className="fixed bottom-0 left-0 right-0 z-40 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-700 backdrop-blur-md sm:hidden"
           >
             <button
               type="button"

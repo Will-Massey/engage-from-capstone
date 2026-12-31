@@ -121,13 +121,13 @@ export default function ClaraMorningBrief() {
           </div>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">
-              Clara · morning brief
+              Clara · today&apos;s brief
             </p>
             <h2
               id="clara-morning-heading"
               className="text-base font-bold text-slate-900 dark:text-white"
             >
-              {brief.greeting} - here&apos;s your focus
+              Here&apos;s your focus
             </h2>
             <p className="mt-0.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
               {brief.summary}
@@ -187,16 +187,17 @@ export default function ClaraMorningBrief() {
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <StatusChip tone={kindTone(a.kind)}>{a.kind}</StatusChip>
-                    <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="break-words text-sm font-semibold text-slate-900 dark:text-white">
                       {a.title}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500 line-clamp-2">
-                    {a.detail}
+                  <span className="mt-0.5 block break-all text-xs text-slate-500">{a.detail}</span>
+                  <span className="mt-1 block text-xs font-semibold text-emerald-700 dark:text-emerald-400 sm:hidden">
+                    {a.cta}
                   </span>
                 </span>
-                <span className="shrink-0 self-center text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  {a.cta} →
+                <span className="hidden shrink-0 self-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 sm:inline">
+                  {a.cta}
                 </span>
               </Link>
             </li>

@@ -7,6 +7,7 @@ import { prisma } from '../config/database.js';
 import { prioritiseJobsBoard } from './claraBoardService.js';
 import { listMailboxMessages } from './mailboxService.js';
 import { listAssignments } from './practiceFormsService.js';
+import { formatBriefSummary } from './claraBriefSummary.js';
 
 export type BriefAction = {
   id: string;
@@ -177,20 +178,10 @@ export async function buildMorningBrief(
     openMentions: mentions,
   };
 
-  const parts: string[] = [];
-  if (stats.overdueJobs)
-    parts.push(`${stats.overdueJobs} overdue job${stats.overdueJobs === 1 ? '' : 's'}`);
-  if (stats.helpNeeded) parts.push(`${stats.helpNeeded} need help`);
-  if (stats.unreadMail) parts.push(`${stats.unreadMail} unread mail`);
-  if (stats.pendingForms)
-    parts.push(`${stats.pendingForms} form${stats.pendingForms === 1 ? '' : 's'} waiting`);
-  if (stats.unsignedProposals) parts.push(`${stats.unsignedProposals} unsigned`);
-  if (!parts.length) parts.push('inbox is calm, a good time to win work');
-
   return {
     generatedAt: now.toISOString(),
     greeting,
-    summary: board.summary ? `${parts.join(' · ')}. ${board.summary}` : parts.join(' · '),
+    summary: formatBriefSummary(stats, board.summary),
     actions: top,
     stats,
   };

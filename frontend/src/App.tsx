@@ -7,6 +7,7 @@ import { appRelativePath } from './utils/appBase';
 import { isNativeApp } from './lib/native';
 import { nativeSessionReady, retryOnTransientFailure } from './lib/nativeSession';
 import NativeDeepLinkBridge from './components/layout/NativeDeepLinkBridge';
+import { applyClientInstallPolicy } from './lib/pwa';
 
 // Layouts (kept eager - lightweight shells shared across routes)
 import DashboardLayout from './components/layout/DashboardLayout';
@@ -97,6 +98,10 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
 // Animated routes component
 const AnimatedRoutes = () => {
   const location = useLocation();
+
+  useEffect(() => {
+    applyClientInstallPolicy(location.pathname);
+  }, [location.pathname]);
 
   return (
     <AnimatePresence mode="wait">

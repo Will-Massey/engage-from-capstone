@@ -1325,6 +1325,10 @@ export default function ClientPortal() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
           <p className="text-center text-xs text-slate-500 dark:text-slate-400">
             Powered by <span className="font-medium text-primary-600">Engage by Capstone</span>
+            {' · '}
+            <a href="tel:+441327228522" className="underline-offset-2 hover:underline">
+              01327 228522
+            </a>
           </p>
         </div>
       </footer>

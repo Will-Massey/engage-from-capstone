@@ -69,6 +69,7 @@ const CSP = [
   "connect-src 'self' https://api.stripe.com https://api.x.ai wss://api.x.ai",
   "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com",
   "form-action 'self'",
+  "worker-src 'self'",
   'upgrade-insecure-requests',
 ].join('; ');
 
@@ -184,7 +185,8 @@ function isStaticAsset(pathname) {
     pathname.startsWith(`${PREFIX}/images/`) ||
     pathname === `${PREFIX}/favicon.ico` ||
     pathname === `${PREFIX}/robots.txt` ||
-    pathname === `${PREFIX}/manifest.webmanifest`
+    pathname === `${PREFIX}/manifest.webmanifest` ||
+    pathname === `${PREFIX}/sw.js`
   );
 }
 

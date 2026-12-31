@@ -33,7 +33,19 @@ for (const entry of fs.readdirSync(distDir)) {
 const spaIndex = path.join(nestedDir, 'index.html');
 fs.cpSync(spaIndex, path.join(publishRoot, 'index.html'));
 
+// Prefix-stripped hosts request /sw.js and /manifest.webmanifest at the origin root.
+for (const file of ['sw.js', 'manifest.webmanifest']) {
+  const nested = path.join(nestedDir, file);
+  if (fs.existsSync(nested)) {
+    fs.cpSync(nested, path.join(publishRoot, file));
+  }
+}
+
 const redirects = [
+  `/${segment}/sw.js  /${segment}/sw.js  200`,
+  `/${segment}/manifest.webmanifest  /${segment}/manifest.webmanifest  200`,
+  `/sw.js  /sw.js  200`,
+  `/manifest.webmanifest  /manifest.webmanifest  200`,
   `/${segment}/*  /${segment}/index.html  200`,
   '/*            /index.html  200',
 ].join('\n');

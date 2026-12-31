@@ -360,7 +360,7 @@ const Proposals = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 -mt-2">
+      <div className="flex flex-row flex-wrap items-center justify-end gap-2 sm:gap-4 -mt-2">
         <div className="neu-pressed neu-concave inline-flex rounded-full p-1">
           <button
             type="button"

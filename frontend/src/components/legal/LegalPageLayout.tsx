@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL } from '../../lib/companyContact';
 
 interface LegalPageLayoutProps {
   title: string;
@@ -69,6 +70,11 @@ export default function LegalPageLayout({ title, lastUpdated, children }: LegalP
             ))}
           </div>
           <p>&copy; {new Date().getFullYear()} Capstone Software Ltd. All rights reserved.</p>
+          <p>
+            <a href={`tel:${COMPANY_PHONE_TEL}`} className="hover:underline">
+              {COMPANY_PHONE_DISPLAY}
+            </a>
+          </p>
         </div>
       </footer>
     </div>
@@ -80,16 +86,14 @@ export function LegalFooterLinks({ className = '' }: { className?: string }) {
     <div
       className={`flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 ${className}`}
     >
-      {legalLinks.map((link, i) => (
-        <span key={link.to} className="inline-flex items-center gap-3">
-          {i > 0 && <span aria-hidden="true">&middot;</span>}
-          <Link
-            to={link.to}
-            className="hover:text-slate-700 dark:hover:text-slate-200 underline-offset-2 hover:underline"
-          >
-            {link.label}
-          </Link>
-        </span>
+      {legalLinks.map((link) => (
+        <Link
+          key={link.to}
+          to={link.to}
+          className="hover:text-slate-700 dark:hover:text-slate-200 underline-offset-2 hover:underline"
+        >
+          {link.label}
+        </Link>
       ))}
     </div>
   );

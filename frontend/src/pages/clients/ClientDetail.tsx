@@ -540,13 +540,16 @@ const ClientDetail = () => {
 
       {/* Tabs */}
       <div className="border-b border-slate-200">
-        <nav className="-mb-px flex space-x-8">
+        <nav
+          className="-mb-px flex gap-4 overflow-x-auto pb-px [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="Client sections"
+        >
           {['overview', 'jobs', 'proposals', 'comms', 'mtditsa', 'documents', 'lifecycle'].map(
             (tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`py-4 px-1 border-b-2 font-medium text-sm capitalize ${
+                className={`min-h-11 shrink-0 whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm capitalize ${
                   activeTab === tab
                     ? 'border-primary-500 text-primary-600'
                     : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300'

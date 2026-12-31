@@ -54,6 +54,7 @@ function productionCspMeta(): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://checkout.stripe.com",
+    "worker-src 'self'",
   ].join('; ');
 
   return `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;

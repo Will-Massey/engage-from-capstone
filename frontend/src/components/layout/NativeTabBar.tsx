@@ -6,7 +6,6 @@ import {
   DocumentTextIcon,
   InboxIcon,
 } from '@heroicons/react/24/outline';
-import { isNativeApp } from '../../lib/native';
 
 const TABS = [
   { href: '/', label: 'Home', icon: HomeIcon, match: (p: string) => p === '/' },
@@ -37,13 +36,12 @@ const TABS = [
 ];
 
 /**
- * Bottom tab bar for the phone chrome. Hidden on the web, and hidden on
- * iPad / large screens where the persistent sidebar replaces it - a tab bar
- * stretched across an iPad is the phone UI at the wrong size.
+ * Bottom tab bar for the phone chrome, on the web and in the native shells.
+ * Hidden on iPad / large screens where the persistent sidebar replaces it.
+ * A tab bar stretched across an iPad is the phone UI at the wrong size.
  */
 export default function NativeTabBar() {
   const { pathname } = useLocation();
-  if (!isNativeApp()) return null;
 
   return (
     <nav

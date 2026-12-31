@@ -1,6 +1,7 @@
 import { useAuthStore } from '../../stores/authStore';
 import { LegalFooterLinks } from '../legal/LegalPageLayout';
 import { BrandLogo } from '../ui/BrandLogo';
+import { COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL } from '../../lib/companyContact';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -57,6 +58,11 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
           <LegalFooterLinks />
           <p className="text-xs text-ink-400">
             &copy; {new Date().getFullYear()} Capstone. All rights reserved.
+          </p>
+          <p className="text-xs text-ink-400">
+            <a href={`tel:${COMPANY_PHONE_TEL}`} className="hover:underline">
+              {COMPANY_PHONE_DISPLAY}
+            </a>
           </p>
           <p className="text-xs text-ink-400">
             MTD ITSA Ready &bull; UK Compliant &bull; Secure &amp; Private
