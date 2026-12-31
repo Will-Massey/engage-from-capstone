@@ -10,7 +10,7 @@ import logger from '../../config/logger.js';
 import { summarisePendingQueue } from './age.js';
 import { auditClientEmailEvent } from './audit.js';
 import { staffNoticeRecipients } from './recipients.js';
-import { parseClientEmailApprovalSettings } from './settings.js';
+import { parseClientEmailApprovalSettings, requiresClientEmailApproval } from './settings.js';
 import { expireOverdueApprovals } from './queue.js';
 
 export type StaffNoticeKind = 'summary' | 'reminder';
@@ -103,6 +103,9 @@ export async function notifyStaffOfWaitingApprovals(
     select: { id: true, name: true, settings: true },
   });
   if (!tenant) return { sent: false, recipientCount: 0, pendingCount: 0 };
+  if (!requiresClientEmailApproval(tenant.settings)) {
+    return { sent: false, recipientCount: 0, pendingCount: 0 };
+  }
 
   const pending = await prisma.clientEmailApproval.findMany({
     where: { tenantId, status: 'PENDING' },

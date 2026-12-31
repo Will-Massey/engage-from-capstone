@@ -30,6 +30,16 @@ const getApprovalForTenant = jest.fn();
 const approveAndSendApproval = jest.fn();
 const rejectApproval = jest.fn();
 
+jest.mock('../../config/database.js', () => ({
+  prisma: {
+    tenant: {
+      findUnique: jest.fn().mockResolvedValue({
+        settings: JSON.stringify({ clientEmailMode: 'approve_before_sending' }),
+      }),
+    },
+  },
+}));
+
 jest.mock('../../services/clientEmailApprovals/queue.js', () => ({
   listPendingApprovals: (...a: unknown[]) => listPendingApprovals(...a),
   getApprovalSummary: (...a: unknown[]) => getApprovalSummary(...a),

@@ -98,6 +98,9 @@ const Onboarding = () => {
   });
   const [heardAbout, setHeardAbout] = useState('');
   const [heardAboutOther, setHeardAboutOther] = useState('');
+  const [clientEmailMode, setClientEmailMode] = useState<
+    'fully_automated' | 'approve_before_sending' | ''
+  >('');
 
   const {
     register,
@@ -151,6 +154,7 @@ const Onboarding = () => {
         ...(attribution.utmMedium ? { utmMedium: attribution.utmMedium } : {}),
         ...(attribution.utmCampaign ? { utmCampaign: attribution.utmCampaign } : {}),
         ...(attribution.referrer ? { signupReferrer: attribution.referrer } : {}),
+        clientEmailMode: clientEmailMode || 'fully_automated',
       })) as any;
 
       if (response.success) {
@@ -184,6 +188,10 @@ const Onboarding = () => {
 
     if (currentStep === 1) {
       fieldsToValidate = ['subdomain', 'name'];
+      if (!clientEmailMode) {
+        toast.error('Please choose how automatic client emails should be sent');
+        return;
+      }
     } else if (currentStep === 2) {
       if (!claraProfile.practiceSize) {
         toast.error('Please tell us your practice size');
@@ -337,6 +345,44 @@ const Onboarding = () => {
                 <p className="mt-1 text-sm text-red-600">✗ Subdomain already taken</p>
               )}
             </div>
+
+            <fieldset className="space-y-3">
+              <legend className="block text-sm font-medium text-slate-800">
+                Automatic client emails
+              </legend>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="clientEmailMode"
+                  checked={clientEmailMode === 'fully_automated'}
+                  onChange={() => setClientEmailMode('fully_automated')}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-800">Send automatically</span>
+                  <span className="block text-xs text-slate-600">
+                    Reminders, chase emails and touchpoints go to clients as they do today.
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="clientEmailMode"
+                  checked={clientEmailMode === 'approve_before_sending'}
+                  onChange={() => setClientEmailMode('approve_before_sending')}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-800">
+                    Approve before sending
+                  </span>
+                  <span className="block text-xs text-slate-600">
+                    Automatic client emails wait in a queue until someone at the practice approves them.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
 
             <button type="button" onClick={nextStep} className="w-full btn-primary py-2.5">
               Continue

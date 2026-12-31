@@ -5,12 +5,29 @@
 
 export const DEFAULT_APPROVAL_EXPIRY_DAYS = 14;
 export const DEFAULT_APPROVAL_REMINDER_HOURS = 24;
+export const DEFAULT_CLIENT_EMAIL_MODE = 'fully_automated' as const;
+
+export type ClientEmailMode = 'fully_automated' | 'approve_before_sending';
 
 export type ClientEmailApprovalSettings = {
   expiryDays: number;
   reminderHours: number;
   lastStaffNoticeAt: string | null;
 };
+
+/** Missing or unknown values mean fully automated, matching existing firms. */
+export function parseClientEmailMode(settingsJson?: string | null): ClientEmailMode {
+  try {
+    const mode = JSON.parse(settingsJson || '{}')?.clientEmailMode;
+    return mode === 'approve_before_sending' ? 'approve_before_sending' : 'fully_automated';
+  } catch {
+    return DEFAULT_CLIENT_EMAIL_MODE;
+  }
+}
+
+export function requiresClientEmailApproval(settingsJson?: string | null): boolean {
+  return parseClientEmailMode(settingsJson) === 'approve_before_sending';
+}
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;

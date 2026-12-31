@@ -24,9 +24,7 @@ export function parseMailAutoReplySettings(settingsJson?: string | null): MailAu
     if (!raw || typeof raw !== 'object') return { ...MAIL_AUTO_REPLY_DEFAULTS };
     return {
       enabled: raw.enabled === true,
-      // Auto-send is locked off. A stored 'auto' value is treated as draft
-      // so mailbox AI can only create drafts for a person to approve.
-      mode: 'draft',
+      mode: raw.mode === 'auto' ? 'auto' : 'draft',
       businessHoursOnly: raw.businessHoursOnly !== false,
     };
   } catch {

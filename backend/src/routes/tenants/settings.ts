@@ -45,8 +45,8 @@ router.get(
     }
 
     const settings = JSON.parse(tenant.settings || '{}');
-    if (settings.mailAutoReply && typeof settings.mailAutoReply === 'object') {
-      settings.mailAutoReply = { ...settings.mailAutoReply, mode: 'draft' };
+    if (!settings.clientEmailMode) {
+      settings.clientEmailMode = 'fully_automated';
     }
 
     res.json({
@@ -207,6 +207,7 @@ router.put(
           portalTitle: z.string().max(120).optional(),
         })
         .optional(),
+      clientEmailMode: z.enum(['fully_automated', 'approve_before_sending']).optional(),
       clientEmailApprovals: z
         .object({
           expiryDays: z.number().int().min(1).max(90).optional(),
@@ -216,7 +217,7 @@ router.put(
       mailAutoReply: z
         .object({
           enabled: z.boolean(),
-          mode: z.enum(['draft', 'auto']).transform(() => 'draft' as const),
+          mode: z.enum(['draft', 'auto']),
           businessHoursOnly: z.boolean().optional(),
         })
         .optional(),
@@ -257,6 +258,17 @@ router.put(
       }
     }
 
+    if (data.clientEmailMode !== undefined) {
+      const role = req.user?.role;
+      if (!role || !['ADMIN', 'MD'].includes(role)) {
+        throw new ApiError(
+          'FORBIDDEN',
+          'Only a firm owner or admin can change how automatic client emails are sent',
+          403
+        );
+      }
+    }
+
     if (data.branding?.logo !== undefined) {
       const logoCheck = validateTenantLogoForStorage(data.branding.logo);
       if (logoCheck.ok === false) {
@@ -289,10 +301,9 @@ router.put(
         ? { ...(currentSettings.clara || {}), ...data.clara }
         : currentSettings.clara,
       mailAutoReply: data.mailAutoReply
-        ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply, mode: 'draft' }
-        : currentSettings.mailAutoReply
-          ? { ...currentSettings.mailAutoReply, mode: 'draft' }
-          : currentSettings.mailAutoReply,
+        ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply }
+        : currentSettings.mailAutoReply,
+      clientEmailMode: data.clientEmailMode || currentSettings.clientEmailMode,
       clientEmailApprovals: data.clientEmailApprovals
         ? { ...(currentSettings.clientEmailApprovals || {}), ...data.clientEmailApprovals }
         : currentSettings.clientEmailApprovals,

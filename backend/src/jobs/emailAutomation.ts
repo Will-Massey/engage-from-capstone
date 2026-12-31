@@ -1,4 +1,5 @@
 import { prisma } from '../config/database.js';
+import { tenantMailer } from '../services/tenantMailer.js';
 import logger from '../config/logger.js';
 import {
   tryGenerateFollowUpEmail,
@@ -11,6 +12,7 @@ import {
   queueAutomaticClientEmail,
 } from '../services/clientEmailApprovals/queue.js';
 import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
 
 /**
  * Email Automation Job
@@ -272,30 +274,69 @@ async function sendFollowUp(proposal: any, config: FollowUpConfig): Promise<bool
       body = template.body;
     }
 
-    const queued = await queueAutomaticClientEmail({
+    if (requiresClientEmailApproval(proposal.tenant?.settings)) {
+      const queued = await queueAutomaticClientEmail({
+        tenantId: proposal.tenantId,
+        source: 'EMAIL_AUTOMATION',
+        sourceKey: `emailAutomation:${proposal.id}:${config.actionTag}`,
+        recipientEmail: proposal.client.contactEmail,
+        recipientName: proposal.client.contactName || proposal.client.name,
+        subject,
+        bodyText: body,
+        bodyHtml: body.replace(/\n/g, '<br>'),
+        replyTo: proposal.createdBy?.email,
+        messageType: 'FOLLOW_UP',
+        relatedProposalId: proposal.id,
+        relatedClientId: proposal.clientId,
+        payload: {
+          kind: config.kind,
+          actionTag: config.actionTag,
+          template: config.template,
+        },
+      });
+
+      if (queued.created || queued.id) {
+        logger.info(`Follow-up queued for approval on proposal ${proposal.id} (${config.actionTag})`);
+        return queued.created;
+      }
+      return false;
+    }
+
+    const result = await tenantMailer.send({
       tenantId: proposal.tenantId,
-      source: 'EMAIL_AUTOMATION',
-      sourceKey: `emailAutomation:${proposal.id}:${config.actionTag}`,
-      recipientEmail: proposal.client.contactEmail,
-      recipientName: proposal.client.contactName || proposal.client.name,
-      subject,
-      bodyText: body,
-      bodyHtml: body.replace(/\n/g, '<br>'),
-      replyTo: proposal.createdBy?.email,
       messageType: 'FOLLOW_UP',
-      relatedProposalId: proposal.id,
-      relatedClientId: proposal.clientId,
-      payload: {
-        kind: config.kind,
-        actionTag: config.actionTag,
-        template: config.template,
+      message: {
+        to: proposal.client.contactEmail,
+        subject,
+        text: body,
+        html: body.replace(/\n/g, '<br>'),
+        replyTo: proposal.createdBy?.email,
       },
+      relatedIds: { proposalId: proposal.id, clientId: proposal.clientId },
     });
 
-    if (queued.created || queued.id) {
-      logger.info(`Follow-up queued for approval on proposal ${proposal.id} (${config.actionTag})`);
-      return queued.created;
+    if (result.success) {
+      await prisma.activityLog.create({
+        data: {
+          tenantId: proposal.tenantId,
+          userId: proposal.createdById,
+          action: 'FOLLOW_UP_SENT',
+          entityType: 'PROPOSAL',
+          entityId: proposal.id,
+          proposalId: proposal.id,
+          description: `Sent ${config.kind} reminder (${config.actionTag})`,
+          metadata: JSON.stringify({
+            kind: config.kind,
+            actionTag: config.actionTag,
+            template: config.template,
+          }),
+        },
+      });
+
+      logger.info(`Follow-up email sent for proposal ${proposal.id} (${config.actionTag})`);
+      return true;
     }
+    logger.error(`Failed to send follow-up for proposal ${proposal.id}: ${result.error}`);
     return false;
   } catch (error) {
     logger.error(`Error sending follow-up for proposal ${proposal.id}:`, error);

@@ -10,6 +10,8 @@ import {
   listPendingApprovals,
   rejectApproval,
 } from '../services/clientEmailApprovals/queue.js';
+import { prisma } from '../config/database.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
 
 const router = Router();
 
@@ -19,6 +21,23 @@ router.use(validateTenantMembership);
 router.get(
   '/summary',
   asyncHandler(async (req, res) => {
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: req.tenantId! },
+      select: { settings: true },
+    });
+    if (!requiresClientEmailApproval(tenant?.settings)) {
+      res.json({
+        success: true,
+        data: {
+          pendingCount: 0,
+          oldestCreatedAt: null,
+          oldestWaitMs: 0,
+          oldestWaitLabel: null,
+          approvalMode: false,
+        },
+      });
+      return;
+    }
     const summary = await getApprovalSummary(req.tenantId!);
     res.json({
       success: true,
@@ -27,6 +46,7 @@ router.get(
         oldestCreatedAt: summary.oldestCreatedAt?.toISOString() || null,
         oldestWaitMs: summary.oldestWaitMs,
         oldestWaitLabel: summary.oldestWaitLabel,
+        approvalMode: true,
       },
     });
   })

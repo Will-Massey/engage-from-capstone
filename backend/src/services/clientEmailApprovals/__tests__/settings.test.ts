@@ -2,6 +2,8 @@ import {
   DEFAULT_APPROVAL_EXPIRY_DAYS,
   DEFAULT_APPROVAL_REMINDER_HOURS,
   parseClientEmailApprovalSettings,
+  parseClientEmailMode,
+  requiresClientEmailApproval,
 } from '../settings.js';
 
 describe('client email approval settings', () => {
@@ -21,5 +23,17 @@ describe('client email approval settings', () => {
     );
     expect(parsed.reminderHours).toBe(6);
     expect(parsed.expiryDays).toBe(7);
+  });
+
+  it('defaults an existing firm with no mode set to fully automated', () => {
+    expect(parseClientEmailMode('{}')).toBe('fully_automated');
+    expect(parseClientEmailMode(null)).toBe('fully_automated');
+    expect(requiresClientEmailApproval('{}')).toBe(false);
+  });
+
+  it('reads approve_before_sending when a firm has chosen it', () => {
+    expect(
+      parseClientEmailMode(JSON.stringify({ clientEmailMode: 'approve_before_sending' }))
+    ).toBe('approve_before_sending');
   });
 });

@@ -4,6 +4,7 @@
  */
 
 import { prisma } from '../config/database.js';
+import { tenantMailer } from '../services/tenantMailer.js';
 import logger from '../config/logger.js';
 import {
   tryGenerateFollowUpEmail,
@@ -18,6 +19,7 @@ import {
   queueAutomaticClientEmail,
 } from '../services/clientEmailApprovals/queue.js';
 import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
 
 export const PROPOSAL_CHASE_SENT_ACTION = 'PROPOSAL_CHASE_SENT';
 
@@ -194,24 +196,85 @@ async function sendChaseEmail(
       body = fallback.body;
     }
 
-    const queued = await queueAutomaticClientEmail({
+    if (requiresClientEmailApproval(proposal.tenant.settings)) {
+      const queued = await queueAutomaticClientEmail({
+        tenantId: proposal.tenantId,
+        source: 'PROPOSAL_CHASE',
+        sourceKey: `proposalChase:${proposal.id}:day${chaseDay}`,
+        recipientEmail: to,
+        recipientName: proposal.client.contactName || proposal.client.name,
+        subject,
+        bodyText: body,
+        bodyHtml: body.replace(/\n/g, '<br>'),
+        replyTo: proposal.createdBy?.email || undefined,
+        messageType: 'FOLLOW_UP',
+        relatedProposalId: proposal.id,
+        relatedClientId: proposal.clientId,
+        payload: { chaseDay, aiPersonalised: Boolean(aiDraft) },
+      });
+
+      logger.info(`Chase email queued for approval on proposal ${proposal.id} (day ${chaseDay})`);
+      return queued.created || Boolean(queued.id);
+    }
+
+    const result = await tenantMailer.send({
       tenantId: proposal.tenantId,
-      source: 'PROPOSAL_CHASE',
-      sourceKey: `proposalChase:${proposal.id}:day${chaseDay}`,
-      recipientEmail: to,
-      recipientName: proposal.client.contactName || proposal.client.name,
-      subject,
-      bodyText: body,
-      bodyHtml: body.replace(/\n/g, '<br>'),
-      replyTo: proposal.createdBy?.email || undefined,
       messageType: 'FOLLOW_UP',
-      relatedProposalId: proposal.id,
-      relatedClientId: proposal.clientId,
-      payload: { chaseDay, aiPersonalised: Boolean(aiDraft) },
+      message: {
+        to,
+        subject,
+        text: body,
+        html: body.replace(/\n/g, '<br>'),
+        replyTo: proposal.createdBy?.email || undefined,
+      },
+      relatedIds: { proposalId: proposal.id, clientId: proposal.clientId },
     });
 
-    logger.info(`Chase email queued for approval on proposal ${proposal.id} (day ${chaseDay})`);
-    return queued.created || Boolean(queued.id);
+    if (!result.success) {
+      logger.error(`Chase email failed for proposal ${proposal.id}: ${result.error}`);
+      return false;
+    }
+
+    const emailHistory = JSON.parse(proposal.emailHistory || '[]') as Array<
+      Record<string, unknown>
+    >;
+    emailHistory.push({
+      type: 'CHASE',
+      chaseDay,
+      sentAt: new Date().toISOString(),
+      to,
+      subject,
+      messageId: result.messageId,
+    });
+
+    await prisma.proposal.update({
+      where: { id: proposal.id },
+      data: {
+        lastEmailedAt: new Date(),
+        emailHistory: JSON.stringify(emailHistory),
+      },
+    });
+
+    await prisma.activityLog.create({
+      data: {
+        tenantId: proposal.tenantId,
+        userId: proposal.createdById,
+        action: PROPOSAL_CHASE_SENT_ACTION,
+        entityType: 'PROPOSAL',
+        entityId: proposal.id,
+        proposalId: proposal.id,
+        description: `Sent chase reminder email (day ${chaseDay} after send)`,
+        metadata: JSON.stringify({
+          chaseDay,
+          to,
+          messageId: result.messageId,
+          aiPersonalised: Boolean(aiDraft),
+        }),
+      },
+    });
+
+    logger.info(`Chase email sent for proposal ${proposal.id} (day ${chaseDay})`);
+    return true;
   } catch (error) {
     logger.error(`Error sending chase for proposal ${proposal.id}:`, error);
     return false;

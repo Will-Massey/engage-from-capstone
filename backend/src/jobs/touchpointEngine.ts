@@ -31,6 +31,7 @@ import {
   queueAutomaticClientEmail,
 } from '../services/clientEmailApprovals/queue.js';
 import { notifyStaffAfterBatch } from '../services/clientEmailApprovals/notify.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
 
 import type {
   ClientLifecycleStage,
@@ -143,8 +144,8 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
     return { skipped: true };
   }
 
-  // Every automatic client email waits for a staff member to approve it.
-  if (tp.channel === 'EMAIL') {
+  // Approval-mode firms hold every automatic client email for a staff member.
+  if (tp.channel === 'EMAIL' && requiresClientEmailApproval(tenant?.settings)) {
     const sourceKey = `touchpoint:${tp.id}`;
     const existing = await findApprovalBySourceKey(tp.tenantId, sourceKey);
     if (existing) {
@@ -180,7 +181,19 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
     return { humanApproval: true };
   }
 
-  // SMS and in-app channels are not client emails.
+  // Existing firms stay fully automated. Keep the original per-touchpoint gate.
+  if (tp.requiresHumanApproval) {
+    await logActivity({
+      tenantId: tp.tenantId,
+      action: `${TOUCHPOINT_ACTION_PREFIX}AWAITING_APPROVAL`,
+      entityType: 'TOUCHPOINT',
+      entityId: tp.id,
+      clientId: client.id,
+      description: `Touchpoint awaiting human approval: ${tp.stage}`,
+    });
+    return { humanApproval: true };
+  }
+
   const result = await sendTouchpoint(tp);
 
   if (result.success) {

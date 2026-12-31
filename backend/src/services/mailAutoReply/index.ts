@@ -13,7 +13,13 @@
 import { prisma } from '../../config/database.js';
 import { ApiError } from '../../middleware/errorHandler.js';
 import logger from '../../config/logger.js';
-import { parseMailAutoReplySettings, isAutomatedSender } from './eligibility.js';
+import {
+  parseMailAutoReplySettings,
+  isAutomatedSender,
+  isWithinBusinessHours,
+  containsMoneyFigure,
+} from './eligibility.js';
+import { requiresClientEmailApproval } from '../clientEmailApprovals/settings.js';
 import {
   buildAutoReplyMessages,
   type AutoReplyContext,
@@ -38,6 +44,35 @@ export const AUTO_REPLY_MAX_MESSAGE_AGE_MS = 2 * 60 * 60 * 1000;
 export const AUTO_REPLY_MAX_BATCH_SIZE = 10;
 
 const CONTEXT_LIST_LIMIT = 5;
+
+async function findFailingGuard(
+  tenantId: string,
+  conversationId: string,
+  generatedBody: string,
+  businessHoursOnly: boolean
+): Promise<string | null> {
+  const recentSent = await prisma.mailAiReplyDraft.findFirst({
+    where: {
+      tenantId,
+      conversationId,
+      status: 'sent',
+      decidedAt: { gte: new Date(Date.now() - AI_REPLY_CONVERSATION_COOLDOWN_MS) },
+    },
+  });
+  if (recentSent) return 'conversation-cooldown';
+
+  const sentToday = await prisma.mailAiReplyDraft.count({
+    where: {
+      tenantId,
+      status: 'sent',
+      decidedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    },
+  });
+  if (sentToday >= AI_REPLY_TENANT_DAILY_CAP) return 'tenant-daily-cap';
+  if (containsMoneyFigure(generatedBody)) return 'money-figure';
+  if (businessHoursOnly && !isWithinBusinessHours(new Date())) return 'business-hours';
+  return null;
+}
 
 export type MailAiReplyDraftDto = {
   id: string;
@@ -315,24 +350,82 @@ async function processOneMessage(
     throw err;
   }
 
-  // Mailbox AI can only create drafts. Auto-send is locked off, even if a
-  // stored setting still says 'auto'. The draft is placed on the practice
-  // approvals queue so a staff member must approve it before it goes out.
-  const { queueAutomaticClientEmail } = await import('../clientEmailApprovals/queue.js');
-  await queueAutomaticClientEmail({
-    tenantId,
-    source: 'MAIL_AUTO_REPLY',
-    sourceKey: `mailAutoReply:${draft.id}`,
-    recipientEmail: inbound.fromAddress,
-    recipientName: null,
-    subject,
-    bodyText: generatedBody,
-    messageType: 'OTHER',
-    relatedClientId: inbound.clientId,
-    relatedMailDraftId: draft.id,
-    payload: { conversationId: inbound.conversationId || '' },
-  });
+  const tenantSettings = (
+    await prisma.tenant.findUnique({ where: { id: tenantId }, select: { settings: true } })
+  )?.settings;
 
+  if (requiresClientEmailApproval(tenantSettings)) {
+    const { queueAutomaticClientEmail } = await import('../clientEmailApprovals/queue.js');
+    await queueAutomaticClientEmail({
+      tenantId,
+      source: 'MAIL_AUTO_REPLY',
+      sourceKey: `mailAutoReply:${draft.id}`,
+      recipientEmail: inbound.fromAddress,
+      recipientName: null,
+      subject,
+      bodyText: generatedBody,
+      messageType: 'OTHER',
+      relatedClientId: inbound.clientId,
+      relatedMailDraftId: draft.id,
+      payload: { conversationId: inbound.conversationId || '' },
+    });
+    return true;
+  }
+
+  if (settings.mode !== 'auto') return true;
+
+  const failingGuard = await findFailingGuard(
+    tenantId,
+    inbound.conversationId || '',
+    generatedBody,
+    settings.businessHoursOnly
+  );
+  if (failingGuard) {
+    await prisma.mailAiReplyDraft.update({
+      where: { id: draft.id },
+      data: { generationMeta: JSON.stringify({ model, usage, heldBy: failingGuard }) },
+    });
+    return true;
+  }
+
+  const claim = await prisma.mailAiReplyDraft.updateMany({
+    where: { id: draft.id, tenantId, status: 'pending' },
+    data: { status: 'sending' },
+  });
+  if (claim.count === 0) return true;
+
+  try {
+    const sendResult = await sendMailboxMessage(tenantId, null, {
+      to: inbound.fromAddress,
+      subject,
+      body: generatedBody,
+      replyToMessageId: inbound.id,
+    });
+
+    if (sendResult.sent) {
+      await prisma.mailAiReplyDraft.update({
+        where: { id: draft.id },
+        data: {
+          status: 'sent',
+          sentMessageId: sendResult.dto.id,
+          decidedAt: new Date(),
+        },
+      });
+    } else {
+      await prisma.mailAiReplyDraft.update({
+        where: { id: draft.id },
+        data: {
+          status: 'pending',
+          generationMeta: JSON.stringify({ model, usage, sendError: sendResult.error }),
+        },
+      });
+    }
+  } catch (err: any) {
+    await prisma.mailAiReplyDraft.update({
+      where: { id: draft.id },
+      data: { status: 'failed', error: err?.message || String(err) },
+    });
+  }
   return true;
 }
 

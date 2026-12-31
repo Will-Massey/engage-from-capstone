@@ -131,6 +131,7 @@ export interface CreateTenantPayload {
   utmMedium?: string;
   utmCampaign?: string;
   signupReferrer?: string;
+  clientEmailMode?: 'fully_automated' | 'approve_before_sending';
 }
 
 export interface CreateTenantUser {
@@ -245,6 +246,7 @@ export interface UpdateTenantSettingsPayload {
     expiryDays?: number;
     reminderHours?: number;
   };
+  clientEmailMode?: 'fully_automated' | 'approve_before_sending';
 }
 
 /**

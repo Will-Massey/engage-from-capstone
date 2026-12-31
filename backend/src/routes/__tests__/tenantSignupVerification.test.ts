@@ -251,6 +251,6 @@ describe('POST /api/tenants — settings serialisation', () => {
     expect(res.status).toBe(201);
     const settingsArg = txMock.tenant.create.mock.calls[0][0].data.settings;
     expect(typeof settingsArg).toBe('string');
-    expect(JSON.parse(settingsArg)).toEqual({});
+    expect(JSON.parse(settingsArg)).toEqual({ clientEmailMode: 'fully_automated' });
   });
 });

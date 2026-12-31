@@ -114,7 +114,7 @@ describe('processNewInboundMessages — gates', () => {
     const data = prismaMock.mailAiReplyDraft.create.mock.calls[0][0].data;
     expect(data.status).toBe('pending');
     expect(sendMailboxMessageMock).not.toHaveBeenCalled();
-    expect(queueAutomaticClientEmailMock).toHaveBeenCalled();
+    expect(queueAutomaticClientEmailMock).not.toHaveBeenCalled();
   });
 
   it('stores the configured model alongside usage in generationMeta', async () => {
@@ -270,35 +270,37 @@ describe('processNewInboundMessages — gates', () => {
   });
 });
 
-describe('processNewInboundMessages — auto mode locked to drafts', () => {
+describe('processNewInboundMessages — auto mode', () => {
   beforeEach(() => {
     prismaMock.tenant.findUnique.mockResolvedValue(
       settings({ enabled: true, mode: 'auto', businessHoursOnly: false })
     );
   });
 
-  it('creates a draft and queues it, and never sends to the client', async () => {
+  it('sends via the mailbox send path and marks the draft sent', async () => {
     await processNewInboundMessages('t1', ['m1']);
-    expect(prismaMock.mailAiReplyDraft.create).toHaveBeenCalled();
-    expect(prismaMock.mailAiReplyDraft.create.mock.calls[0][0].data.status).toBe('pending');
-    expect(queueAutomaticClientEmailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        tenantId: 't1',
-        source: 'MAIL_AUTO_REPLY',
-        recipientEmail: 'ada@acme.co.uk',
-      })
+    expect(sendMailboxMessageMock).toHaveBeenCalledWith(
+      't1',
+      null,
+      expect.objectContaining({ to: 'ada@acme.co.uk', replyToMessageId: 'm1' })
     );
-    expect(sendMailboxMessageMock).not.toHaveBeenCalled();
+    expect(prismaMock.mailAiReplyDraft.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: 'sent' }) })
+    );
   });
+});
 
-  it('still does not send when the generated body names an amount', async () => {
-    chatCompletionMock.mockResolvedValue({
-      content: 'Your VAT due is £1,247.50, payable by 7 October.',
-      usage: {},
+describe('processNewInboundMessages — approval mode', () => {
+  it('queues the draft and does not send when the firm chose approve before sending', async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue({
+      settings: JSON.stringify({
+        clientEmailMode: 'approve_before_sending',
+        mailAutoReply: { enabled: true, mode: 'auto', businessHoursOnly: false },
+      }),
     });
     await processNewInboundMessages('t1', ['m1']);
+    expect(queueAutomaticClientEmailMock).toHaveBeenCalled();
     expect(sendMailboxMessageMock).not.toHaveBeenCalled();
-    expect(prismaMock.mailAiReplyDraft.create.mock.calls[0][0].data.status).toBe('pending');
   });
 });
 

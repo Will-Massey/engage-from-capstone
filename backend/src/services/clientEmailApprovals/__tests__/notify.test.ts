@@ -29,7 +29,7 @@ describe('staff notices for waiting client emails', () => {
     prismaMock.tenant.findUnique.mockResolvedValue({
       id: 't1',
       name: 'Demo Practice',
-      settings: '{}',
+      settings: JSON.stringify({ clientEmailMode: 'approve_before_sending' }),
     });
     prismaMock.tenant.update.mockResolvedValue({});
     prismaMock.clientEmailApproval.findMany.mockResolvedValue([

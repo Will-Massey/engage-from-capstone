@@ -216,6 +216,9 @@ const Settings = () => {
     expiryDays: 14,
     reminderHours: 24,
   });
+  const [clientEmailMode, setClientEmailMode] = useState<
+    'fully_automated' | 'approve_before_sending'
+  >('fully_automated');
 
   // Password form state
   const [passwordForm, setPasswordForm] = useState({
@@ -705,6 +708,11 @@ const Settings = () => {
             reminderHours: typeof q.reminderHours === 'number' ? q.reminderHours : 24,
           });
         }
+        setClientEmailMode(
+          data.clientEmailMode === 'approve_before_sending'
+            ? 'approve_before_sending'
+            : 'fully_automated'
+        );
         if (data.vat) {
           setVatForm((prev) => ({
             ...prev,
@@ -2281,6 +2289,67 @@ const Settings = () => {
                       {isSaving === 'communications' ? 'Saving...' : 'Save chase settings'}
                     </button>
                   </div>
+                </div>
+              </div>
+
+              <div className="glass-tile overflow-hidden">
+                <div className="px-8 py-5 border-b border-slate-200 dark:border-slate-700 bg-white/40 dark:bg-slate-800/30">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    Automatic client emails
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-300">
+                    Existing practices keep sending automatically. A firm owner or admin can switch
+                    to approval before sending.
+                  </p>
+                </div>
+                <div className="p-6 space-y-3">
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="settingsClientEmailMode"
+                      checked={clientEmailMode === 'fully_automated'}
+                      onChange={() => setClientEmailMode('fully_automated')}
+                      className="mt-1"
+                    />
+                    <span className="text-sm text-slate-700 dark:text-slate-100">
+                      Send automatically
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="settingsClientEmailMode"
+                      checked={clientEmailMode === 'approve_before_sending'}
+                      onChange={() => setClientEmailMode('approve_before_sending')}
+                      className="mt-1"
+                    />
+                    <span className="text-sm text-slate-700 dark:text-slate-100">
+                      Approve before sending
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={isSaving === 'client-email-mode'}
+                    onClick={() => {
+                      void (async () => {
+                        setIsSaving('client-email-mode');
+                        try {
+                          const response = (await apiClient.updateTenantSettings({
+                            clientEmailMode,
+                          })) as any;
+                          if (response.success) toast.success('Client email setting saved');
+                          else toast.error(response.error?.message || 'Could not save settings');
+                        } catch (error: any) {
+                          toast.error(error.message || 'Could not save settings');
+                        } finally {
+                          setIsSaving(null);
+                        }
+                      })();
+                    }}
+                  >
+                    {isSaving === 'client-email-mode' ? 'Saving...' : 'Save client email setting'}
+                  </button>
                 </div>
               </div>
 

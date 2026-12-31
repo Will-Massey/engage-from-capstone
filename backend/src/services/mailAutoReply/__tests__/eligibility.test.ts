@@ -19,13 +19,13 @@ describe('parseMailAutoReplySettings', () => {
     expect(parseMailAutoReplySettings(null).enabled).toBe(false);
   });
 
-  it('locks a stored auto-mode tenant to draft so replies cannot send unattended', () => {
+  it('reads an enabled auto-mode tenant', () => {
     const json = JSON.stringify({
       mailAutoReply: { enabled: true, mode: 'auto', businessHoursOnly: false },
     });
     expect(parseMailAutoReplySettings(json)).toEqual({
       enabled: true,
-      mode: 'draft',
+      mode: 'auto',
       businessHoursOnly: false,
     });
   });
