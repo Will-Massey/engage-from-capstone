@@ -82,7 +82,7 @@ export const SUBSCRIPTION_TIERS = {
   },
   STARTER_ANNUAL: {
     name: 'Solo',
-    description: 'Perfect for small practices — billed annually (−15%)',
+    description: 'Perfect for small practices, billed annually (-15%)',
     price: monthlyToAnnualEquivalent(29), // £24.65/mo equivalent
     annualTotal: annualTotal(monthlyToAnnualEquivalent(29)), // £295.80/year
     billingInterval: 'annual' as const,
@@ -99,7 +99,7 @@ export const SUBSCRIPTION_TIERS = {
   },
   PROFESSIONAL_ANNUAL: {
     name: 'Practice',
-    description: 'For growing practices — billed annually (−15%)',
+    description: 'For growing practices, billed annually (-15%)',
     price: monthlyToAnnualEquivalent(59), // £50.15/mo equivalent
     annualTotal: annualTotal(monthlyToAnnualEquivalent(59)), // £601.80/year
     billingInterval: 'annual' as const,
@@ -116,7 +116,7 @@ export const SUBSCRIPTION_TIERS = {
   },
   ENTERPRISE_ANNUAL: {
     name: 'Enterprise',
-    description: 'For large firms — billed annually (−15%)',
+    description: 'For large firms, billed annually (-15%)',
     price: monthlyToAnnualEquivalent(249), // £211.65/mo equivalent
     annualTotal: annualTotal(monthlyToAnnualEquivalent(249)), // £2,539.80/year
     billingInterval: 'annual' as const,

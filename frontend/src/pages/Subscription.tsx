@@ -3,6 +3,7 @@ import { apiClient } from '../utils/api';
 import toast from 'react-hot-toast';
 import { CheckIcon } from '@heroicons/react/24/outline';
 import { isNativeApp } from '../lib/native';
+import { publishedPlanName } from './publishedPlanName';
 
 const StripePaymentForm = lazy(() => import('../components/payments/StripePaymentForm'));
 
@@ -175,7 +176,9 @@ const Subscription = () => {
       {currentSubscription?.hasSubscription && (
         <div className="mb-8">
           <p className="text-sm text-emerald-700 font-medium">
-            Active plan: {activeTier} ({currentSubscription.status})
+            Active plan:{' '}
+            {publishedPlanName(activeTier, activeTier ? tiers[activeTier]?.name : null)} (
+            {currentSubscription.status})
           </p>
         </div>
       )}
