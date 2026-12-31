@@ -300,9 +300,7 @@ router.put(
         ? { ...(currentSettings.mailAutoReply || {}), ...data.mailAutoReply }
         : currentSettings.mailAutoReply,
       clientEmailMode:
-        data.clientEmailMode !== undefined
-          ? data.clientEmailMode
-          : currentSettings.clientEmailMode,
+        data.clientEmailMode !== undefined ? data.clientEmailMode : currentSettings.clientEmailMode,
       professionalBody: data.professionalBody || currentSettings.professionalBody,
       companyRegistration: data.companyRegistration || currentSettings.companyRegistration,
       phone: data.phone || currentSettings.phone,

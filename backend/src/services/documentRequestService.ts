@@ -306,7 +306,10 @@ export async function resendDocumentRequest(opts: {
       recipientEmail: request.client.contactEmail,
       recipientName: request.client.contactName || request.client.name,
       subject: `${tenant.name}: documents needed — ${request.title}`,
-      bodyText: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      bodyText: html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
       bodyHtml: html,
       messageType: 'DOCUMENT_REQUEST',
       relatedClientId: request.client.id,

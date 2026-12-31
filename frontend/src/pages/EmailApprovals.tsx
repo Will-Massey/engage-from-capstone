@@ -4,7 +4,6 @@ import { useAuthStore } from '../stores/authStore';
 import { canDecideClientEmails } from '../constants/roles';
 import toast from 'react-hot-toast';
 
-
 interface ApprovalItem {
   id: string;
   sourceJob: string;

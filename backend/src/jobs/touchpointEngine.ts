@@ -346,7 +346,9 @@ async function sendTouchpoint(
 
   const subject = override?.subject || prepared.subject;
   const textBody = override?.bodyText || prepared.textBody;
-  const htmlBody = override?.bodyText ? override.bodyText.replace(/\n/g, '<br>') : prepared.htmlBody;
+  const htmlBody = override?.bodyText
+    ? override.bodyText.replace(/\n/g, '<br>')
+    : prepared.htmlBody;
 
   const attachments = await buildTouchpointAttachments(tp.stage, client.id, tp.tenantId);
 

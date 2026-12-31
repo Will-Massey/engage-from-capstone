@@ -13,10 +13,11 @@ export function queuePageUrl(): string {
   return `${getFrontendUrl()}/email-approvals`;
 }
 
-export function buildStaffNoticeCopy(opts: {
-  pendingCount: number;
-  practiceName: string;
-}): { subject: string; text: string; html: string } {
+export function buildStaffNoticeCopy(opts: { pendingCount: number; practiceName: string }): {
+  subject: string;
+  text: string;
+  html: string;
+} {
   const noun = opts.pendingCount === 1 ? 'email' : 'emails';
   const verb = opts.pendingCount === 1 ? 'is' : 'are';
   const link = queuePageUrl();

@@ -364,7 +364,9 @@ const Onboarding = () => {
                   className="mt-1"
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-900">Fully automated</span>
+                  <span className="block text-sm font-semibold text-slate-900">
+                    Fully automated
+                  </span>
                   <span className="block text-xs text-slate-600">
                     Send automatic client emails as soon as they are due.
                   </span>

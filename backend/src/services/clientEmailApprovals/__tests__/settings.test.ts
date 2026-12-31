@@ -1,16 +1,12 @@
-import {
-  londonNoticeDay,
-  parseClientEmailMode,
-  requiresClientEmailApproval,
-} from '../settings.js';
+import { londonNoticeDay, parseClientEmailMode, requiresClientEmailApproval } from '../settings.js';
 
 describe('client email mode defaults', () => {
   it('treats a missing mode as fully automated, including existing firms such as Fortis', () => {
     expect(parseClientEmailMode('{}')).toBe('fully_automated');
     expect(parseClientEmailMode(null)).toBe('fully_automated');
-    expect(parseClientEmailMode(JSON.stringify({ mailAutoReply: { enabled: true, mode: 'auto' } }))).toBe(
-      'fully_automated'
-    );
+    expect(
+      parseClientEmailMode(JSON.stringify({ mailAutoReply: { enabled: true, mode: 'auto' } }))
+    ).toBe('fully_automated');
     expect(requiresClientEmailApproval('{}')).toBe(false);
   });
 

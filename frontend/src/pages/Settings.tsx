@@ -2004,80 +2004,84 @@ const Settings = () => {
                         : 'Loading the client email setting…'}
                     </p>
                   ) : (
-                  <>
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="settingsClientEmailMode"
-                      checked={clientEmailMode === 'fully_automated'}
-                      disabled={!canDecideClientEmails(user?.role)}
-                      onChange={() => setClientEmailMode('fully_automated')}
-                      className="mt-1"
-                    />
-                    <span>
-                      <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        Fully automated
-                      </span>
-                      <span className="block text-xs text-slate-500 dark:text-slate-300">
-                        Send automatic client emails as soon as they are due.
-                      </span>
-                    </span>
-                  </label>
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="settingsClientEmailMode"
-                      checked={clientEmailMode === 'approve_before_sending'}
-                      disabled={!canDecideClientEmails(user?.role)}
-                      onChange={() => setClientEmailMode('approve_before_sending')}
-                      className="mt-1"
-                    />
-                    <span>
-                      <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        Approve before sending
-                      </span>
-                      <span className="block text-xs text-slate-500 dark:text-slate-300">
-                        Hold automatic client emails until a firm owner or admin approves or rejects
-                        each one.
-                      </span>
-                    </span>
-                  </label>
-                  {canDecideClientEmails(user?.role) ? (
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      disabled={isSaving === 'client-email-mode' || clientEmailMode === null}
-                      onClick={() => {
-                        if (!clientEmailMode) return;
-                        void (async () => {
-                          setIsSaving('client-email-mode');
-                          try {
-                            const response = (await apiClient.updateTenantSettings({
-                              clientEmailMode,
-                            })) as { success?: boolean; error?: { message?: string } };
-                            if (response.success) {
-                              toast.success('Client email setting saved');
-                            } else {
-                              toast.error(response.error?.message || 'Could not save settings');
-                            }
-                          } catch (error: unknown) {
-                            const message =
-                              error instanceof Error ? error.message : 'Could not save settings';
-                            toast.error(message);
-                          } finally {
-                            setIsSaving(null);
-                          }
-                        })();
-                      }}
-                    >
-                      {isSaving === 'client-email-mode' ? 'Saving...' : 'Save client email setting'}
-                    </button>
-                  ) : (
-                    <p className="text-xs text-slate-500">
-                      Only a firm owner or admin can change this setting.
-                    </p>
-                  )}
-                  </>
+                    <>
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="settingsClientEmailMode"
+                          checked={clientEmailMode === 'fully_automated'}
+                          disabled={!canDecideClientEmails(user?.role)}
+                          onChange={() => setClientEmailMode('fully_automated')}
+                          className="mt-1"
+                        />
+                        <span>
+                          <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                            Fully automated
+                          </span>
+                          <span className="block text-xs text-slate-500 dark:text-slate-300">
+                            Send automatic client emails as soon as they are due.
+                          </span>
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="settingsClientEmailMode"
+                          checked={clientEmailMode === 'approve_before_sending'}
+                          disabled={!canDecideClientEmails(user?.role)}
+                          onChange={() => setClientEmailMode('approve_before_sending')}
+                          className="mt-1"
+                        />
+                        <span>
+                          <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                            Approve before sending
+                          </span>
+                          <span className="block text-xs text-slate-500 dark:text-slate-300">
+                            Hold automatic client emails until a firm owner or admin approves or
+                            rejects each one.
+                          </span>
+                        </span>
+                      </label>
+                      {canDecideClientEmails(user?.role) ? (
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          disabled={isSaving === 'client-email-mode' || clientEmailMode === null}
+                          onClick={() => {
+                            if (!clientEmailMode) return;
+                            void (async () => {
+                              setIsSaving('client-email-mode');
+                              try {
+                                const response = (await apiClient.updateTenantSettings({
+                                  clientEmailMode,
+                                })) as { success?: boolean; error?: { message?: string } };
+                                if (response.success) {
+                                  toast.success('Client email setting saved');
+                                } else {
+                                  toast.error(response.error?.message || 'Could not save settings');
+                                }
+                              } catch (error: unknown) {
+                                const message =
+                                  error instanceof Error
+                                    ? error.message
+                                    : 'Could not save settings';
+                                toast.error(message);
+                              } finally {
+                                setIsSaving(null);
+                              }
+                            })();
+                          }}
+                        >
+                          {isSaving === 'client-email-mode'
+                            ? 'Saving...'
+                            : 'Save client email setting'}
+                        </button>
+                      ) : (
+                        <p className="text-xs text-slate-500">
+                          Only a firm owner or admin can change this setting.
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

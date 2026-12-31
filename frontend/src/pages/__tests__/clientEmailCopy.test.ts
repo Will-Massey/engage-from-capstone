@@ -12,7 +12,10 @@ const files = [
 describe('client email approval copy', () => {
   it('uses the requested labels and avoids fail or leak in the new screens', () => {
     const approvals = readFileSync(resolve(__dirname, '../EmailApprovals.tsx'), 'utf8');
-    const flag = readFileSync(resolve(__dirname, '../../components/dashboard/PendingClientEmailsFlag.tsx'), 'utf8');
+    const flag = readFileSync(
+      resolve(__dirname, '../../components/dashboard/PendingClientEmailsFlag.tsx'),
+      'utf8'
+    );
     const onboarding = readFileSync(resolve(__dirname, '../auth/Onboarding.tsx'), 'utf8');
 
     expect(approvals).toContain('Email approvals');
@@ -25,7 +28,9 @@ describe('client email approval copy', () => {
       const text = readFileSync(resolve(__dirname, '../../..', file), 'utf8').toLowerCase();
       const uiBits = text
         .split('\n')
-        .filter((line) => line.includes('>') || line.includes('toast.') || line.includes('placeholder'))
+        .filter(
+          (line) => line.includes('>') || line.includes('toast.') || line.includes('placeholder')
+        )
         .join('\n');
       expect(uiBits).not.toMatch(/\bfail\b/);
       expect(uiBits).not.toMatch(/\bleak\b/);

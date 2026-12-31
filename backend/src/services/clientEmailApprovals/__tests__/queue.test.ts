@@ -42,10 +42,7 @@ jest.mock('../../../config/urls.js', () => ({
   getFrontendUrl: () => 'https://engage.example.test',
 }));
 
-import {
-  approveAndSendApproval,
-  sendOrHoldAutomatedClientEmail,
-} from '../queue.js';
+import { approveAndSendApproval, sendOrHoldAutomatedClientEmail } from '../queue.js';
 import { notifyStaffOfWaitingApprovals } from '../notify.js';
 
 const baseInput = {
@@ -136,9 +133,7 @@ describe('approveAndSendApproval', () => {
 
   it('sends once when two owners approve at the same time', async () => {
     approvalFindFirst.mockResolvedValue(pending);
-    approvalUpdateMany
-      .mockResolvedValueOnce({ count: 1 })
-      .mockResolvedValueOnce({ count: 0 });
+    approvalUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
     approvalUpdate.mockResolvedValue({ ...pending, status: 'SENT' });
 
     const first = approveAndSendApproval({ tenantId: 'fortis', id: 'a1', userId: 'u1' });
