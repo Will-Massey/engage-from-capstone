@@ -15,6 +15,7 @@ import { createRevisionDraft } from './grokRevision.js';
 import { revertSentProposal } from './grokRevert.js';
 import { sendConfirmedProposal } from './grokSend.js';
 import type { GrokActor } from './grokAudit.js';
+import { recordIdsFromToolResult, writePracticeAudit } from '../practiceAudit.js';
 
 export type GrokToolContext = GrokActor & {
   tenantName: string;
@@ -562,6 +563,23 @@ export async function callGrokTool(
       : {};
   try {
     const data = await tool.handler(args, ctx);
+    if (!tool.write && !tool.send) {
+      await writePracticeAudit({
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        action: 'CONNECTOR_READ',
+        tool: tool.name,
+        recordIds: recordIdsFromToolResult(data),
+      });
+    } else {
+      await writePracticeAudit({
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        action: tool.send ? 'SEND' : 'CONNECTOR_WRITE',
+        tool: tool.name,
+        recordIds: recordIdsFromToolResult(data),
+      });
+    }
     return { ok: true, data };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Tool failed';

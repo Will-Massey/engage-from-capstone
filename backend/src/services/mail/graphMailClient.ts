@@ -11,12 +11,11 @@ import { prisma } from '../../config/database.js';
 import logger from '../../config/logger.js';
 import { getApiUrl } from '../../config/urls.js';
 import { loadTenantEmailContext } from '../tenantEmailSettings.js';
+import { microsoftRefreshScope } from './oauthScopes.js';
 import type { DeltaPage, MailProviderClient, ProviderMessage, SendSpec } from './types.js';
 
 const GRAPH_TOKEN_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
 const GRAPH_BASE = 'https://graph.microsoft.com/v1.0';
-const GRAPH_SCOPE =
-  'https://graph.microsoft.com/Mail.ReadWrite https://graph.microsoft.com/Mail.Send offline_access';
 const SELECT_FIELDS = [
   'id',
   'conversationId',
@@ -53,6 +52,7 @@ interface GraphCreds {
   clientId: string;
   clientSecret: string;
   refreshToken: string;
+  scopes?: unknown;
 }
 
 async function getAccessToken(tenantId: string, creds: GraphCreds): Promise<string> {
@@ -70,7 +70,7 @@ async function getAccessToken(tenantId: string, creds: GraphCreds): Promise<stri
       client_secret: creds.clientSecret,
       refresh_token: creds.refreshToken,
       grant_type: 'refresh_token',
-      scope: GRAPH_SCOPE,
+      scope: microsoftRefreshScope(creds.scopes),
     }),
   });
 
@@ -236,78 +236,28 @@ async function fetchDeltaPage(
   return { messages, deltaLink: finalDeltaLink };
 }
 
-/**
- * F1 fast-follow: best-effort cleanup of a reply draft left behind when the
- * subsequent patch or send step fails. Never throws — its own failure must
- * not mask or replace the real error the caller is already propagating.
- */
-async function deleteOrphanedDraft(
-  draftId: string,
-  headers: Record<string, string>
-): Promise<void> {
-  try {
-    const res = await fetch(`${GRAPH_BASE}/me/messages/${draftId}`, {
-      method: 'DELETE',
-      headers,
-    });
-    if (!res.ok) {
-      logger.warn(`Graph orphaned reply draft cleanup failed: ${res.status} ${res.statusText}`);
-    }
-  } catch (e: any) {
-    logger.warn(`Graph orphaned reply draft cleanup threw: ${e?.message}`);
-  }
-}
-
 async function sendViaGraph(spec: SendSpec, token: string): Promise<{ externalId: string | null }> {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   if (spec.replyToExternalId) {
-    // F1: POST .../reply only accepts a `comment`, so it always addresses the
-    // reply to the original sender and silently ignores any edited To/CC.
-    // Use the draft flow instead so the typed recipients are honoured:
-    // createReply -> patch the draft's recipients/body -> send the draft.
-    const createRes = await fetch(
-      `${GRAPH_BASE}/me/messages/${spec.replyToExternalId}/createReply`,
-      { method: 'POST', headers, body: JSON.stringify({}) }
-    );
-    if (!createRes.ok) {
-      throw new Error(`Graph createReply failed: ${createRes.status} ${createRes.statusText}`);
-    }
-    const draft = (await createRes.json()) as { id: string };
-
-    // From here on the draft exists in the user's real Outlook Drafts
-    // folder — if patch or send fails, best-effort delete it before
-    // propagating the original error, so a transient failure (+ retry)
-    // doesn't litter their mailbox with orphaned drafts.
-    try {
-      const patchRes = await fetch(`${GRAPH_BASE}/me/messages/${draft.id}`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({
+    // Mail.Send is enough for POST .../reply, including edited To/CC on the
+    // message object. createReply needs Mail.ReadWrite, which new grants no
+    // longer request.
+    const replyRes = await fetch(`${GRAPH_BASE}/me/messages/${spec.replyToExternalId}/reply`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        comment: spec.bodyText,
+        message: {
           toRecipients: spec.to.map((address) => ({ emailAddress: { address } })),
           ccRecipients: (spec.cc || []).map((address) => ({ emailAddress: { address } })),
-          body: { contentType: 'Text', content: spec.bodyText },
-        }),
-      });
-      if (!patchRes.ok) {
-        throw new Error(`Graph reply patch failed: ${patchRes.status} ${patchRes.statusText}`);
-      }
-
-      const sendRes = await fetch(`${GRAPH_BASE}/me/messages/${draft.id}/send`, {
-        method: 'POST',
-        headers,
-      });
-      if (!sendRes.ok) {
-        throw new Error(`Graph reply send failed: ${sendRes.status} ${sendRes.statusText}`);
-      }
-    } catch (e) {
-      await deleteOrphanedDraft(draft.id, headers);
-      throw e;
+        },
+      }),
+    });
+    if (!replyRes.ok) {
+      throw new Error(`Graph reply failed: ${replyRes.status} ${replyRes.statusText}`);
     }
-
-    // The draft id is the real message id — improves send-echo reconciliation
-    // in mailboxService (findLocalSendMatch no longer needs to fire).
-    return { externalId: draft.id };
+    return { externalId: null };
   }
 
   const res = await fetch(`${GRAPH_BASE}/me/sendMail`, {
@@ -386,6 +336,7 @@ export async function createGraphMailClient(tenantId: string): Promise<MailProvi
     clientId: outlook.clientId,
     clientSecret: outlook.clientSecret,
     refreshToken: outlook.refreshToken,
+    scopes: outlook.scopes,
   };
 
   const token = () => getAccessToken(tenantId, creds);
@@ -492,6 +443,7 @@ export async function ensureGraphSubscription(
       clientId: outlook.clientId,
       clientSecret: outlook.clientSecret,
       refreshToken: outlook.refreshToken,
+      scopes: outlook.scopes,
     };
     const token = await getAccessToken(tenantId, creds);
     const notificationUrl = `${getApiUrl()}/api/webhooks/graph-mail`;

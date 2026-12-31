@@ -22,6 +22,8 @@ interface OAuthStatus {
   isConnected: boolean;
   user?: string;
   provider: string;
+  needsPermissionUpdate?: boolean;
+  permissionNotice?: string | null;
 }
 
 const providerConfig = {
@@ -166,6 +168,22 @@ const OAuthConnect = ({ provider, onConnected }: OAuthConnectProps) => {
                 <span className="text-green-700">Connected</span>
                 {status.user && <span className="ml-2 text-gray-500">({status.user})</span>}
               </div>
+              {status.needsPermissionUpdate && (
+                <p
+                  className="mt-2 text-sm text-amber-800"
+                  data-testid="mailbox-reconnect-permissions"
+                >
+                  {status.permissionNotice || 'Reconnect to update permissions'}
+                </p>
+              )}
+              {canManage && status.needsPermissionUpdate && (
+                <button
+                  onClick={initiateOAuth}
+                  className="mt-3 mr-3 text-sm text-primary-700 hover:text-primary-900 underline"
+                >
+                  Reconnect to update permissions
+                </button>
+              )}
               {canManage && (
                 <button
                   onClick={disconnect}

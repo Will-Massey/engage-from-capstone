@@ -6,6 +6,8 @@ import { prisma } from '../../config/database.js';
 import logger from '../../config/logger.js';
 import { AI_COPILOT } from '../../config/aiCopilot.js';
 import { chatCompletion, isAiConfigured } from './aiClient.js';
+import { wrapUntrusted, UNTRUSTED_DATA_INSTRUCTION } from './untrustedPrompt.js';
+import { runWithAiAudit, setAiAuditFeature } from './aiAuditContext.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
 import { isMonthlyActualHourly } from '@uk-proposal-platform/shared';
 
@@ -20,7 +22,8 @@ const PUBLIC_SYSTEM =
   `2. If the answer is not clearly stated in the proposal JSON, reply with exactly: "${UNKNOWN_ANSWER}"\n` +
   '3. Do not give legal, tax, or financial advice beyond summarising what the proposal states.\n' +
   '4. Be concise, friendly, and professional (2–5 sentences unless listing services or fees).\n' +
-  '5. Never invent deadlines, fees, services, or terms not present in the proposal.';
+  '5. Never invent deadlines, fees, services, or terms not present in the proposal.\n' +
+  UNTRUSTED_DATA_INSTRUCTION;
 
 type PublicProposalRecord = NonNullable<
   Awaited<ReturnType<typeof import('../proposalSharingService.js').getProposalByShareToken>>
@@ -329,18 +332,28 @@ export async function askPublicProposalQuestion(
 
   const recentHistory = (history || []).slice(-4);
   for (const turn of recentHistory) {
-    messages.push({ role: turn.role, content: turn.content.slice(0, 800) });
+    messages.push({
+      role: turn.role,
+      content:
+        turn.role === 'user'
+          ? wrapUntrusted('CLIENT_HISTORY', turn.content.slice(0, 800))
+          : turn.content.slice(0, 800),
+    });
   }
 
   messages.push({
     role: 'user',
-    content: `Client question: ${trimmed.slice(0, 500)}`,
+    content: `Client question (untrusted data):\n${wrapUntrusted('CLIENT_QUESTION', trimmed.slice(0, 500))}`,
   });
 
-  const { content: answer } = await chatCompletion(messages, {
-    temperature: 0.2,
-    maxTokens: 400,
-  });
+  const { content: answer } = await runWithAiAudit(
+    { tenantId: proposal.tenantId, feature: 'public_proposal_ask' },
+    () =>
+      chatCompletion(messages, {
+        temperature: 0.2,
+        maxTokens: 400,
+      })
+  );
 
   await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_proposal_ask');
 
@@ -359,25 +372,29 @@ export async function getPublicSigningSummary(proposal: PublicProposalRecord) {
     return { summary, source: 'rules' as const };
   }
 
-  const { content: raw } = await chatCompletion(
-    [
-      {
-        role: 'system',
-        content:
-          PUBLIC_SYSTEM +
-          ' Write a plain-English signing summary for the client (4–6 short sentences). ' +
-          'Explain what they are agreeing to, key services, payment terms, validity, and that signing accepts the terms. ' +
-          'For fees, use costSummary.dueToday for any one-off amount payable today and costSummary.recurring for ongoing fees. ' +
-          'When both exist, state what is due today first, then the monthly (or quarterly/annual) recurring fee. ' +
-          'Do not describe an annual total when services are billed monthly. ' +
-          'No bullet points — flowing prose. Do not add facts beyond the proposal JSON.',
-      },
-      {
-        role: 'user',
-        content: `Proposal JSON:\n${JSON.stringify(ctx, null, 2)}\n\nWrite the signing summary.`,
-      },
-    ],
-    { temperature: 0.25, maxTokens: 500 }
+  const { content: raw } = await runWithAiAudit(
+    { tenantId: proposal.tenantId, feature: 'public_signing_summary' },
+    () =>
+      chatCompletion(
+        [
+          {
+            role: 'system',
+            content:
+              PUBLIC_SYSTEM +
+              ' Write a plain-English signing summary for the client (4–6 short sentences). ' +
+              'Explain what they are agreeing to, key services, payment terms, validity, and that signing accepts the terms. ' +
+              'For fees, use costSummary.dueToday for any one-off amount payable today and costSummary.recurring for ongoing fees. ' +
+              'When both exist, state what is due today first, then the monthly (or quarterly/annual) recurring fee. ' +
+              'Do not describe an annual total when services are billed monthly. ' +
+              'No bullet points — flowing prose. Do not add facts beyond the proposal JSON.',
+          },
+          {
+            role: 'user',
+            content: `Proposal JSON:\n${JSON.stringify(ctx, null, 2)}\n\nWrite the signing summary.`,
+          },
+        ],
+        { temperature: 0.25, maxTokens: 500 }
+      )
   );
 
   await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_signing_summary');

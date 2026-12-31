@@ -390,6 +390,7 @@ model Tenant {
   grokDraftConfirmations GrokDraftConfirmation[]
   xaiUsages             XaiUsage[]
   voicePendingChanges   VoicePendingChange[]
+  practiceAuditEvents   PracticeAuditEvent[]
 
   @@index([subdomain])
   @@index([isActive])
@@ -450,6 +451,7 @@ model User {
   grokDraftConfirmations     GrokDraftConfirmation[]
   xaiUsages                  XaiUsage[]
   voicePendingChanges        VoicePendingChange[]
+  practiceAuditEvents        PracticeAuditEvent[]
 
   @@unique([email, tenantId])
   @@index([tenantId])
@@ -873,6 +875,31 @@ model GrokConnectorAudit {
   @@index([proposalId])
   @@index([tenantId, createdAt])
   @@map("grok_connector_audits")
+}
+
+/// One queryable row for a connector read, AI provider call, approval or send.
+/// Identifiers, counts and timestamps only. No prompt text, email bodies or secrets.
+model PracticeAuditEvent {
+  id               String   @id @default(uuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action           String
+  tool             String?
+  recordIds        String   @default("[]") @map("record_ids")
+  feature          String?
+  provider         String?
+  model            String?
+  promptTokens     Int?     @map("prompt_tokens")
+  completionTokens Int?     @map("completion_tokens")
+  totalTokens      Int?     @map("total_tokens")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, action, createdAt])
+  @@index([userId, createdAt])
+  @@map("practice_audit_events")
 }
 
 /// Staff confirmation of one draft's commercial content, so the Grok connector

@@ -11,6 +11,8 @@ import { chatCompletion, isAiConfigured, parseJsonResponse } from './aiClient.js
 import { logAiUsage } from './proposalAiService.js';
 import { getFrontendUrl } from '../../config/urls.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
+import { wrapUntrusted } from './untrustedPrompt.js';
+import { runWithAiAudit } from './aiAuditContext.js';
 
 function billingPeriodPhrase(frequency: string | null | undefined): string {
   const raw = String(frequency || 'MONTHLY');
@@ -132,16 +134,17 @@ export async function generateFollowUpEmail(
       ).join(' ')
     : 'Partner';
 
-  const { content: raw } = await chatCompletion(
-    [
-      { role: 'system', content: UK_SYSTEM },
-      {
-        role: 'user',
-        content: `Draft a follow-up email for an unsigned UK accountancy proposal.
+  const { content: raw } = await runWithAiAudit({ tenantId, feature: 'lifecycle_follow_up' }, () =>
+    chatCompletion(
+      [
+        { role: 'system', content: UK_SYSTEM },
+        {
+          role: 'user',
+          content: `Draft a follow-up email for an unsigned UK accountancy proposal.
 Tone: ${tone}
 Practice: ${proposal.tenant.name}
 Sender: ${senderName} (${proposal.createdBy?.role || 'Partner'})
-Client: ${proposal.client.name} (${proposal.client.contactName || proposal.client.name})
+Client: ${wrapUntrusted('CLIENT', `${proposal.client.name} (${proposal.client.contactName || proposal.client.name})`)}
 Proposal: ${proposal.title} (${proposal.reference})
 Total: ${formatGbp(penceToPounds(proposal.totalPence))}
 Status: ${proposal.status}
@@ -156,9 +159,10 @@ Proposal link: ${viewLink}
 Reference view history naturally if the client has opened the proposal (e.g. "I noticed you reviewed…"). Do not invent views.
 Return JSON only: { "subject": "...", "body": "plain text email body with paragraphs separated by blank lines" }
 Sign off as ${senderName} from ${proposal.tenant.name}. UK English.`,
-      },
-    ],
-    { jsonMode: true, temperature: 0.5, maxTokens: 900 }
+        },
+      ],
+      { jsonMode: true, temperature: 0.5, maxTokens: 900 }
+    )
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -198,12 +202,15 @@ export async function generateAcceptanceClientEmail(
     )
     .join('\n');
 
-  const { content: raw } = await chatCompletion(
-    [
-      { role: 'system', content: UK_SYSTEM },
-      {
-        role: 'user',
-        content: `Write a detailed thank-you email to a UK accountancy client who has just accepted a proposal.
+  const { content: raw } = await runWithAiAudit(
+    { tenantId, feature: 'lifecycle_acceptance_client' },
+    () =>
+      chatCompletion(
+        [
+          { role: 'system', content: UK_SYSTEM },
+          {
+            role: 'user',
+            content: `Write a detailed thank-you email to a UK accountancy client who has just accepted a proposal.
 Practice: ${proposal.tenant.name}
 Sender: ${senderName}
 Client: ${proposal.client.name}
@@ -221,9 +228,10 @@ Include:
 
 Return JSON only: { "subject": "...", "body": "plain text, 4-6 short paragraphs" }
 UK English. Do not mention third-party AI.`,
-      },
-    ],
-    { jsonMode: true, temperature: 0.55, maxTokens: 1100 }
+          },
+        ],
+        { jsonMode: true, temperature: 0.55, maxTokens: 1100 }
+      )
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -267,12 +275,15 @@ export async function generateRenewalEmail(
     )
   );
 
-  const { content: raw } = await chatCompletion(
-    [
-      { role: 'system', content: UK_SYSTEM },
-      {
-        role: 'user',
-        content: `Draft an annual renewal email for a UK accountancy client.
+  const { content: raw } = await runWithAiAudit(
+    { tenantId, feature: 'lifecycle_renewal_email' },
+    () =>
+      chatCompletion(
+        [
+          { role: 'system', content: UK_SYSTEM },
+          {
+            role: 'user',
+            content: `Draft an annual renewal email for a UK accountancy client.
 Practice: ${original.tenant.name}
 Client: ${original.client.name}
 Prior proposal: ${original.title} (${original.reference}), accepted ${original.acceptedAt?.toISOString().slice(0, 10)}
@@ -284,9 +295,10 @@ ${renewedFees}
 
 Return JSON only: { "subject": "...", "body": "plain text, 3-5 paragraphs" }
 Warm professional UK tone. Mention that a formal renewal proposal will follow or is attached. UK English.`,
-      },
-    ],
-    { jsonMode: true, temperature: 0.55, maxTokens: 1000 }
+          },
+        ],
+        { jsonMode: true, temperature: 0.55, maxTokens: 1000 }
+      )
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -329,12 +341,13 @@ export async function generateTouchpointEmail(
   const accepted = client.proposals[0];
   const ctx = context || {};
 
-  const { content: raw } = await chatCompletion(
-    [
-      { role: 'system', content: UK_SYSTEM },
-      {
-        role: 'user',
-        content: `Write a client onboarding/lifecycle email for a UK accountancy practice.
+  const { content: raw } = await runWithAiAudit({ tenantId, feature: 'lifecycle_touchpoint' }, () =>
+    chatCompletion(
+      [
+        { role: 'system', content: UK_SYSTEM },
+        {
+          role: 'user',
+          content: `Write a client onboarding/lifecycle email for a UK accountancy practice.
 Lifecycle stage: ${touchpointType}
 Practice: ${client.tenant.name}
 Client: ${client.name}
@@ -350,9 +363,10 @@ Extra notes: ${ctx.notes || ''}
 Return JSON only: { "subject": "...", "body": "HTML email body using simple <p> and <br/> tags, no full document wrapper" }
 Match the tone for stage ${touchpointType} (warm for welcome, clear for AML, professional for engagement letter).
 Include merge placeholders only if links were provided above. UK English.`,
-      },
-    ],
-    { jsonMode: true, temperature: 0.5, maxTokens: 900 }
+        },
+      ],
+      { jsonMode: true, temperature: 0.5, maxTokens: 900 }
+    )
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
@@ -450,12 +464,15 @@ export async function generateAcceptanceAdminNotification(
       ? `Hours from first view to signature: ${context.hoursFromFirstViewToSign}`
       : 'First view timing: n/a';
 
-  const { content: raw } = await chatCompletion(
-    [
-      { role: 'system', content: UK_SYSTEM },
-      {
-        role: 'user',
-        content: `Write a short, warm internal email body for UK accountancy practice admins — NOT to the client.
+  const { content: raw } = await runWithAiAudit(
+    { tenantId, feature: 'acceptance_admin_notify' },
+    () =>
+      chatCompletion(
+        [
+          { role: 'system', content: UK_SYSTEM },
+          {
+            role: 'user',
+            content: `Write a short, warm internal email body for UK accountancy practice admins — NOT to the client.
 Practice: ${context.practiceName}
 Client: ${context.clientName} (${context.clientCompanyType})
 Proposal: ${context.proposalTitle} (${context.proposalReference})
@@ -479,9 +496,10 @@ Requirements:
 - Plain text only
 
 Return JSON only: { "subject": "short celebratory subject with client name", "body": "plain text body without greeting — greeting added separately" }`,
-      },
-    ],
-    { jsonMode: true, temperature: 0.6, maxTokens: 700 }
+          },
+        ],
+        { jsonMode: true, temperature: 0.6, maxTokens: 700 }
+      )
   );
 
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);

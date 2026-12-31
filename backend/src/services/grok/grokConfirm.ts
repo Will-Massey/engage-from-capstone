@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { prisma } from '../../config/database.js';
 import { ApiError } from '../../middleware/errorHandler.js';
+import { writePracticeAudit } from '../practiceAudit.js';
 
 export const DRAFT_NOT_CONFIRMED =
   'This draft has not been confirmed by the practice. Confirm it in Engage, then send it on its own. Sending cannot run in the same step as creating or editing.';
@@ -158,6 +159,13 @@ export async function confirmDraftForAssistant(input: {
       entityId: proposal.id,
       description: `Confirmed draft "${proposal.title}" (${proposal.reference}) for the assistant to send`,
     },
+  });
+  await writePracticeAudit({
+    tenantId: input.tenantId,
+    userId: input.userId,
+    action: 'APPROVAL',
+    tool: 'grok_draft_confirm',
+    recordIds: [proposal.id],
   });
   return {
     proposal_id: proposal.id,

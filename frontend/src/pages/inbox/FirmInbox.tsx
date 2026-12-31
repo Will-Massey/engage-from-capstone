@@ -81,6 +81,8 @@ interface MailboxMessage {
 interface MailboxConnection {
   provider: string | null;
   user: string | null;
+  needsPermissionUpdate?: boolean;
+  permissionNotice?: string | null;
   health: { lastSyncAt: string | null; lastSyncOk: boolean | null; lastSyncError: string | null };
 }
 
@@ -670,6 +672,11 @@ export default function FirmInbox() {
                 {connection.provider} · {connection.user || 'connected'}
               </StatusChip>
               <span>{healthInfo.message}</span>
+              {connection.needsPermissionUpdate && (
+                <span data-testid="mailbox-reconnect-permissions">
+                  {connection.permissionNotice || 'Reconnect to update permissions'}
+                </span>
+              )}
             </>
           )}
           {syncMsg && <span className="text-xs opacity-80 ml-auto">{syncMsg}</span>}
