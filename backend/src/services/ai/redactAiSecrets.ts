@@ -68,7 +68,11 @@ export function promptContainsSecretToken(text: string): boolean {
   return SECRET_TOKEN_PATTERNS.some((pattern) => pattern.test(text));
 }
 
-export function restorePlaceholder(text: string, placeholder: string, realValue?: string | null): string {
+export function restorePlaceholder(
+  text: string,
+  placeholder: string,
+  realValue?: string | null
+): string {
   if (!realValue) return text;
   return text.split(placeholder).join(realValue);
 }

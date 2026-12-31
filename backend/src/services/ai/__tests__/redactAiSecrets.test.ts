@@ -1,6 +1,4 @@
-import {
-  buildFollowUpPrompt,
-} from '../lifecycleAiEmailService.js';
+import { buildFollowUpPrompt } from '../lifecycleAiEmailService.js';
 import {
   promptContainsSecretToken,
   PROPOSAL_LINK_PLACEHOLDER,
