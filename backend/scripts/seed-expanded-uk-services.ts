@@ -417,11 +417,24 @@ const EXPANDED_SERVICES: SeedSvc[] = [
 ];
 
 async function main() {
-  const tenants = await prisma.tenant.findMany({ select: { id: true, name: true } });
+  const tenants = await prisma.tenant.findMany({
+    select: { id: true, name: true, settings: true },
+  });
   let created = 0;
   let updated = 0;
 
   for (const tenant of tenants) {
+    let sector = 'accountancy';
+    try {
+      const parsed = JSON.parse(tenant.settings || '{}') as { sector?: string };
+      if (parsed.sector === 'agency') sector = 'agency';
+    } catch {
+      sector = 'accountancy';
+    }
+    if (sector === 'agency') {
+      console.log(`Skipping expanded accountancy catalogue for agency firm ${tenant.name}`);
+      continue;
+    }
     for (const svc of EXPANDED_SERVICES) {
       const existing = await prisma.serviceTemplate.findFirst({
         where: { tenantId: tenant.id, name: svc.name },

@@ -16,7 +16,11 @@ import {
   getProposalSettings,
   parseProposalDateInput,
 } from '../utils/tenantProposalSettings.js';
-import { proposalDateToDate, resolveProposalDates } from '@uk-proposal-platform/shared';
+import {
+  getTenantSector,
+  proposalDateToDate,
+  resolveProposalDates,
+} from '@uk-proposal-platform/shared';
 import { resolveProposalTerms } from './proposalTermsService.js';
 
 const LOE_FEES_SUMMARY =
@@ -107,7 +111,8 @@ export async function createLoeOnlyProposal(input: CreateLoeOnlyProposalInput) {
     tags: t.tags || undefined,
   }));
 
-  const clauses = selectClausesForServices(serviceRows, { professionalBody });
+  const sector = getTenantSector(tenant?.settings);
+  const clauses = selectClausesForServices(serviceRows, { professionalBody, sector });
 
   const resolvedDates = resolveProposalDates({
     quoteDate: input.quoteDate,
@@ -135,7 +140,8 @@ export async function createLoeOnlyProposal(input: CreateLoeOnlyProposalInput) {
     client.name,
     clauses,
     LOE_FEES_SUMMARY,
-    `${periodStart} to ${periodEnd}`
+    `${periodStart} to ${periodEnd}`,
+    { sector }
   );
 
   const terms = await resolveProposalTerms(input.tenantId, serviceRows);

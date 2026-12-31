@@ -3,6 +3,8 @@
  * Run: npx tsx src/scripts/seed-proposal-templates.ts
  */
 import { PrismaClient } from '@prisma/client';
+import { getTenantSector } from '@uk-proposal-platform/shared';
+import { getAgencyProposalTemplatePackages } from '../data/ukAgencyProposalTemplatePackages.js';
 
 const prisma = new PrismaClient();
 
@@ -57,14 +59,32 @@ const TEMPLATES = [
 ];
 
 async function main() {
-  const tenants = await prisma.tenant.findMany({ select: { id: true, name: true } });
+  const tenants = await prisma.tenant.findMany({
+    select: { id: true, name: true, settings: true },
+  });
   if (!tenants.length) {
-    console.log('No tenants found — skipping proposal template seed');
+    console.log('No tenants found, skipping proposal template seed');
     return;
   }
 
   for (const tenant of tenants) {
-    for (const tpl of TEMPLATES) {
+    const sector = getTenantSector(tenant.settings);
+    const templates =
+      sector === 'agency'
+        ? getAgencyProposalTemplatePackages().map((pkg) => ({
+            name: pkg.name,
+            description: pkg.description,
+            targetEntityType: pkg.targetEntityType,
+            targetIndustry: pkg.targetIndustry,
+            title: pkg.title,
+            coverLetter: pkg.coverLetterSnippet || '',
+            serviceConfig: JSON.stringify(pkg.serviceNames.map((name) => ({ name, quantity: 1 }))),
+            defaultPricing: JSON.stringify({ paymentTerms: '14 days' }),
+            isDefault: true,
+          }))
+        : TEMPLATES;
+
+    for (const tpl of templates) {
       const existing = await prisma.proposalTemplate.findFirst({
         where: { tenantId: tenant.id, name: tpl.name },
       });

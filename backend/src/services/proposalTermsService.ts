@@ -5,6 +5,8 @@ import { prisma } from '../config/database.js';
 import { selectClausesForServices } from '../data/engagementClauseLibrary.js';
 import { regulatoryBodyLabel } from '../utils/professionalBodyClauses.js';
 import { generateProposalTerms } from '../templates/ukEngagementLetter.js';
+import { generateAgencyProposalTerms } from '../templates/agencyProposalTerms.js';
+import { getTenantSector, type TenantSector } from '@uk-proposal-platform/shared';
 import {
   formatPaymentTerms,
   getProposalSettings,
@@ -68,13 +70,19 @@ export function buildProposalTermsText(
   proposalSettings: ProposalSettings,
   governingLaw: string,
   services: TermsServiceInput[],
-  options?: { includeServiceAppendix?: boolean; professionalBody?: string | null }
+  options?: {
+    includeServiceAppendix?: boolean;
+    professionalBody?: string | null;
+    sector?: TenantSector;
+  }
 ): string {
   const paymentLabel = formatPaymentTerms(proposalSettings.defaultPaymentTermsDays);
   const cancellationLabel = cancellationNoticeLabel(proposalSettings.cancellationNoticeDays);
+  const sector = options?.sector ?? 'accountancy';
+  const template = sector === 'agency' ? generateAgencyProposalTerms() : generateProposalTerms();
 
   const base = stripMarkdownHeadings(
-    applyTermsPlaceholders(generateProposalTerms(), {
+    applyTermsPlaceholders(template, {
       practiceName,
       paymentTermsLabel: paymentLabel,
       governingLaw,
@@ -88,7 +96,7 @@ export function buildProposalTermsText(
 
   const clauses = selectClausesForServices(
     services.map((s) => ({ name: s.name, tags: s.tags || undefined })),
-    { professionalBody: options?.professionalBody }
+    { professionalBody: options?.professionalBody, sector }
   );
   const serviceSpecific = clauses.filter((c) => !c.tags.includes('_always'));
   if (!serviceSpecific.length) return base;
@@ -133,6 +141,7 @@ export async function resolveProposalTerms(
     typeof settings.professionalBody === 'string' ? settings.professionalBody : undefined
   );
   const termsConfig = getTenantTermsConfig(tenant?.settings);
+  const sector = getTenantSector(tenant?.settings);
 
   if (termsConfig.termsSource === 'custom' && termsConfig.customTerms) {
     return buildCustomProposalTerms(
@@ -145,12 +154,23 @@ export async function resolveProposalTerms(
 
   return buildProposalTermsText(practiceName, proposalSettings, governingLaw, services, {
     professionalBody,
+    sector,
   });
 }
 
 /** Default Engage template for settings editor (placeholders preserved for editing). */
 export function getEngageDefaultTermsTemplate(): string {
   return generateProposalTerms();
+}
+
+export async function getEngageDefaultTermsTemplateForTenant(tenantId: string): Promise<string> {
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: { settings: true },
+  });
+  return getTenantSector(tenant?.settings) === 'agency'
+    ? generateAgencyProposalTerms()
+    : generateProposalTerms();
 }
 
 export async function previewEngageDefaultTermsForTenant(tenantId: string): Promise<string> {
@@ -167,6 +187,6 @@ export async function previewEngageDefaultTermsForTenant(tenantId: string): Prom
     proposalSettings,
     governingLaw,
     [],
-    { includeServiceAppendix: false }
+    { includeServiceAppendix: false, sector: getTenantSector(tenant?.settings) }
   );
 }

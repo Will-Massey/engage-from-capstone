@@ -32,6 +32,8 @@ import toast from 'react-hot-toast';
 import { copyTextToClipboard } from '../../../utils/clipboard';
 import { useAuthStore, type Tenant } from '../../../stores/authStore';
 import { generateTermsAndConditions } from '../../../data/defaultTerms';
+import { generateAgencyTermsAndConditions } from '../../../data/agencyDefaultTerms';
+import { getTenantSector } from '@shared/tenantSector';
 import { generateDefaultCoverLetter } from '../../../data/defaultCoverLetter';
 import SkeletonProposalDetail from '../../../components/skeleton/SkeletonProposalDetail';
 import { type DeclineReason } from '../../../constants/declineReasons';
@@ -359,7 +361,13 @@ export function ProposalDetailProvider({ children }: ProposalDetailProviderProps
       fcaAuthorised: companySettings.fcaAuthorised || false,
     };
 
-    return generateTermsAndConditions(companyDetails);
+    const sector =
+      getTenantSector(companySettings) === 'agency' || tenant?.sector === 'agency'
+        ? 'agency'
+        : 'accountancy';
+    return sector === 'agency'
+      ? generateAgencyTermsAndConditions(companyDetails)
+      : generateTermsAndConditions(companyDetails);
   };
 
   const handlePrint = async () => {

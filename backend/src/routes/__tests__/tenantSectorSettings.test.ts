@@ -44,6 +44,7 @@ jest.mock('../../config/database.js', () => ({
 
 jest.mock('../../services/proposalTermsService.js', () => ({
   getEngageDefaultTermsTemplate: jest.fn(),
+  getEngageDefaultTermsTemplateForTenant: jest.fn(),
   previewEngageDefaultTermsForTenant: jest.fn(),
 }));
 

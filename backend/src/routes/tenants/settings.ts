@@ -5,7 +5,7 @@ import { asyncHandler, ApiError } from '../../middleware/errorHandler.js';
 import { authenticate, authorize } from '../../middleware/auth.js';
 import { validateTenantLogoForStorage } from '../../utils/tenantLogoConstraints.js';
 import {
-  getEngageDefaultTermsTemplate,
+  getEngageDefaultTermsTemplateForTenant,
   previewEngageDefaultTermsForTenant,
 } from '../../services/proposalTermsService.js';
 import { sendTestIntegrationWebhook } from '../../services/integrationEvents.js';
@@ -424,7 +424,7 @@ router.get(
   authenticate,
   asyncHandler(async (req, res) => {
     const preview = await previewEngageDefaultTermsForTenant(req.tenantId!);
-    const template = getEngageDefaultTermsTemplate();
+    const template = await getEngageDefaultTermsTemplateForTenant(req.tenantId!);
     res.json({ success: true, data: { preview, template } });
   })
 );
