@@ -3,7 +3,7 @@
  * Caches the static shell and hashed assets only. API, uploads, and signed-in
  * responses always go to the network and are never written to Cache Storage.
  */
-const CACHE = 'engage-shell-v1';
+const CACHE = 'engage-shell-v2';
 
 function scopeBase() {
   const scope = self.registration.scope;
@@ -59,9 +59,26 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('engage-shell') && key !== CACHE)
+            .map((key) => caches.delete(key))
+        )
       )
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'CLEAR_ENGAGE_CACHE') return;
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((key) => key.startsWith('engage-shell')).map((key) => caches.delete(key))
+        )
+      )
   );
 });
 

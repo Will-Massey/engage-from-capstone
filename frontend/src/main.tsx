@@ -7,11 +7,12 @@ import App from './App';
 import { initializeTheme } from './stores/themeStore';
 import ErrorBoundary from './components/ErrorBoundary';
 import { initNativeShell } from './lib/native';
-import { registerEngageServiceWorker } from './lib/pwa';
+import { registerEngageServiceWorker, watchClientInstallPolicy } from './lib/pwa';
 import { captureFirstTouchAttribution } from './utils/signupAttribution';
 // Build v5 - FORCE REBUILD - 2026-04-07T18:45:00Z - No Stripe
 import './index.css';
 
+watchClientInstallPolicy();
 registerEngageServiceWorker();
 
 // Capacitor iOS shell (status bar, splash, safe-area class)

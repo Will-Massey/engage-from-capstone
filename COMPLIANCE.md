@@ -29,6 +29,9 @@ The service worker does not store:
 
 Signed-in practice data and client signing sessions stay on the network.
 
+The Engage scope cache is cleared when the shell version changes and when a
+practice user signs out. Client-facing pages do not offer an app install.
+
 ### Native Android backup
 
 The Android shell sets `android:allowBackup="false"` so practice session
