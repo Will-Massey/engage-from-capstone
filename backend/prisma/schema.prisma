@@ -152,6 +152,13 @@ enum AmlStatus {
   FAILED
 }
 
+enum ClientRiskRating {
+  NOT_ASSESSED
+  LOW
+  MEDIUM
+  HIGH
+}
+
 enum ClientLifecycleStage {
   PROSPECT
   PROPOSAL_ACCEPTED
@@ -586,6 +593,12 @@ model Client {
   amlStatus                      AmlStatus @default(NOT_STARTED)
   amlCheckedAt                   DateTime?
   amlProviderRef                 String?
+  /// Practice-recorded client risk assessment. Not an automated ID check.
+  riskRating                     ClientRiskRating @default(NOT_ASSESSED)
+  riskAssessmentNotes            String?
+  riskAssessedAt                 DateTime?
+  riskAssessedByUserId           String?
+  riskReviewDueAt                DateTime?
   engagementLetterSentAt         DateTime?
   engagementLetterSignedAt       DateTime?
 

@@ -5,6 +5,7 @@ import {
   MTDITSAStatus,
   ClientLifecycleStage,
   ClientRelationship,
+  ClientRiskRating,
 } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
@@ -13,6 +14,7 @@ import { enforceTierLimit } from '../middleware/tierLimits.js';
 import { MTDITSAService } from '../services/mtditsa.js';
 import logger from '../config/logger.js';
 import { findSameEntity, type ExistingClientIdentity } from '../services/clientIdentity.js';
+import { riskAssessmentUpdate } from '../services/clientRiskAssessment.js';
 // Validation helper functions
 const validateUKPostcode = (postcode: string): boolean => {
   const postcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s?[0-9][A-Z]{2}$/i;
@@ -1305,6 +1307,71 @@ router.post(
       userId: user?.id || null,
     });
     res.status(201).json({ success: true, data: task });
+  })
+);
+
+/**
+ * PATCH /api/clients/:id/risk-assessment
+ * Record the practice's own client risk assessment. This does not run an ID check.
+ */
+router.patch(
+  '/:id/risk-assessment',
+  authenticate,
+  authorize('ADMIN', 'PARTNER', 'MANAGER', 'SENIOR'),
+  asyncHandler(async (req, res) => {
+    const tenantId = req.tenantId!;
+    const { id } = req.params;
+    const body = z
+      .object({
+        rating: z.nativeEnum(ClientRiskRating),
+        notes: z.string().max(4000).nullable().optional(),
+        reviewDueAt: z.string().datetime().nullable().optional(),
+      })
+      .parse(req.body);
+
+    const existing = await prisma.client.findFirst({
+      where: { id, tenantId },
+      select: {
+        id: true,
+        name: true,
+        riskAssessmentNotes: true,
+        riskReviewDueAt: true,
+      },
+    });
+    if (!existing) throw new ApiError('NOT_FOUND', 'Client not found', 404);
+
+    const reviewDueAt =
+      body.reviewDueAt === undefined
+        ? undefined
+        : body.reviewDueAt
+          ? new Date(body.reviewDueAt)
+          : null;
+
+    const data = riskAssessmentUpdate({
+      rating: body.rating,
+      notes: body.notes,
+      reviewDueAt,
+      userId: req.user!.id,
+      existing,
+    });
+
+    const client = await prisma.client.update({
+      where: { id: existing.id },
+      data,
+    });
+
+    await prisma.activityLog.create({
+      data: {
+        tenantId,
+        userId: req.user!.id,
+        action: 'CLIENT_RISK_ASSESSMENT',
+        entityType: 'CLIENT',
+        entityId: existing.id,
+        description: `Risk assessment recorded for ${existing.name}: ${body.rating}`,
+      },
+    });
+
+    res.json({ success: true, data: client });
   })
 );
 
