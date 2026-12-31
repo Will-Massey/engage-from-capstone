@@ -71,7 +71,7 @@ export async function saveVoiceOfPracticeSample(
 
   let styleHints = heuristicStyleHints(trimmed);
 
-  if (isAiConfigured()) {
+  if (await isAiConfigured()) {
     try {
       const { content } = await chatCompletion(
         [

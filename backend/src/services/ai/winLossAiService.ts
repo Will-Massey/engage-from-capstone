@@ -15,9 +15,12 @@ const CLASSIFY_SYSTEM =
  * Classify free-text decline feedback. Returns null if AI unavailable or parse fails.
  * Never throws — decline flow must succeed without AI.
  */
-export async function classifyDeclineReasonText(freeText: string): Promise<DeclineReason | null> {
+export async function classifyDeclineReasonText(
+  freeText: string,
+  tenantId?: string
+): Promise<DeclineReason | null> {
   const trimmed = freeText.trim();
-  if (!trimmed || !isAiConfigured()) return null;
+  if (!trimmed || !(await isAiConfigured(tenantId))) return null;
 
   try {
     const { content: raw } = await chatCompletion(
@@ -25,7 +28,7 @@ export async function classifyDeclineReasonText(freeText: string): Promise<Decli
         { role: 'system', content: CLASSIFY_SYSTEM },
         { role: 'user', content: trimmed.slice(0, 1000) },
       ],
-      { jsonMode: true, temperature: 0, maxTokens: 64 }
+      { jsonMode: true, temperature: 0, maxTokens: 64, tenantId }
     );
 
     const parsed = parseJsonResponse<{ category?: string }>(raw);

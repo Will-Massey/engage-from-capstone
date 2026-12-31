@@ -11,6 +11,7 @@ import {
 } from '../utils/csrfStore.js';
 import { env } from '../config/env.js';
 import { isNativeBearerRequest } from '../utils/nativeClient.js';
+import { bindAiTenant } from '../services/ai/aiTenantContext.js';
 
 // Read the validated env (JWT_SECRET is guaranteed present, min 32 chars) so
 // these are typed `string`, not `string | undefined` from a raw process.env read.
@@ -197,7 +198,7 @@ export const authenticate = async (
     };
     req.tenantId = user.tenantId;
 
-    next();
+    bindAiTenant(user.tenantId, next);
   } catch (error) {
     if (error instanceof jwt.TokenExpiredError) {
       res.status(401).json({
@@ -304,6 +305,8 @@ export const optionalAuth = async (
         tenantId: user.tenantId,
       };
       req.tenantId = user.tenantId;
+      bindAiTenant(user.tenantId, next);
+      return;
     }
 
     next();

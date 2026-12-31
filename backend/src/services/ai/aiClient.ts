@@ -6,31 +6,23 @@ import { prisma } from '../../config/database.js';
 import { AI_COPILOT } from '../../config/aiCopilot.js';
 import logger from '../../config/logger.js';
 import { ApiError } from '../../middleware/errorHandler.js';
+import {
+  platformAiProvider,
+  redactProviderError,
+  resolveAiCredentials,
+  tenantHasAiCredentials,
+  type AiProvider,
+  type ResolvedAiCredentials,
+} from './aiCredentials.js';
 
-export type AiProvider = 'xai' | 'openai';
-
-const PLACEHOLDER_PREFIXES = ['sk-your', 'xai-your', 'your_api', 'changeme'];
-
-function isRealKey(key?: string | null): boolean {
-  const k = key?.trim();
-  if (!k || k.length < 10) return false;
-  const lower = k.toLowerCase();
-  return !PLACEHOLDER_PREFIXES.some((p) => lower.startsWith(p));
-}
+export type { AiProvider };
 
 export function getAiProvider(): AiProvider | null {
-  const forced = process.env.AI_PROVIDER?.trim().toLowerCase();
-  if (forced === 'xai' && isRealKey(process.env.XAI_API_KEY)) return 'xai';
-  if (forced === 'openai' && isRealKey(process.env.OPENAI_API_KEY)) return 'openai';
-
-  // Default: xAI for testing when key is present, else OpenAI
-  if (isRealKey(process.env.XAI_API_KEY)) return 'xai';
-  if (isRealKey(process.env.OPENAI_API_KEY)) return 'openai';
-  return null;
+  return platformAiProvider();
 }
 
-export function isAiConfigured(): boolean {
-  return getAiProvider() !== null;
+export async function isAiConfigured(tenantId?: string): Promise<boolean> {
+  return tenantHasAiCredentials(tenantId);
 }
 
 export function getAiModel(): string {
@@ -52,6 +44,16 @@ export function getAiStatusMeta(): {
     model: provider ? getAiModel() : '',
     configured: provider !== null,
   };
+}
+
+export async function getAiStatusMetaForTenant(tenantId?: string): Promise<{
+  provider: AiProvider | null;
+  model: string;
+  configured: boolean;
+}> {
+  const configured = await isAiConfigured(tenantId);
+  const meta = getAiStatusMeta();
+  return { ...meta, configured };
 }
 
 export interface ChatMessage {
@@ -90,40 +92,24 @@ export function resolvedTokenCount(meta: Record<string, unknown>): number | null
   return null;
 }
 
-function providerConfig(provider: AiProvider): { apiKey: string; baseUrl: string; label: string } {
-  if (provider === 'xai') {
-    return {
-      apiKey: process.env.XAI_API_KEY!.trim(),
-      baseUrl: (process.env.XAI_BASE_URL?.trim() || 'https://api.x.ai/v1').replace(/\/$/, ''),
-      label: 'xAI',
-    };
-  }
-  return {
-    apiKey: process.env.OPENAI_API_KEY!.trim(),
-    baseUrl: (process.env.OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(
-      /\/$/,
-      ''
-    ),
-    label: 'OpenAI',
-  };
+export type ChatCompletionOptions = {
+  jsonMode?: boolean;
+  temperature?: number;
+  maxTokens?: number;
+  tenantId?: string;
+};
+
+async function credentialsForCall(tenantId?: string): Promise<ResolvedAiCredentials> {
+  return resolveAiCredentials(tenantId);
 }
 
 export async function chatCompletion(
   messages: ChatMessage[],
-  options?: { jsonMode?: boolean; temperature?: number; maxTokens?: number }
+  options?: ChatCompletionOptions
 ): Promise<ChatCompletionResult> {
-  const provider = getAiProvider();
-  if (!provider) {
-    throw new ApiError(
-      'AI_NOT_CONFIGURED',
-      `${AI_COPILOT.name} is not available on this server — contact your administrator`,
-      503
-    );
-  }
-
-  const { apiKey, baseUrl, label } = providerConfig(provider);
+  const { apiKey, baseUrl, label, provider, model } = await credentialsForCall(options?.tenantId);
   const body: Record<string, unknown> = {
-    model: getAiModel(),
+    model,
     messages,
     temperature: options?.temperature ?? 0.4,
     max_tokens: options?.maxTokens ?? 4096,
@@ -144,7 +130,10 @@ export async function chatCompletion(
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    logger.error(`${label} API error`, { status: res.status, body: errText.slice(0, 500) });
+    logger.error(`${label} API error`, {
+      status: res.status,
+      body: redactProviderError(errText.slice(0, 500), apiKey),
+    });
     throw new ApiError('AI_PROVIDER_ERROR', `${AI_COPILOT.name} is temporarily unavailable`, 502);
   }
 
@@ -164,7 +153,7 @@ export async function chatCompletion(
       prompt_tokens: usage.prompt_tokens,
       completion_tokens: usage.completion_tokens,
       total_tokens: usage.total_tokens,
-      model: getAiModel(),
+      model,
       provider,
     });
   }
@@ -179,20 +168,11 @@ export async function chatCompletion(
  */
 export async function* chatCompletionStream(
   messages: ChatMessage[],
-  options?: { temperature?: number; maxTokens?: number }
+  options?: { temperature?: number; maxTokens?: number; tenantId?: string }
 ): AsyncGenerator<string, void, unknown> {
-  const provider = getAiProvider();
-  if (!provider) {
-    throw new ApiError(
-      'AI_NOT_CONFIGURED',
-      `${AI_COPILOT.name} is not available on this server — contact your administrator`,
-      503
-    );
-  }
-
-  const { apiKey, baseUrl, label } = providerConfig(provider);
+  const { apiKey, baseUrl, label, model } = await credentialsForCall(options?.tenantId);
   const body: Record<string, unknown> = {
-    model: getAiModel(),
+    model,
     messages,
     temperature: options?.temperature ?? 0.5,
     max_tokens: options?.maxTokens ?? 2000,
@@ -210,7 +190,10 @@ export async function* chatCompletionStream(
 
   if (!res.ok || !res.body) {
     const errText = await res.text().catch(() => '');
-    logger.error(`${label} stream error`, { status: res.status, body: errText.slice(0, 300) });
+    logger.error(`${label} stream error`, {
+      status: res.status,
+      body: redactProviderError(errText.slice(0, 300), apiKey),
+    });
     throw new ApiError('AI_PROVIDER_ERROR', `${AI_COPILOT.name} stream unavailable`, 502);
   }
 

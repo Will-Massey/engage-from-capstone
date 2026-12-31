@@ -313,7 +313,7 @@ export async function askPublicProposalQuestion(
   const ctx = buildPublicProposalContext(proposal);
   const trimmed = question.trim();
 
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(proposal.tenantId))) {
     return {
       answer: `${AI_COPILOT.name} isn't available right now. Please contact ${ctx.practice.name} directly with your question.`,
       source: 'unavailable' as const,
@@ -340,6 +340,7 @@ export async function askPublicProposalQuestion(
   const { content: answer } = await chatCompletion(messages, {
     temperature: 0.2,
     maxTokens: 400,
+    tenantId: proposal.tenantId,
   });
 
   await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_proposal_ask');
@@ -354,7 +355,7 @@ export async function askPublicProposalQuestion(
 export async function getPublicSigningSummary(proposal: PublicProposalRecord) {
   const ctx = buildPublicProposalContext(proposal);
 
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(proposal.tenantId))) {
     const summary = ruleBasedSigningSummary(proposal);
     return { summary, source: 'rules' as const };
   }
@@ -377,7 +378,7 @@ export async function getPublicSigningSummary(proposal: PublicProposalRecord) {
         content: `Proposal JSON:\n${JSON.stringify(ctx, null, 2)}\n\nWrite the signing summary.`,
       },
     ],
-    { temperature: 0.25, maxTokens: 500 }
+    { temperature: 0.25, maxTokens: 500, tenantId: proposal.tenantId }
   );
 
   await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_signing_summary');

@@ -37,7 +37,7 @@ function splitSentences(notes: string): string[] {
 }
 
 async function claraExtractTasks(notes: string): Promise<string[] | null> {
-  if (!isAiConfigured()) return null;
+  if (!(await isAiConfigured())) return null;
   try {
     const result = await chatCompletion(
       [

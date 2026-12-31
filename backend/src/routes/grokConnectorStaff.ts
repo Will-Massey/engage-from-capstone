@@ -6,6 +6,7 @@ import {
   GROK_STAFF_ROLES,
   activeGrokTokenSummary,
   canManageGrokConnector,
+  grokTokenExpiryReminder,
   mintGrokToken,
   publicGrokMcpUrl,
   revokeGrokTokens,
@@ -32,6 +33,8 @@ router.get(
               scopes: active.scopes,
               created_at: active.createdAt,
               last_used_at: active.lastUsedAt,
+              expires_at: active.expiresAt,
+              expiry_reminder: grokTokenExpiryReminder(active.expiresAt),
             }
           : null,
       },
@@ -61,6 +64,32 @@ router.post(
         shown_once: true,
         endpoint: publicGrokMcpUrl(),
         previous_tokens_revoked: minted.previousRevoked,
+        expires_at: minted.expiresAt,
+        header: 'Authorization: Bearer <token>',
+      },
+    });
+  })
+);
+
+router.post(
+  '/token/rotate',
+  authorize(...GROK_STAFF_ROLES),
+  asyncHandler(async (req, res) => {
+    const minted = await mintGrokToken({ userId: req.user!.id, name: 'Grok Bot', rotate: true });
+    logger.info('Staff rotated a grok connector token', {
+      userId: req.user!.id,
+      prefix: minted.prefix,
+      previousRevoked: minted.previousRevoked,
+    });
+    res.status(201).json({
+      success: true,
+      data: {
+        token: minted.token,
+        prefix: minted.prefix,
+        shown_once: true,
+        endpoint: publicGrokMcpUrl(),
+        previous_tokens_revoked: minted.previousRevoked,
+        expires_at: minted.expiresAt,
         header: 'Authorization: Bearer <token>',
       },
     });

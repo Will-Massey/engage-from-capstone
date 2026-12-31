@@ -296,7 +296,7 @@ async function processOneMessage(
   try {
     const ctx = await buildContext(tenantId, tenantName, inbound);
     const messages = buildAutoReplyMessages(ctx, new Date());
-    const result = await chatCompletion(messages, { temperature: 0.4, maxTokens: 900 });
+    const result = await chatCompletion(messages, { temperature: 0.4, maxTokens: 900, tenantId });
     generatedBody = (result.content || '').trim();
     usage = result.usage;
     model = getAiModel();

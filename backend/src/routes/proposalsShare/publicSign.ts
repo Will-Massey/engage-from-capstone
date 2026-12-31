@@ -442,7 +442,7 @@ router.post(
 
     let declineReasonAi: (typeof DECLINE_REASONS)[number] | null = null;
     if (declineReason === 'OTHER' && reasonText) {
-      declineReasonAi = await classifyDeclineReasonText(reasonText);
+      declineReasonAi = await classifyDeclineReasonText(reasonText, proposal.tenantId);
       if (declineReasonAi) {
         await logPublicAiUsage(proposal.tenantId, proposal.id, 'public_decline_classify');
       }

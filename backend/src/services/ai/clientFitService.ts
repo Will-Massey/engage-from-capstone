@@ -108,7 +108,7 @@ export async function generateClientBrief(
     return cached;
   }
 
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(tenantId))) {
     const ch = ctx.companiesHouse;
     const lines = [
       `**${ctx.client.name}** (${ctx.client.companyType})`,
@@ -211,7 +211,7 @@ export async function autoFitProposal(
     .filter((p) => p.status === 'ACCEPTED')
     .flatMap((p) => p.services.map((s) => ({ name: s.name, billing: s.billingFrequency })));
 
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(tenantId))) {
     const fallback = ctx.catalog.slice(0, 3).map((s) => ({
       serviceId: s.id,
       name: s.name,

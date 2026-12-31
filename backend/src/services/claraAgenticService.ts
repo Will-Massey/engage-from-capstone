@@ -53,6 +53,7 @@ import {
   tokenMetaFromUsage,
 } from './ai/aiClient.js';
 import { logAiUsage, UK_SYSTEM } from './ai/proposalAiService.js';
+import { runWithAiTenant } from './ai/aiTenantContext.js';
 import { createRenewalDraft, findRenewalCandidates } from './renewalProposalService.js';
 import { resolveProposalTerms } from './proposalTermsService.js';
 
@@ -264,7 +265,7 @@ async function generateSignalCoverLetter(
 ): Promise<{ coverLetter: string; ai: boolean }> {
   const fallback = buildFallbackCoverLetter(signal.client.name, signal, services);
 
-  if (!ctx.settings.useAiCoverLetter || !isAiConfigured()) {
+  if (!ctx.settings.useAiCoverLetter || !(await isAiConfigured(ctx.tenantId))) {
     return { coverLetter: fallback, ai: false };
   }
 
@@ -422,6 +423,13 @@ export async function runClaraDraftingForTenant(
   tenantId: string,
   now: Date = new Date()
 ): Promise<ClaraDraftingSummary> {
+  return runWithAiTenant(tenantId, () => runClaraDraftingForTenantInner(tenantId, now));
+}
+
+async function runClaraDraftingForTenantInner(
+  tenantId: string,
+  now: Date
+): Promise<ClaraDraftingSummary> {
   const tenant = await prisma.tenant.findUnique({
     where: { id: tenantId },
     select: { settings: true },
@@ -529,7 +537,7 @@ export async function runClaraDraftingForTenant(
 
         const renewal = await createRenewalDraft(tenantId, original.createdById, original.id, {
           upliftPercent: settings.renewalUpliftPercent,
-          useAiCoverLetter: settings.useAiCoverLetter && isAiConfigured(),
+          useAiCoverLetter: settings.useAiCoverLetter && (await isAiConfigured(tenantId)),
           bulkRenewal: true,
           // Keep the accepted original live until a human approves the renewal
           // (deferred archive in routes/proposals/approvals.ts).

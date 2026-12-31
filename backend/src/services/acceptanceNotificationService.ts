@@ -253,7 +253,7 @@ export async function sendPracticeAcceptanceNotifications(
   let subject: string | undefined;
   let personalizedMessage: string;
 
-  if (tenantUseAiEmails(tenantSettings)) {
+  if (await tenantUseAiEmails(tenantSettings, tenantId)) {
     try {
       const draft = await generateAcceptanceAdminNotification(tenantId, context);
       subject = draft.subject;
@@ -334,7 +334,7 @@ export async function sendPracticeAcceptanceNotifications(
         metadata: JSON.stringify({
           recipientCount: sent,
           signatureId,
-          aiPersonalised: tenantUseAiEmails(tenantSettings),
+          aiPersonalised: await tenantUseAiEmails(tenantSettings, tenantId),
         }),
       },
     });

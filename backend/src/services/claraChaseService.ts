@@ -83,15 +83,19 @@ function templateProposalDraft(ctx: ProposalChaseContext): ChaseDraft {
   };
 }
 
-async function askClara(system: string, user: string): Promise<ChaseDraft | null> {
-  if (!isAiConfigured()) return null;
+async function askClara(
+  system: string,
+  user: string,
+  tenantId: string
+): Promise<ChaseDraft | null> {
+  if (!(await isAiConfigured(tenantId))) return null;
   try {
     const result = await chatCompletion(
       [
         { role: 'system', content: system },
         { role: 'user', content: user },
       ],
-      { jsonMode: true, temperature: 0.4, maxTokens: 800 }
+      { jsonMode: true, temperature: 0.4, maxTokens: 800, tenantId }
     );
     const parsed = JSON.parse(result.content) as { subject?: string; bodyHtml?: string };
     if (!parsed.subject || !parsed.bodyHtml) return null;
@@ -123,7 +127,7 @@ export async function draftJobChase(ctx: JobChaseContext): Promise<ChaseDraft> {
     ? `Rewrite this chase in the firm's voice. Keep every fact; improve clarity and tone.\nFacts:\n${facts}\n\nCurrent subject: ${ctx.previous.subject}\nCurrent body HTML:\n${ctx.previous.bodyHtml}`
     : `Draft a chase / progress email for this delivery job:\n${facts}`;
 
-  return (await askClara(system, user)) || fallback;
+  return (await askClara(system, user, ctx.tenantId)) || fallback;
 }
 
 export async function draftProposalChase(ctx: ProposalChaseContext): Promise<ChaseDraft> {
@@ -145,7 +149,7 @@ export async function draftProposalChase(ctx: ProposalChaseContext): Promise<Cha
     ? `Rewrite this unsigned-proposal chase in the firm's voice. Keep facts.\n${facts}\n\nCurrent subject: ${ctx.previous.subject}\nCurrent body HTML:\n${ctx.previous.bodyHtml}`
     : `Draft a short follow-up asking the client to review and sign this proposal:\n${facts}`;
 
-  return (await askClara(system, user)) || fallback;
+  return (await askClara(system, user, ctx.tenantId)) || fallback;
 }
 
 export function parseChaseDraftMetadata(raw: string | null | undefined): {

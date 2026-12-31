@@ -51,7 +51,7 @@ Return JSON only:
       },
       { role: 'user', content: prompt },
     ],
-    { temperature: 0.4, maxTokens: 1200 }
+    { temperature: 0.4, maxTokens: 1200, tenantId }
   );
 
   const parsed = parseJsonResponse<ReplyTriageResult>(raw.content);

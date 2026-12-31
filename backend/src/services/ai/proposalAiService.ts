@@ -406,7 +406,7 @@ export async function assembleAiEngagementLetter(
   );
 
   let aiUsage;
-  if (options?.includeAiIntro && isAiConfigured()) {
+  if (options?.includeAiIntro && (await isAiConfigured(tenantId))) {
     const introResult = await chatCompletion(
       [
         { role: 'system', content: UK_SYSTEM },
@@ -473,7 +473,7 @@ export async function* assembleAiEngagementLetterStream(
     `${periodStart} to ${periodEnd}`
   );
 
-  if (options?.includeAiIntro && isAiConfigured()) {
+  if (options?.includeAiIntro && (await isAiConfigured(tenantId))) {
     const introPrompt = `Write a 2-paragraph introduction for this engagement letter (plain text, no headers). Client: ${proposal.client.name}. Services: ${proposal.services.map((s) => s.name).join(', ')}.`;
     for await (const chunk of chatCompletionStream(
       [
@@ -562,7 +562,7 @@ export async function reviewProposalDraft(
   let aiActions: string[] = [];
   let aiUsage;
 
-  if (isAiConfigured()) {
+  if (await isAiConfigured(tenantId)) {
     const completion = await chatCompletion(
       [
         { role: 'system', content: UK_SYSTEM },
@@ -621,7 +621,7 @@ export async function suggestProposalTitle(
   services: Array<{ name: string; billingFrequency?: string }>
 ) {
   const client = await loadClientContext(tenantId, clientId);
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(tenantId))) {
     const names = services
       .map((s) => s.name)
       .slice(0, 2)
@@ -710,7 +710,7 @@ export async function getProposalHealth(
   let aiActions: string[] = [];
   let aiUsage;
 
-  if (isAiConfigured()) {
+  if (await isAiConfigured(tenantId)) {
     const completion = await chatCompletion(
       [
         { role: 'system', content: UK_SYSTEM },
@@ -789,7 +789,7 @@ export async function generateRenewalDraft(
   let renewalNarrative = '';
   let aiUsage;
 
-  if (isAiConfigured()) {
+  if (await isAiConfigured(tenantId)) {
     const completion = await chatCompletion(
       [
         { role: 'system', content: UK_SYSTEM },
@@ -1095,7 +1095,7 @@ export async function getAiAttentionQueue(
 
   let narratives: string[] = [];
   let aiUsage;
-  if (isAiConfigured() && top.length) {
+  if ((await isAiConfigured(tenantId)) && top.length) {
     const completion = await chatCompletion(
       [
         { role: 'system', content: UK_SYSTEM },
