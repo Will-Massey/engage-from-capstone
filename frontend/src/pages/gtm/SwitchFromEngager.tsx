@@ -103,7 +103,7 @@ const COMPARISON: Array<{
   {
     capability: 'Price signal',
     engager: '£9/client/mo class',
-    engage: '£49 / £99 / £249',
+    engage: '£29 Solo / £59 Practice + VAT',
     note: 'Win on cycle time + cash collected - do not race to £8',
   },
 ];

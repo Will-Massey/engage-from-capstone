@@ -163,7 +163,7 @@ const CommandPalette = ({ isOpen, onClose }: CommandPaletteProps) => {
       {
         id: 'nav-packaging',
         title: 'Value packaging vs £9/client',
-        subtitle: 'Recommend Starter / Professional / Enterprise',
+        subtitle: 'Recommend Solo / Practice',
         icon: CurrencyPoundIcon,
         category: 'Grow',
         action: () => navigate('/value-packaging'),

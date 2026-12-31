@@ -10,12 +10,7 @@ import toast from 'react-hot-toast';
 import { BrandLogo } from '../../components/ui/BrandLogo';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { formatGbp } from './switcherRoi';
-import {
-  comparePackaging,
-  ENGAGE_TIERS,
-  FOUNDING_PROFESSIONAL_MONTHLY,
-  formatPackagingPitch,
-} from './packagingValue';
+import { comparePackaging, ENGAGE_TIERS, formatPackagingPitch } from './packagingValue';
 
 async function copyText(label: string, text: string) {
   try {
@@ -172,9 +167,9 @@ export default function ValuePackaging() {
       <section>
         <p className="metal-kicker">The ladder</p>
         <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-white">
-          £49 · £99 · £249 - not £9 times the book
+          £29 Solo · £59 Practice + VAT - not £9 times the book
         </h2>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2">
           {ENGAGE_TIERS.map((tier) => {
             const active = tier.id === comparison.recommended.id;
             return (
@@ -192,17 +187,11 @@ export default function ValuePackaging() {
                 </div>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
                   {formatGbp(tier.monthly)}
-                  <span className="text-sm font-medium text-slate-500">/mo</span>
+                  <span className="text-sm font-medium text-slate-500">/month + VAT</span>
                 </p>
-                <p className="text-xs text-slate-500">{formatGbp(tier.annual)} billed annually</p>
                 <ul className="mt-3 space-y-1 text-sm text-slate-600 dark:text-slate-300">
-                  <li>{tier.users == null ? 'Unlimited users' : `${tier.users} users`}</li>
-                  <li>{tier.clients == null ? 'Unlimited clients' : `${tier.clients} clients`}</li>
-                  <li>
-                    {tier.proposalsPerMonth == null
-                      ? 'Unlimited proposals'
-                      : `${tier.proposalsPerMonth} proposals / mo`}
-                  </li>
+                  <li>{tier.id === 'PRACTICE' ? 'Whole team' : 'Sole practitioner'}</li>
+                  <li>7-day free trial, no card</li>
                 </ul>
               </article>
             );
@@ -229,7 +218,7 @@ export default function ValuePackaging() {
             <ul className="mt-2 space-y-2 text-sm text-slate-600 dark:text-slate-300">
               <li className="flex gap-2">
                 <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
-                Users are included in the pack - we do not meter the team.
+                Practice is £59 a month + VAT for the whole team.
               </li>
               <li className="flex gap-2">
                 <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -237,8 +226,7 @@ export default function ValuePackaging() {
               </li>
               <li className="flex gap-2">
                 <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
-                Founding Practice: Professional at {formatGbp(FOUNDING_PROFESSIONAL_MONTHLY)}/mo for
-                12 months, first 20 firms - a launch offer, not a new unit price.
+                Solo is £29 a month + VAT. Practice is £59 a month + VAT. Trials last 7 days.
               </li>
             </ul>
           </div>

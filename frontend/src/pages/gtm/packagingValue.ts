@@ -1,73 +1,51 @@
-export type EngageTierId = 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
+export type EngageTierId = 'SOLO' | 'PRACTICE';
 
 export type EngageTier = {
   id: EngageTierId;
   name: string;
   monthly: number;
-  annual: number;
   users: number | null;
   clients: number | null;
   proposalsPerMonth: number | null;
 };
 
-/** GTM ladder - matches landing copy. Do not race these down to £9/client. */
+/** Published Engage plans: Solo £29 and Practice £59 a month + VAT. */
 export const ENGAGE_TIERS: EngageTier[] = [
   {
-    id: 'STARTER',
-    name: 'Starter',
-    monthly: 49,
-    annual: 499,
-    users: 3,
-    clients: 50,
-    proposalsPerMonth: 20,
+    id: 'SOLO',
+    name: 'Solo',
+    monthly: 29,
+    users: 1,
+    clients: null,
+    proposalsPerMonth: null,
   },
   {
-    id: 'PROFESSIONAL',
-    name: 'Professional',
-    monthly: 99,
-    annual: 999,
-    users: 10,
-    clients: 250,
-    proposalsPerMonth: 100,
-  },
-  {
-    id: 'ENTERPRISE',
-    name: 'Enterprise',
-    monthly: 249,
-    annual: 2499,
+    id: 'PRACTICE',
+    name: 'Practice',
+    monthly: 59,
     users: null,
     clients: null,
     proposalsPerMonth: null,
   },
 ];
 
-export const FOUNDING_PROFESSIONAL_MONTHLY = 79;
 export const DEFAULT_ENGAGER_PER_CLIENT = 9;
 
 export function recommendEngageTier(opts: { clients: number; users: number }): {
   tier: EngageTier;
   reasons: string[];
 } {
-  const clients = Math.max(0, Math.round(Number(opts.clients) || 0));
   const users = Math.max(1, Math.round(Number(opts.users) || 1));
   const reasons: string[] = [];
 
-  if (clients > 250 || users > 10) {
-    if (clients > 250) reasons.push('More than 250 clients - Professional caps the book.');
-    if (users > 10) reasons.push('More than 10 users - Professional caps seats.');
-    reasons.push('Enterprise is the unlimited-users answer, not a per-client discount.');
-    return { tier: ENGAGE_TIERS[2], reasons };
-  }
-
-  if (clients > 50 || users > 3) {
-    if (clients > 50) reasons.push('More than 50 clients - Starter is too small.');
-    if (users > 3) reasons.push('More than 3 users - Starter only includes three seats.');
-    reasons.push('Professional is the default growing-practice pack. Clara lives here.');
+  if (users > 1) {
+    reasons.push('More than one person - Practice covers the whole team at one flat price.');
+    reasons.push('Do not quote a per-client fee. The pack is the practice, not the book size.');
     return { tier: ENGAGE_TIERS[1], reasons };
   }
 
-  reasons.push('Fits Starter: up to 50 clients and 3 users.');
-  reasons.push('Do not quote a per-client fee - the pack is the practice, not the book size.');
+  reasons.push('Fits Solo: a sole practitioner at £29 a month + VAT.');
+  reasons.push('Do not quote a per-client fee. The pack is the practice, not the book size.');
   return { tier: ENGAGE_TIERS[0], reasons };
 }
 
@@ -124,11 +102,11 @@ export function formatPackagingPitch(opts: {
     : `Sticker is not the close. A £${comparison.engagerPerClient}/client line looks cheap; it does not win, sign, or collect.`;
 
   return `Engage value pack (${opts.clients} clients · ${opts.users} users)
-Recommended: ${comparison.recommended.name} at £${comparison.recommended.monthly}/mo (${perClient}).
+Recommended: ${comparison.recommended.name} at £${comparison.recommended.monthly}/mo + VAT (${perClient}).
 Engager-class: £${comparison.engagerMonthly}/mo at £${comparison.engagerPerClient}/client.
 ${sticker}
-We do not race to £8/client. The pack is the money loop + Clara + unlimited-feeling users inside the tier - not a cheaper practice-management seat.
-(Not a quote - Founding Practice Professional is £${FOUNDING_PROFESSIONAL_MONTHLY}/mo for 12 months, first 20 firms.)`;
+We do not race to £8/client. The pack is the money loop + Clara + the published Solo or Practice plan.
+(Not a quote. Solo is £29 a month + VAT. Practice is £59 a month + VAT for the whole team.)`;
 }
 
 function formatDelta(n: number): string {
