@@ -3,6 +3,7 @@
  * Bullet lists stay deterministic. Prose goes through Clara when AI is on.
  */
 import { chatCompletion, isAiConfigured } from './ai/aiClient.js';
+import { wrapUntrusted, UNTRUSTED_DATA_INSTRUCTION } from './ai/untrustedPrompt.js';
 
 const MAX_TASKS = 40;
 const MIN_LEN = 2;
@@ -43,10 +44,9 @@ async function claraExtractTasks(notes: string): Promise<string[] | null> {
       [
         {
           role: 'system',
-          content:
-            'You are Clara, a UK accountancy practice co-pilot. Extract concrete staff tasks from meeting notes. Return JSON only: {"tasks":["..."]}. Short titles, UK English, no fees or invented deadlines. Max 40 items.',
+          content: `${UNTRUSTED_DATA_INSTRUCTION} You are Clara, a UK accountancy practice co-pilot. Extract concrete staff tasks from meeting notes. Return JSON only: {"tasks":["..."]}. Short titles, UK English, no fees or invented deadlines. Max 40 items.`,
         },
-        { role: 'user', content: notes.slice(0, 8_000) },
+        { role: 'user', content: wrapUntrusted('MEETING_NOTES', notes.slice(0, 8_000)) },
       ],
       { jsonMode: true, temperature: 0.2, maxTokens: 800 }
     );

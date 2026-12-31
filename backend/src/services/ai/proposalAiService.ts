@@ -21,6 +21,7 @@ import { VALID_BILLING_FREQUENCIES, penceToPounds } from '../../utils/proposalPr
 import { AI_COPILOT } from '../../config/aiCopilot.js';
 import { getVoiceOfPracticePromptContext } from '../voiceOfPracticeService.js';
 import { dedupeLeadingGreetings } from '@uk-proposal-platform/shared';
+import { setAiAuditFeature } from './aiAuditContext.js';
 
 export const UK_SYSTEM =
   AI_COPILOT.systemPersona +
@@ -34,6 +35,7 @@ export async function logAiUsage(
   feature: string,
   meta?: Record<string, unknown>
 ) {
+  setAiAuditFeature(feature);
   try {
     if (typeof meta?.prompt_tokens === 'number') {
       logger.info('AI feature token usage', {

@@ -13,6 +13,7 @@ import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
 import { syncMailbox, normalizeMailProvider } from '../services/mailboxService.js';
 import { ensureGraphSubscription } from '../services/mail/graphMailClient.js';
+import { runWithAiAudit } from '../services/ai/aiAuditContext.js';
 
 const SUBSCRIPTION_RENEW_MARGIN_MS = 60 * 60 * 1000; // 1 hour
 
@@ -72,7 +73,9 @@ export async function runMailboxSyncJob(): Promise<MailboxSyncJobResult> {
 
   for (const tenant of mailTenants) {
     try {
-      await syncMailbox(tenant.id);
+      await runWithAiAudit({ tenantId: tenant.id, feature: 'mail_autoreply' }, () =>
+        syncMailbox(tenant.id)
+      );
     } catch (e) {
       logger.error(`Mailbox sync job: sync failed for tenant ${tenant.id}`, e);
     }

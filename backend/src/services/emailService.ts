@@ -7,6 +7,7 @@ import nodemailer from 'nodemailer';
 import { google } from 'googleapis';
 import { decrypt } from '../utils/encryption.js';
 import logger from '../config/logger.js';
+import { GMAIL_MAILBOX_SCOPES, MICROSOFT_MAILBOX_SCOPES } from './mail/oauthScopes.js';
 
 // Email provider types
 export type EmailProvider = 'smtp' | 'gmail' | 'outlook' | 'microsoft365';
@@ -479,13 +480,9 @@ export class EmailService {
 
     return oauth2Client.generateAuthUrl({
       access_type: 'offline',
-      // Inbox sync + send only. Do not request https://mail.google.com/ —
-      // that restricted scope triggers paid CASA verification.
-      scope: [
-        'https://www.googleapis.com/auth/gmail.modify',
-        'https://www.googleapis.com/auth/gmail.send',
-        'https://www.googleapis.com/auth/userinfo.email',
-      ],
+      // Inbox sync + send only. Do not request https://mail.google.com/
+      // or gmail.modify: those wider scopes are not needed for read + send.
+      scope: [...GMAIL_MAILBOX_SCOPES],
       prompt: 'consent',
       ...(state ? { state } : {}),
     });
@@ -536,8 +533,10 @@ export class EmailService {
     tenantId?: string,
     state?: string
   ): string {
-    // Graph Mail.Read + Mail.Send for two-way mailbox (not SMTP.Send alone)
-    const scopes = ['offline_access', 'User.Read', 'Mail.Read', 'Mail.Send', 'Mail.ReadWrite'];
+    // Graph Mail.Read + Mail.Send for two-way mailbox (not SMTP.Send alone).
+    // Mail.ReadWrite is not requested: replies use Mail.Send, and mark-as-read
+    // is recorded in Engage even if the provider write-back is unavailable.
+    const scopes = [...MICROSOFT_MAILBOX_SCOPES];
 
     const tenant = tenantId || 'common';
 

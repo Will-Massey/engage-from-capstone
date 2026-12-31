@@ -4,6 +4,7 @@ import logger from '../config/logger.js';
 import { lookupActiveGrokToken, parseScopes, touchGrokToken } from '../services/grok/grokKeys.js';
 import { handleGrokBody } from '../services/grok/grokProtocol.js';
 import type { GrokToolContext } from '../services/grok/grokTools.js';
+import { runWithAiAudit } from '../services/ai/aiAuditContext.js';
 
 const router = Router();
 
@@ -56,7 +57,10 @@ router.post(
       });
       return;
     }
-    const { status, payload } = await handleGrokBody(req.body, ctx);
+    const { status, payload } = await runWithAiAudit(
+      { tenantId: ctx.tenantId, userId: ctx.userId, feature: 'grok_connector' },
+      () => handleGrokBody(req.body, ctx)
+    );
     if (status === 202) {
       res.status(202).end();
       return;

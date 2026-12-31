@@ -5,6 +5,7 @@ import { encrypt } from '../utils/encryption.js';
 import { verifyOAuthState } from '../utils/oauthState.js';
 import logger from '../utils/logger.js';
 import { getApiUrl, getFrontendUrl } from '../config/urls.js';
+import { requestedScopesForProvider } from '../services/mail/oauthScopes.js';
 
 const frontendUrl = () => getFrontendUrl();
 
@@ -29,7 +30,7 @@ const VALID_PROVIDERS = ['microsoft365', 'outlook', 'gmail'] as const;
 export async function saveOAuthTokens(
   tenantId: string,
   provider: string,
-  tokens: { refreshToken: string; accessToken: string; user?: string },
+  tokens: { refreshToken: string; accessToken: string; user?: string; scopes?: string[] },
   _fallbackEmail?: string
 ) {
   const tenant = await prisma.tenant.findUnique({
@@ -56,6 +57,9 @@ export async function saveOAuthTokens(
     ),
     refreshToken: encrypt(tokens.refreshToken),
     user: tokens.user,
+    scopes: (tokens.scopes?.length ? tokens.scopes : requestedScopesForProvider(provider)).join(
+      ' '
+    ),
   };
 
   await prisma.tenant.update({

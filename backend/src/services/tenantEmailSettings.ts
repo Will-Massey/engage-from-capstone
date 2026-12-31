@@ -25,12 +25,14 @@ export interface TenantEmailSettings {
     clientSecret: string;
     refreshToken: string;
     user: string;
+    scopes?: string;
   };
   outlook?: {
     clientId: string;
     clientSecret: string;
     refreshToken: string;
     user: string;
+    scopes?: string;
   };
 }
 

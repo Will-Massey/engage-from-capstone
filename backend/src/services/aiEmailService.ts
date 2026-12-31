@@ -42,14 +42,14 @@ export class AIEmailService {
       return emailText;
     }
     const { chatCompletion } = await import('./ai/aiClient.js');
+    const { wrapUntrusted, UNTRUSTED_DATA_INSTRUCTION } = await import('./ai/untrustedPrompt.js');
     const { content } = await chatCompletion(
       [
         {
           role: 'system',
-          content:
-            'Improve this UK business email. Keep UK English. Return only the improved email.',
+          content: `${UNTRUSTED_DATA_INSTRUCTION} Improve this UK business email. Keep UK English. Return only the improved email draft.`,
         },
-        { role: 'user', content: emailText },
+        { role: 'user', content: wrapUntrusted('EMAIL_TEXT', emailText) },
       ],
       { temperature: 0.4 }
     );

@@ -20,6 +20,8 @@ import { createGmailMailClient } from './mail/gmailMailClient.js';
 import type { MailProviderClient, ProviderMessage } from './mail/types.js';
 import { processNewInboundMessages } from './mailAutoReply/index.js';
 import { selectUniqueClientMatch } from './clientIdentity.js';
+import { mailboxScopesNeedUpdate, RECONNECT_PERMISSIONS_NOTICE } from './mail/oauthScopes.js';
+import { writePracticeAudit } from './practiceAudit.js';
 
 const SNIPPET_MAX_CHARS = 280;
 
@@ -198,6 +200,8 @@ async function buildProviderClient(
 export async function getMailboxConnection(tenantId: string): Promise<{
   provider: string | null;
   user: string | null;
+  needsPermissionUpdate: boolean;
+  permissionNotice: string | null;
   health: { lastSyncAt: string | null; lastSyncOk: boolean | null; lastSyncError: string | null };
 }> {
   const ctx = await loadTenantEmailContext(tenantId);
@@ -206,21 +210,30 @@ export async function getMailboxConnection(tenantId: string): Promise<{
 
   let provider: string | null = null;
   let user: string | null = null;
+  let storedScopes: unknown;
   if (normalized === 'GMAIL' && email.gmail?.refreshToken) {
     provider = 'GMAIL';
     user = email.gmail.user || null;
+    storedScopes = email.gmail.scopes;
   } else if (
     (normalized === 'OUTLOOK' || normalized === 'MICROSOFT365') &&
     email.outlook?.refreshToken
   ) {
     provider = normalized;
     user = email.outlook.user || null;
+    storedScopes = email.outlook.scopes;
   }
+
+  const needsPermissionUpdate =
+    !!provider &&
+    mailboxScopesNeedUpdate(provider === 'GMAIL' ? 'gmail' : 'microsoft', storedScopes);
 
   const syncState = await prisma.mailboxSyncState.findUnique({ where: { tenantId } });
   return {
     provider,
     user,
+    needsPermissionUpdate,
+    permissionNotice: needsPermissionUpdate ? RECONNECT_PERMISSIONS_NOTICE : null,
     health: {
       lastSyncAt: syncState?.lastSyncAt ? syncState.lastSyncAt.toISOString() : null,
       lastSyncOk: syncState?.lastSyncOk ?? null,
@@ -784,6 +797,17 @@ async function sendMailboxMessageInternal(
   const clientNames = clientId
     ? await attachClientNames([row], tenantId)
     : new Map<string, string>();
+
+  if (sent) {
+    await writePracticeAudit({
+      tenantId,
+      userId: userId || null,
+      action: 'SEND',
+      tool: 'mailbox_send',
+      recordIds: [row.id],
+    });
+  }
+
   return { dto: toDto(row, clientNames), sent, error };
 }
 

@@ -18,6 +18,15 @@ import {
 import { encrypt, decrypt } from '../utils/encryption.js';
 import { createOAuthState } from '../utils/oauthState.js';
 import logger from '../config/logger.js';
+import {
+  mailboxScopesNeedUpdate,
+  RECONNECT_PERMISSIONS_NOTICE,
+} from '../services/mail/oauthScopes.js';
+import {
+  decryptStoredSecret,
+  revokeGoogleRefreshToken,
+  revokeMicrosoftMailboxGrant,
+} from '../services/mail/oauthRevoke.js';
 
 const router = Router();
 
@@ -503,10 +512,14 @@ router.get(
     const settings = JSON.parse(tenant.settings || '{}');
     const emailConfig = settings.email;
 
+    const block =
+      emailConfig?.[provider === 'microsoft365' || provider === 'outlook' ? 'outlook' : provider];
     const isConnected =
       emailConfig?.provider === provider &&
-      (emailConfig[provider]?.refreshToken ||
-        emailConfig[provider === 'microsoft365' ? 'outlook' : provider]?.refreshToken);
+      (emailConfig[provider]?.refreshToken || block?.refreshToken);
+    const scopeProvider = provider === 'gmail' ? 'gmail' : 'microsoft';
+    const needsPermissionUpdate =
+      !!isConnected && mailboxScopesNeedUpdate(scopeProvider, block?.scopes);
 
     res.json({
       success: true,
@@ -514,6 +527,8 @@ router.get(
         isConnected: !!isConnected,
         provider,
         user: isConnected ? emailConfig[provider]?.user || emailConfig.outlook?.user : undefined,
+        needsPermissionUpdate,
+        permissionNotice: needsPermissionUpdate ? RECONNECT_PERMISSIONS_NOTICE : null,
       },
     });
   })
@@ -708,10 +723,30 @@ router.post(
     }
 
     const settings = JSON.parse(tenant.settings || '{}');
+    const blockKey = provider === 'microsoft365' || provider === 'outlook' ? 'outlook' : provider;
+    const block = settings.email?.[blockKey];
 
-    if (settings.email?.provider === provider) {
-      delete settings.email[provider === 'microsoft365' ? 'outlook' : provider];
-      settings.email.provider = 'smtp'; // Fallback to SMTP
+    if (block?.refreshToken) {
+      const refreshToken = decryptStoredSecret(block.refreshToken);
+      const clientSecret = decryptStoredSecret(block.clientSecret);
+      if (provider === 'gmail') {
+        await revokeGoogleRefreshToken(refreshToken);
+      } else {
+        await revokeMicrosoftMailboxGrant({
+          tenantId,
+          clientId: block.clientId,
+          clientSecret,
+          refreshToken,
+          scopes: block.scopes,
+        });
+      }
+    }
+
+    if (settings.email && (settings.email.provider === provider || block)) {
+      delete settings.email[blockKey];
+      if (settings.email.provider === provider) {
+        settings.email.provider = 'smtp'; // Fallback to SMTP
+      }
 
       await prisma.tenant.update({
         where: { id: tenantId },

@@ -42,6 +42,7 @@ import publicPracticeLettersRoutes from '../routes/publicPracticeLetters.js';
 import commsRoutes from '../routes/comms.js';
 import formsRoutes from '../routes/forms.js';
 import pricingRoutes from '../routes/pricing.js';
+import practiceAuditRoutes from '../routes/practiceAudit.js';
 
 // Import middleware
 import { extractTenant } from '../middleware/tenant.js';
@@ -78,6 +79,7 @@ export function mountApiRoutes(app: express.Express): void {
   app.use('/api/automation', extractTenant, automationRoutes);
   app.use('/api/uploads', extractTenant, uploadsRoutes);
   app.use('/api/ai', extractTenant, aiRoutes);
+  app.use('/api/audit', extractTenant, practiceAuditRoutes);
   app.use('/api/mcp', mcpRoutes);
   app.use('/api/grok/mcp', grokMcpRoutes);
   app.use('/api/voice', extractTenant, voiceRoutes);
