@@ -119,6 +119,7 @@ const Settings = () => {
   const { user, tenant, setSession, updateUser } = useAuthStore();
   const { theme: currentTheme, setTheme: setCurrentTheme } = useThemeStore();
   const canManageMailAutoReply = !!user && MAIL_AUTOREPLY_ROLES.has(user.role);
+  const canManageSector = !!user && (user.role === 'ADMIN' || user.role === 'MD');
   // Firm group is a multi-firm feature most single practices never use, so the
   // tab stays hidden unless the tenant is already in a group or the user is one
   // of the roles that can create one (otherwise there is no way in at all).
@@ -167,6 +168,7 @@ const Settings = () => {
     website: '',
     yearsExperience: '',
     sectorOrRegion: '',
+    sector: 'accountancy' as 'accountancy' | 'agency',
     // Legal fields
     insurerName: '',
     governingLaw: 'England and Wales',
@@ -634,7 +636,9 @@ const Settings = () => {
         setPracticeForm((prev) => ({
           ...prev,
           name: data.branding?.name || prev.name,
-          professionalBody: data.professionalBody || 'ACCA',
+          professionalBody:
+            data.professionalBody || ((data.sector || 'accountancy') === 'agency' ? '' : 'ACCA'),
+          sector: data.sector === 'agency' ? 'agency' : 'accountancy',
           companyRegistration: data.companyRegistration || '',
           address: data.address?.line1
             ? `${data.address.line1}\n${data.address.line2 || ''}\n${data.address.city}\n${data.address.postcode}`
@@ -836,6 +840,7 @@ const Settings = () => {
           logo: brandingForm.logo,
         },
         professionalBody: practiceForm.professionalBody,
+        ...(canManageSector ? { sector: practiceForm.sector } : {}),
         companyRegistration: practiceForm.companyRegistration,
         address: {
           line1: practiceForm.address.split('\n')[0] || '',
@@ -1620,6 +1625,34 @@ const Settings = () => {
                       className="mt-1 input-field w-full"
                     />
                   </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-100">
+                      Firm sector
+                    </label>
+                    <select
+                      value={practiceForm.sector}
+                      disabled={!canManageSector}
+                      onChange={(e) =>
+                        setPracticeForm({
+                          ...practiceForm,
+                          sector: e.target.value === 'agency' ? 'agency' : 'accountancy',
+                          professionalBody:
+                            e.target.value === 'agency'
+                              ? ''
+                              : practiceForm.professionalBody || 'ACCA',
+                        })
+                      }
+                      className="mt-1 input-field w-full"
+                    >
+                      <option value="accountancy">Accountancy practice</option>
+                      <option value="agency">Marketing, creative or digital agency</option>
+                    </select>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      Accountancy is the default. An administrator can change this. The starter
+                      catalogue and proposal templates follow the sector. Existing signed documents
+                      are left unchanged.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <label className="block text-sm font-semibold text-slate-700 dark:text-slate-100">
@@ -1646,6 +1679,7 @@ const Settings = () => {
                         }
                         className="mt-1 input-field w-full"
                       >
+                        {practiceForm.sector === 'agency' && <option value="">None</option>}
                         <option value="ACCA">ACCA</option>
                         <option value="ICAEW">ICAEW</option>
                         <option value="ICAS">ICAS</option>

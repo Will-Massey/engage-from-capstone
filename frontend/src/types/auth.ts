@@ -18,6 +18,7 @@ export interface AuthTenant {
   primaryColor: string;
   logo?: string;
   settings: TenantSettings;
+  sector?: 'accountancy' | 'agency';
 }
 
 export interface AuthUser {

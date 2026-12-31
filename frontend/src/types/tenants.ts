@@ -124,6 +124,8 @@ export interface CreateTenantPayload {
   adminPassword: string;
   primaryColor?: string;
   settings?: TenantSignupSettings;
+  /** Firm sector. Omitted values are treated as accountancy. */
+  sector?: 'accountancy' | 'agency';
   /** Optional. Omitted when the practice leaves the question blank. */
   heardAbout?: string;
   heardAboutOther?: string;
@@ -206,6 +208,8 @@ export interface TenantSettingsRecord {
   termsVersion?: string;
   yearsExperience?: number;
   sectorOrRegion?: string;
+  /** Resolved firm sector. Missing stored values are returned as accountancy. */
+  sector?: 'accountancy' | 'agency';
   whiteLabel?: TenantWhiteLabelSettings;
   integrations?: TenantIntegrationsSettings;
   webhookUrl?: string;
@@ -234,6 +238,7 @@ export interface UpdateTenantSettingsPayload {
   /** Practice profile fields consumed by cover-letter merge context */
   yearsExperience?: number;
   sectorOrRegion?: string;
+  sector?: 'accountancy' | 'agency';
   whiteLabel?: TenantWhiteLabelSettings;
   /** Stored in settings JSON; used by webhook settings UI */
   integrations?: TenantIntegrationsSettings;

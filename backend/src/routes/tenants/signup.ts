@@ -10,6 +10,8 @@ import { trialEndsAtFromNow } from '../../config/trial.js';
 import logger from '../../config/logger.js';
 import { scheduleTenantLibraryProvision } from '../../services/tenantLibraryProvisionService.js';
 import { isHeardAboutValue, type HeardAboutValue } from '../../constants/heardAbout.js';
+import { getTenantSector, isTenantSector, type TenantSector } from '@uk-proposal-platform/shared';
+import { agencyServices } from '../../data/ukAgencyServices.js';
 
 function clipOptional(value: unknown, max: number): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -48,6 +50,7 @@ const createTenantSchema = z.object({
   utmMedium: z.preprocess((value) => clipOptional(value, 200), z.string().optional()),
   utmCampaign: z.preprocess((value) => clipOptional(value, 200), z.string().optional()),
   signupReferrer: z.preprocess((value) => clipOptional(value, 500), z.string().optional()),
+  sector: z.enum(['accountancy', 'agency']).optional(),
   primaryColor: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
@@ -56,6 +59,7 @@ const createTenantSchema = z.object({
     .object({
       defaultCurrency: z.string().default('GBP'),
       vatRegistered: z.boolean().default(true),
+      sector: z.enum(['accountancy', 'agency']).optional(),
       professionalBody: z
         .enum(['ACCA', 'ICAEW', 'AAT', 'CIMA', 'ICAS', 'ATT', 'CIOT', 'CTA', 'CPAA'])
         .optional(),
@@ -124,6 +128,13 @@ router.post(
     }
 
     const data = createTenantSchema.parse(req.body);
+    const sector: TenantSector = isTenantSector(data.sector)
+      ? data.sector
+      : getTenantSector(data.settings ?? {});
+    const storedSettings = {
+      ...(data.settings ?? {}),
+      sector,
+    };
 
     // Check subdomain availability
     const existingTenant = await prisma.tenant.findUnique({
@@ -160,7 +171,7 @@ router.post(
           // passing the validated object through (as it did) made Prisma throw
           // and rolled the whole signup back with a bare 500 for any caller
           // sending the settings block this route's own schema documents.
-          settings: JSON.stringify(data.settings ?? {}),
+          settings: JSON.stringify(storedSettings),
           subscriptionStatus: 'trial',
           subscriptionTier: 'PROFESSIONAL',
           trialEndsAt,
@@ -187,7 +198,7 @@ router.post(
       });
 
       // Create default service templates for the tenant
-      await createDefaultServices(tx, tenant.id);
+      await createDefaultServices(tx, tenant.id, sector);
 
       return { tenant, user };
     });
@@ -300,7 +311,12 @@ router.get(
 /**
  * Helper function to create default service templates
  */
-async function createDefaultServices(tx: any, tenantId: string) {
+async function createDefaultServices(tx: any, tenantId: string, sector: TenantSector) {
+  if (sector === 'agency') {
+    await createAgencyDefaultServices(tx, tenantId);
+    return;
+  }
+
   const defaultServices = [
     // COMPLIANCE SERVICES
     {
@@ -554,6 +570,37 @@ async function createDefaultServices(tx: any, tenantId: string) {
         tags: (row.tags ?? []).join(','),
         regulatoryNotes: row.regulatoryNotes,
         tenantId,
+        isActive: true,
+      },
+    });
+  }
+}
+
+async function createAgencyDefaultServices(tx: any, tenantId: string) {
+  for (const catalogService of agencyServices) {
+    await tx.serviceTemplate.create({
+      data: {
+        tenantId,
+        category: catalogService.category,
+        subcategory: catalogService.subcategory,
+        name: catalogService.name,
+        description: catalogService.description,
+        longDescription: catalogService.longDescription,
+        basePrice: catalogService.basePrice,
+        baseHours: catalogService.baseHours,
+        pricingModel: catalogService.pricingModel,
+        billingCycle: catalogService.billingCycle,
+        vatRate: catalogService.vatRate,
+        isVatApplicable: catalogService.isVatApplicable,
+        frequencyOptions: catalogService.frequencyOptions.join(','),
+        defaultFrequency: catalogService.defaultFrequency,
+        applicableEntityTypes: catalogService.applicableEntityTypes.join(','),
+        complexityFactors: JSON.stringify(catalogService.complexityFactors),
+        requirements: JSON.stringify(catalogService.requirements),
+        deliverables: JSON.stringify(catalogService.deliverables),
+        regulatoryNotes: catalogService.regulatoryNotes,
+        tags: catalogService.tags.join(','),
+        isPopular: catalogService.isPopular,
         isActive: true,
       },
     });

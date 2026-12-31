@@ -8,14 +8,14 @@ import { z } from 'zod';
 import { prisma } from '../config/database.js';
 import { asyncHandler, ApiError } from '../middleware/errorHandler.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { billingCycles, vatRates } from '../data/ukAccountancyServices.js';
 import {
-  billingCycles,
-  vatRates,
-  allServices,
-  serviceCategories,
-} from '../data/ukAccountancyServices.js';
+  getCatalogueServicesForSector,
+  getServiceCategoriesForSector,
+} from '../data/sectorCatalogue.js';
 import { ensureTenantUkServiceCatalogue } from '../services/catalogueSeedService.js';
 import { billingCycleSchema } from '../utils/billingCycleSchema.js';
+import { loadTenantSector } from '../utils/tenantSectorSettings.js';
 
 const router = Router();
 
@@ -45,9 +45,10 @@ router.get(
 router.get(
   '/categories',
   asyncHandler(async (req, res) => {
+    const sector = req.tenantId ? await loadTenantSector(req.tenantId) : 'accountancy';
     res.json({
       success: true,
-      data: serviceCategories,
+      data: getServiceCategoriesForSector(sector),
     });
   })
 );
@@ -59,7 +60,8 @@ router.get(
   asyncHandler(async (req, res) => {
     const { category, entityType } = req.query;
 
-    let services = allServices;
+    const sector = await loadTenantSector(req.tenantId!);
+    let services = getCatalogueServicesForSector(sector);
 
     // Filter by category if provided
     if (category) {
@@ -97,7 +99,10 @@ router.post(
     const tenantId = req.tenantId!;
 
     // Find service in catalog
-    const catalogService = allServices.find((s) => s.name === serviceName);
+    const sector = await loadTenantSector(tenantId);
+    const catalogService = getCatalogueServicesForSector(sector).find(
+      (s) => s.name === serviceName
+    );
     if (!catalogService) {
       throw new ApiError('SERVICE_NOT_FOUND', 'Service not found in catalog', 404);
     }

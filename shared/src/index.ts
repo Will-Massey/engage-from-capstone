@@ -11,6 +11,14 @@ export {
   type FormattedCoverLetter,
 } from './coverLetter.js';
 export {
+  TENANT_SECTORS,
+  DEFAULT_TENANT_SECTOR,
+  isTenantSector,
+  getTenantSector,
+  isAgencySector,
+  type TenantSector,
+} from './tenantSector.js';
+export {
   IMPOSSIBLE_QUOTE_DATE,
   IMPOSSIBLE_VALID_UNTIL_DATE,
   USUAL_PROPOSAL_EXPIRY_DAYS,

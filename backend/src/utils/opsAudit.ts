@@ -6,6 +6,7 @@ export type OpsAuditAction =
   | 'admin.fix-schema'
   | 'admin.db-status'
   | 'admin.first-wins'
+  | 'admin.tenants.create'
   | 'admin.grok-connector.mint'
   | 'admin.grok-connector.revoke'
   | 'admin.grok-connector.list'
