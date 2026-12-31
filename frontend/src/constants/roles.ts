@@ -3,6 +3,9 @@ export const FULL_ACCESS_ROLES = new Set(['ADMIN', 'MD']);
 
 export const APPROVER_ROLES = new Set(['ADMIN', 'PARTNER', 'MD', 'MANAGER']);
 
+/** Firm owners and admins who may approve held client emails. */
+export const CLIENT_EMAIL_OWNER_ROLES = new Set(['ADMIN', 'MD', 'PARTNER']);
+
 export const STAFF_WITH_AI = new Set(['ADMIN', 'PARTNER', 'MD', 'MANAGER', 'SENIOR']);
 
 export function hasFullAccess(role?: string | null): boolean {
@@ -11,6 +14,10 @@ export function hasFullAccess(role?: string | null): boolean {
 
 export function isApprover(role?: string | null): boolean {
   return !!role && APPROVER_ROLES.has(role);
+}
+
+export function canDecideClientEmails(role?: string | null): boolean {
+  return !!role && CLIENT_EMAIL_OWNER_ROLES.has(role);
 }
 
 /** Roles that see operational/analytical sidebar items - hidden from JUNIOR to keep their nav focused on delivery. */

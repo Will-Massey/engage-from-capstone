@@ -1,5 +1,4 @@
 import { prisma } from '../config/database.js';
-import { tenantMailer } from '../services/tenantMailer.js';
 import logger from '../config/logger.js';
 import {
   tryGenerateFollowUpEmail,
@@ -7,6 +6,7 @@ import {
 } from '../services/ai/lifecycleAiEmailService.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import { sendOrHoldAutomatedClientEmail } from '../services/clientEmailApprovals/queue.js';
 
 /**
  * Email Automation Job
@@ -259,20 +259,31 @@ async function sendFollowUp(proposal: any, config: FollowUpConfig): Promise<bool
       body = template.body;
     }
 
-    const result = await tenantMailer.send({
+    const result = await sendOrHoldAutomatedClientEmail({
       tenantId: proposal.tenantId,
+      settingsJson: proposal.tenant?.settings,
+      source: 'EMAIL_AUTOMATION',
+      sourceKey: `emailAutomation:${proposal.id}:${config.actionTag}`,
+      recipientEmail: proposal.client.contactEmail,
+      recipientName: proposal.client.contactName || proposal.client.name,
+      subject,
+      bodyText: body,
+      bodyHtml: body.replace(/\n/g, '<br>'),
+      replyTo: proposal.createdBy?.email,
       messageType: 'FOLLOW_UP',
-      message: {
-        to: proposal.client.contactEmail,
-        subject,
-        text: body,
-        html: body.replace(/\n/g, '<br>'),
-        replyTo: proposal.createdBy?.email,
-      },
-      relatedIds: { proposalId: proposal.id, clientId: proposal.clientId },
+      relatedProposalId: proposal.id,
+      relatedClientId: proposal.clientId,
+      payload: { kind: config.kind, actionTag: config.actionTag, template: config.template },
     });
 
-    if (result.success) {
+    if (result.outcome === 'held' || result.outcome === 'already_handled') {
+      logger.info(
+        `Follow-up email held for approval for proposal ${proposal.id} (${config.actionTag})`
+      );
+      return true;
+    }
+
+    if (result.outcome === 'sent') {
       // Log the follow-up
       await prisma.activityLog.create({
         data: {
@@ -293,10 +304,10 @@ async function sendFollowUp(proposal: any, config: FollowUpConfig): Promise<bool
 
       logger.info(`Follow-up email sent for proposal ${proposal.id} (${config.actionTag})`);
       return true;
-    } else {
-      logger.error(`Failed to send follow-up for proposal ${proposal.id}: ${result.error}`);
-      return false;
     }
+
+    logger.error(`Follow-up email did not send for proposal ${proposal.id}: ${result.error}`);
+    return false;
   } catch (error) {
     logger.error(`Error sending follow-up for proposal ${proposal.id}:`, error);
     return false;

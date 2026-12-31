@@ -390,6 +390,8 @@ model Tenant {
   grokDraftConfirmations GrokDraftConfirmation[]
   xaiUsages             XaiUsage[]
   voicePendingChanges   VoicePendingChange[]
+  clientEmailApprovals  ClientEmailApproval[]
+  clientEmailNotices    ClientEmailNotice[]
 
   @@index([subdomain])
   @@index([isActive])
@@ -1762,4 +1764,70 @@ model MailAiReplyDraft {
   @@index([tenantId, status])
   @@index([tenantId, conversationId])
   @@map("mail_ai_reply_drafts")
+}
+
+// ==================== CLIENT EMAIL APPROVALS ====================
+
+enum ClientEmailApprovalStatus {
+  PENDING
+  SENDING
+  SENT
+  REJECTED
+}
+
+enum ClientEmailApprovalSource {
+  EMAIL_AUTOMATION
+  PROPOSAL_CHASE
+  TOUCHPOINT
+  MAIL_AUTO_REPLY
+  DOCUMENT_REQUEST
+}
+
+/// Automatic client-facing email held until a firm owner or admin approves or
+/// rejects it. Switching the firm back to fully automated does not send these.
+model ClientEmailApproval {
+  id                       String                     @id @default(uuid())
+  tenantId                 String
+  tenant                   Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status                   ClientEmailApprovalStatus  @default(PENDING)
+  source                   ClientEmailApprovalSource
+  sourceJob                String
+  sourceKey                String
+  recipientEmail           String
+  recipientName            String?
+  subject                  String
+  bodyText                 String                     @db.Text
+  bodyHtml                 String?                    @db.Text
+  replyTo                  String?
+  messageType              String
+  relatedProposalId        String?
+  relatedClientId          String?
+  relatedTouchpointId      String?
+  relatedMailDraftId       String?
+  relatedDocumentRequestId String?
+  payloadJson              String                     @default("{}")
+  createdAt                DateTime                   @default(now())
+  decidedAt                DateTime?
+  decidedById              String?
+  sentAt                   DateTime?
+  rejectReason             String?
+
+  @@unique([tenantId, sourceKey])
+  @@index([tenantId, status, createdAt])
+  @@index([relatedTouchpointId, status])
+  @@map("client_email_approvals")
+}
+
+/// One staff notice email per firm per Europe/London calendar day.
+/// Stored separately from tenant.settings so a notice cannot overwrite a
+/// settings save that happens at the same moment.
+model ClientEmailNotice {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  noticeDay String
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, noticeDay])
+  @@map("client_email_notices")
 }

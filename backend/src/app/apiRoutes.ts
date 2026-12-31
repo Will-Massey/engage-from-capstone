@@ -42,6 +42,7 @@ import publicPracticeLettersRoutes from '../routes/publicPracticeLetters.js';
 import commsRoutes from '../routes/comms.js';
 import formsRoutes from '../routes/forms.js';
 import pricingRoutes from '../routes/pricing.js';
+import emailApprovalsRoutes from '../routes/emailApprovals.js';
 
 // Import middleware
 import { extractTenant } from '../middleware/tenant.js';
@@ -75,6 +76,7 @@ export function mountApiRoutes(app: express.Express): void {
   app.use('/api/regulatory', extractTenant, regulatoryRoutes);
   app.use('/api/clara', extractTenant, claraRoutes);
   app.use('/api/touchpoints', extractTenant, touchpointRoutes);
+  app.use('/api/email-approvals', extractTenant, emailApprovalsRoutes);
   app.use('/api/automation', extractTenant, automationRoutes);
   app.use('/api/uploads', extractTenant, uploadsRoutes);
   app.use('/api/ai', extractTenant, aiRoutes);

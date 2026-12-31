@@ -236,7 +236,8 @@ export async function processNewInboundMessages(
         tenantId,
         tenant?.name ?? undefined,
         settings,
-        messageId
+        messageId,
+        tenant?.settings
       );
       if (consumed) generated++;
     } catch (err: any) {
@@ -267,7 +268,8 @@ async function processOneMessage(
   tenantId: string,
   tenantName: string | undefined,
   settings: { enabled: boolean; mode: 'draft' | 'auto'; businessHoursOnly: boolean },
-  messageId: string
+  messageId: string,
+  tenantSettings?: string | null
   /** True when this message consumed a generation slot (the AI was called). */
 ): Promise<boolean> {
   const inbound = await prisma.mailMessage.findFirst({ where: { id: messageId, tenantId } });
@@ -352,6 +354,29 @@ async function processOneMessage(
   }
 
   if (settings.mode !== 'auto') return true;
+
+  const { requiresClientEmailApproval } = await import('../clientEmailApprovals/settings.js');
+  if (requiresClientEmailApproval(tenantSettings)) {
+    const { queueAutomaticClientEmail } = await import('../clientEmailApprovals/queue.js');
+    const { notifyStaffOfWaitingApprovals } = await import('../clientEmailApprovals/notify.js');
+    const queued = await queueAutomaticClientEmail({
+      tenantId,
+      source: 'MAIL_AUTO_REPLY',
+      sourceKey: `mailAutoReply:${draft.id}`,
+      recipientEmail: inbound.fromAddress,
+      recipientName: null,
+      subject,
+      bodyText: generatedBody,
+      messageType: 'OTHER',
+      relatedClientId: inbound.clientId,
+      relatedMailDraftId: draft.id,
+      payload: { conversationId: inbound.conversationId || '' },
+    });
+    if (queued.created) {
+      await notifyStaffOfWaitingApprovals(tenantId);
+    }
+    return true;
+  }
 
   const failingGuard = await findFailingGuard(
     tenantId,

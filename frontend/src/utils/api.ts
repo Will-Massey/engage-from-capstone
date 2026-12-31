@@ -770,6 +770,19 @@ export const apiClient = {
   getNotifications: () =>
     api.get('/notifications') as Promise<ApiResponse<import('./notifications').NotificationItem[]>>,
 
+  getEmailApprovalSummary: () =>
+    api.get('/email-approvals/summary') as Promise<
+      ApiResponse<{ pendingCount: number; clientEmailMode: string }>
+    >,
+
+  listEmailApprovals: () => api.get('/email-approvals') as Promise<ApiResponse<unknown[]>>,
+
+  approveEmailApproval: (id: string) =>
+    api.post(`/email-approvals/${id}/approve`) as Promise<ApiResponse<unknown>>,
+
+  rejectEmailApproval: (id: string, reason?: string) =>
+    api.post(`/email-approvals/${id}/reject`, { reason }) as Promise<ApiResponse<unknown>>,
+
   sendProposal: (id: string, email?: SendProposalEmailPayload) =>
     api.post(`/proposals/${id}/send`, {
       ...(email

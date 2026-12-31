@@ -26,6 +26,19 @@ import {
 } from '../templates/touchpoint.js';
 import { tryGenerateTouchpointEmail } from '../services/ai/lifecycleAiEmailService.js';
 import { recordPracticeFirstWin } from '../services/firstWin.js';
+import {
+  findApprovalBySourceKey,
+  heldTouchpointIdsForTenant,
+  sendOrHoldAutomatedClientEmail,
+} from '../services/clientEmailApprovals/queue.js';
+import { requiresClientEmailApproval } from '../services/clientEmailApprovals/settings.js';
+import {
+  roundRobinTake,
+  takeUnheldDue,
+  TOUCHPOINT_PER_TENANT_BATCH,
+  TOUCHPOINT_PER_TENANT_SCAN,
+  TOUCHPOINT_RUN_CAP,
+} from './touchpointDueSelection.js';
 
 import type {
   ClientLifecycleStage,
@@ -87,34 +100,56 @@ export async function runTouchpointEngine(): Promise<{
 async function findDueTouchpoints() {
   const now = new Date();
 
-  return prisma.touchpoint.findMany({
-    where: {
-      status: 'PENDING',
-      scheduledFor: { lte: now },
-      client: {
-        touchpointsPaused: false,
-        isActive: true,
+  const where = {
+    status: 'PENDING' as const,
+    scheduledFor: { lte: now },
+    client: {
+      touchpointsPaused: false,
+      isActive: true,
+    },
+  };
+
+  const include = {
+    client: {
+      select: {
+        id: true,
+        name: true,
+        contactName: true,
+        contactEmail: true,
+        lifecycleStage: true,
+        marketingConsent: true,
+        touchpointsPaused: true,
+        tenantId: true,
       },
     },
-    include: {
-      client: {
-        select: {
-          id: true,
-          name: true,
-          contactName: true,
-          contactEmail: true,
-          lifecycleStage: true,
-          marketingConsent: true,
-          touchpointsPaused: true,
-          tenantId: true,
-        },
-      },
-      template: true,
-      tenant: { select: { id: true, name: true, settings: true } },
-    },
-    orderBy: { scheduledFor: 'asc' },
-    take: 200, // safety cap per run
+    template: true,
+    tenant: { select: { id: true, name: true, settings: true } },
+  };
+
+  // Fetch a bounded slice per firm, skip that firm's held emails, then
+  // round-robin. One firm's approval queue cannot occupy the run or make
+  // the due query depend on every other firm's held items.
+  const tenantGroups = await prisma.touchpoint.groupBy({
+    by: ['tenantId'],
+    where,
   });
+
+  const perTenant = await Promise.all(
+    tenantGroups.map(async (group) => {
+      const [heldIds, candidates] = await Promise.all([
+        heldTouchpointIdsForTenant(group.tenantId),
+        prisma.touchpoint.findMany({
+          where: { ...where, tenantId: group.tenantId },
+          include,
+          orderBy: { scheduledFor: 'asc' },
+          take: TOUCHPOINT_PER_TENANT_SCAN,
+        }),
+      ]);
+      return takeUnheldDue(candidates, heldIds, TOUCHPOINT_PER_TENANT_BATCH);
+    })
+  );
+
+  return roundRobinTake(perTenant, TOUCHPOINT_RUN_CAP);
 }
 
 async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpoints>>[number]) {
@@ -130,6 +165,58 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
   if (template?.isMarketing && !client.marketingConsent) {
     await markSkipped(tp.id, 'Marketing consent not granted');
     return { skipped: true };
+  }
+
+  // Approval-mode firms hold automatic client emails for an owner or admin.
+  // Held touchpoints stay out of the due query so they cannot crowd out other firms.
+  if (tp.channel === 'EMAIL' && requiresClientEmailApproval(tenant?.settings)) {
+    const sourceKey = `touchpoint:${tp.id}`;
+    const existing = await findApprovalBySourceKey(tp.tenantId, sourceKey);
+    if (existing) {
+      return { humanApproval: existing.status === 'PENDING' || existing.status === 'SENDING' };
+    }
+    const prepared = await prepareTouchpointMessage(tp);
+    if (!prepared.ok) {
+      logger.error(`Could not prepare touchpoint ${tp.id}: ${prepared.error}`);
+      return { error: true };
+    }
+    const held = await sendOrHoldAutomatedClientEmail({
+      tenantId: tp.tenantId,
+      settingsJson: tenant?.settings,
+      source: 'TOUCHPOINT',
+      sourceKey,
+      recipientEmail: client.contactEmail,
+      recipientName: client.contactName || client.name,
+      subject: prepared.subject,
+      bodyText: prepared.textBody,
+      bodyHtml: prepared.htmlBody,
+      messageType: 'TOUCHPOINT',
+      relatedClientId: client.id,
+      relatedTouchpointId: tp.id,
+      payload: { stage: tp.stage },
+    });
+    if (held.outcome === 'held' || held.outcome === 'already_handled') {
+      await logActivity({
+        tenantId: tp.tenantId,
+        action: `${TOUCHPOINT_ACTION_PREFIX}AWAITING_APPROVAL`,
+        entityType: 'TOUCHPOINT',
+        entityId: tp.id,
+        clientId: client.id,
+        description: `Touchpoint awaiting approval: ${tp.stage}`,
+      });
+      return { humanApproval: true };
+    }
+    if (held.outcome === 'send_failed') {
+      logger.error(`Touchpoint ${tp.id} did not send: ${held.error}`);
+      return { error: true };
+    }
+    if (held.outcome === 'sent') {
+      await prisma.touchpoint.update({
+        where: { id: tp.id },
+        data: { status: 'SENT', sentAt: new Date() },
+      });
+      return { sent: true };
+    }
   }
 
   // Human approval gate
@@ -191,11 +278,15 @@ async function processDueTouchpoint(tp: Awaited<ReturnType<typeof findDueTouchpo
   }
 }
 
-async function sendTouchpoint(tp: any): Promise<SendResult> {
+async function prepareTouchpointMessage(
+  tp: any
+): Promise<
+  { ok: true; subject: string; htmlBody: string; textBody: string } | { ok: false; error: string }
+> {
   const { client, template, tenant, channel } = tp;
 
   if (!template) {
-    return { success: false, error: 'No template attached' };
+    return { ok: false, error: 'No template attached' };
   }
 
   const mergeExtras = await buildTouchpointMergeExtras(tp.stage, client.id, tp.tenantId);
@@ -238,6 +329,24 @@ async function sendTouchpoint(tp: any): Promise<SendResult> {
       logger.info(`Using Clara touchpoint email for client ${client.id} (${tp.stage})`);
     }
   }
+
+  return { ok: true, subject, htmlBody, textBody };
+}
+
+async function sendTouchpoint(
+  tp: any,
+  override?: { subject: string; bodyText: string }
+): Promise<SendResult> {
+  const { client, channel } = tp;
+
+  const prepared = await prepareTouchpointMessage(tp);
+  if (!prepared.ok) {
+    return { success: false, error: prepared.error };
+  }
+
+  const subject = override?.subject || prepared.subject;
+  const textBody = override?.bodyText || prepared.textBody;
+  const htmlBody = override?.bodyText ? override.bodyText.replace(/\n/g, '<br>') : prepared.htmlBody;
 
   const attachments = await buildTouchpointAttachments(tp.stage, client.id, tp.tenantId);
 
@@ -808,18 +917,19 @@ function inferNextStep(stage: ClientLifecycleStage): string {
 /**
  * Admin helper: approve and immediately send a human-gated touchpoint
  */
-export async function approveAndSendTouchpoint(
+export async function sendApprovedTouchpoint(
   touchpointId: string,
   tenantId: string,
-  userId?: string
+  userId?: string,
+  override?: { subject: string; bodyText: string }
 ): Promise<boolean> {
   const tp = await prisma.touchpoint.findFirst({
     where: { id: touchpointId, tenantId },
     include: { client: true, tenant: true, template: true },
   });
-  if (!tp || tp.status !== 'PENDING' || !tp.requiresHumanApproval) return false;
+  if (!tp || tp.status !== 'PENDING') return false;
 
-  const result = await sendTouchpoint(tp);
+  const result = await sendTouchpoint(tp, override);
   if (result.success) {
     await prisma.touchpoint.update({
       where: { id: touchpointId },
@@ -835,6 +945,10 @@ export async function approveAndSendTouchpoint(
       await fireStageWebhook(tp.tenantId, tp.clientId, tp.stage, newStage);
     }
 
+    if (tp.stage === 'INFO_REQUESTED') {
+      await scheduleInfoChaseEscalation(tp.clientId, tp);
+    }
+
     await logActivity({
       tenantId: tp.tenantId,
       action: `${TOUCHPOINT_ACTION_PREFIX}APPROVED_AND_SENT`,
@@ -845,6 +959,24 @@ export async function approveAndSendTouchpoint(
     return true;
   }
   return false;
+}
+
+export async function approveAndSendTouchpoint(
+  touchpointId: string,
+  tenantId: string,
+  userId?: string
+): Promise<boolean> {
+  const queued = await findApprovalBySourceKey(tenantId, `touchpoint:${touchpointId}`);
+  if (queued && (queued.status === 'PENDING' || queued.status === 'SENDING')) {
+    return false;
+  }
+
+  const tp = await prisma.touchpoint.findFirst({
+    where: { id: touchpointId, tenantId },
+    select: { requiresHumanApproval: true, status: true },
+  });
+  if (!tp || tp.status !== 'PENDING' || !tp.requiresHumanApproval) return false;
+  return sendApprovedTouchpoint(touchpointId, tenantId, userId);
 }
 
 /**

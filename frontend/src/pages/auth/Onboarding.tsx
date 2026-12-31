@@ -98,6 +98,9 @@ const Onboarding = () => {
   });
   const [heardAbout, setHeardAbout] = useState('');
   const [heardAboutOther, setHeardAboutOther] = useState('');
+  const [clientEmailMode, setClientEmailMode] = useState<
+    'fully_automated' | 'approve_before_sending' | ''
+  >('');
 
   const {
     register,
@@ -151,6 +154,7 @@ const Onboarding = () => {
         ...(attribution.utmMedium ? { utmMedium: attribution.utmMedium } : {}),
         ...(attribution.utmCampaign ? { utmCampaign: attribution.utmCampaign } : {}),
         ...(attribution.referrer ? { signupReferrer: attribution.referrer } : {}),
+        clientEmailMode: clientEmailMode || 'fully_automated',
       })) as any;
 
       if (response.success) {
@@ -184,6 +188,12 @@ const Onboarding = () => {
 
     if (currentStep === 1) {
       fieldsToValidate = ['subdomain', 'name'];
+      if (!clientEmailMode) {
+        toast.error('Please choose how client emails should be sent', {
+          id: 'client-email-mode-required',
+        });
+        return;
+      }
     } else if (currentStep === 2) {
       if (!claraProfile.practiceSize) {
         toast.error('Please tell us your practice size');
@@ -337,6 +347,48 @@ const Onboarding = () => {
                 <p className="mt-1 text-sm text-red-600">✗ Subdomain already taken</p>
               )}
             </div>
+
+            <fieldset className="space-y-3" aria-required="true">
+              <legend className="text-sm font-medium text-slate-800">
+                Client emails <span className="text-red-600">*</span>
+              </legend>
+              <p className="text-xs text-slate-500">
+                Required. You can change this later in Settings.
+              </p>
+              <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="clientEmailMode"
+                  checked={clientEmailMode === 'fully_automated'}
+                  onChange={() => setClientEmailMode('fully_automated')}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">Fully automated</span>
+                  <span className="block text-xs text-slate-600">
+                    Send automatic client emails as soon as they are due.
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="clientEmailMode"
+                  checked={clientEmailMode === 'approve_before_sending'}
+                  onChange={() => setClientEmailMode('approve_before_sending')}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">
+                    Approve before sending
+                  </span>
+                  <span className="block text-xs text-slate-600">
+                    Hold automatic client emails until a firm owner or admin approves or rejects
+                    each one.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
 
             <button type="button" onClick={nextStep} className="w-full btn-primary py-2.5">
               Continue
@@ -561,6 +613,14 @@ const Onboarding = () => {
                 <span className="text-sm text-slate-600">Admin:</span>
                 <p className="font-medium">
                   {watch('adminFirstName')} {watch('adminLastName')} ({watch('adminEmail')})
+                </p>
+              </div>
+              <div>
+                <span className="text-sm text-slate-600">Client emails:</span>
+                <p className="font-medium">
+                  {clientEmailMode === 'approve_before_sending'
+                    ? 'Approve before sending'
+                    : 'Fully automated'}
                 </p>
               </div>
               <div className="pt-2 border-t border-slate-200">

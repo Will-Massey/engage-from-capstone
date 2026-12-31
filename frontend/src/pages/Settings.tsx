@@ -30,6 +30,7 @@ import {
   buildProposalTermsPayload,
 } from './settingsCommunicationsHelpers';
 import { isFirmGroupTabVisible, isSettingsTabVisibleForRole } from './settingsTabAccess';
+import { canDecideClientEmails } from '../constants/roles';
 import EmailSettings from '../components/email/EmailSettings';
 import CoverLetterTemplatesManager from '../components/settings/CoverLetterTemplatesManager';
 import FirmGroupSettings from '../components/settings/FirmGroupSettings';
@@ -213,6 +214,10 @@ const Settings = () => {
   });
   const [mailAutoReplySaving, setMailAutoReplySaving] = useState(false);
   const [mailAutoReplyConfirmOpen, setMailAutoReplyConfirmOpen] = useState(false);
+  const [clientEmailMode, setClientEmailMode] = useState<
+    'fully_automated' | 'approve_before_sending' | null
+  >(null);
+  const [clientEmailModeLoadError, setClientEmailModeLoadError] = useState(false);
 
   // Password form state
   const [passwordForm, setPasswordForm] = useState({
@@ -628,6 +633,7 @@ const Settings = () => {
 
   const loadTenantSettings = async () => {
     try {
+      setClientEmailModeLoadError(false);
       const response = (await apiClient.getTenantSettings()) as any;
       if (response.success && response.data) {
         const data = response.data;
@@ -695,6 +701,11 @@ const Settings = () => {
             businessHoursOnly: m.businessHoursOnly !== false,
           }));
         }
+        setClientEmailMode(
+          data.clientEmailMode === 'approve_before_sending'
+            ? 'approve_before_sending'
+            : 'fully_automated'
+        );
         if (data.vat) {
           setVatForm((prev) => ({
             ...prev,
@@ -711,9 +722,11 @@ const Settings = () => {
             allowCard: data.payments.allowCard ?? prev.allowCard,
           }));
         }
+      } else {
+        setClientEmailModeLoadError(true);
       }
     } catch (error) {
-      // Error handled by UI
+      setClientEmailModeLoadError(true);
     }
   };
 
@@ -1970,6 +1983,102 @@ const Settings = () => {
                 </div>
                 <div className="p-6">
                   <EmailSettings />
+                </div>
+              </div>
+
+              <div className="glass-tile overflow-hidden">
+                <div className="px-8 py-5 border-b border-slate-200 dark:border-slate-700 bg-white/40 dark:bg-slate-800/30">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    Client emails
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-300">
+                    Choose whether automatic client emails send straight away, or wait for approval.
+                    Saving mailbox settings does not change this choice.
+                  </p>
+                </div>
+                <div className="p-6 space-y-3">
+                  {clientEmailMode === null ? (
+                    <p className="text-sm text-slate-500">
+                      {clientEmailModeLoadError
+                        ? 'The client email setting could not be loaded.'
+                        : 'Loading the client email setting…'}
+                    </p>
+                  ) : (
+                  <>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="settingsClientEmailMode"
+                      checked={clientEmailMode === 'fully_automated'}
+                      disabled={!canDecideClientEmails(user?.role)}
+                      onChange={() => setClientEmailMode('fully_automated')}
+                      className="mt-1"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        Fully automated
+                      </span>
+                      <span className="block text-xs text-slate-500 dark:text-slate-300">
+                        Send automatic client emails as soon as they are due.
+                      </span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="settingsClientEmailMode"
+                      checked={clientEmailMode === 'approve_before_sending'}
+                      disabled={!canDecideClientEmails(user?.role)}
+                      onChange={() => setClientEmailMode('approve_before_sending')}
+                      className="mt-1"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        Approve before sending
+                      </span>
+                      <span className="block text-xs text-slate-500 dark:text-slate-300">
+                        Hold automatic client emails until a firm owner or admin approves or rejects
+                        each one.
+                      </span>
+                    </span>
+                  </label>
+                  {canDecideClientEmails(user?.role) ? (
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      disabled={isSaving === 'client-email-mode' || clientEmailMode === null}
+                      onClick={() => {
+                        if (!clientEmailMode) return;
+                        void (async () => {
+                          setIsSaving('client-email-mode');
+                          try {
+                            const response = (await apiClient.updateTenantSettings({
+                              clientEmailMode,
+                            })) as { success?: boolean; error?: { message?: string } };
+                            if (response.success) {
+                              toast.success('Client email setting saved');
+                            } else {
+                              toast.error(response.error?.message || 'Could not save settings');
+                            }
+                          } catch (error: unknown) {
+                            const message =
+                              error instanceof Error ? error.message : 'Could not save settings';
+                            toast.error(message);
+                          } finally {
+                            setIsSaving(null);
+                          }
+                        })();
+                      }}
+                    >
+                      {isSaving === 'client-email-mode' ? 'Saving...' : 'Save client email setting'}
+                    </button>
+                  ) : (
+                    <p className="text-xs text-slate-500">
+                      Only a firm owner or admin can change this setting.
+                    </p>
+                  )}
+                  </>
+                  )}
                 </div>
               </div>
 
