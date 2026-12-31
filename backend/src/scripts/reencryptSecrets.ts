@@ -4,13 +4,14 @@
  * Use this after rotating ENCRYPTION_KEY:
  *   1. Set ENCRYPTION_KEY_PREVIOUS to the old key
  *   2. Set ENCRYPTION_KEY to the new key and bump ENCRYPTION_KEY_ID
- *   3. Run this script
- *   4. Remove ENCRYPTION_KEY_PREVIOUS once every value reports the new key id
+ *   3. Run this script (dry-run is the default)
+ *   4. Re-run with --apply to write
+ *   5. Remove ENCRYPTION_KEY_PREVIOUS once every value reports the new key id
  *
  * The script never prints secret values.
  *
- *   npx tsx src/scripts/reencryptSecrets.ts --dry-run
  *   npx tsx src/scripts/reencryptSecrets.ts
+ *   npx tsx src/scripts/reencryptSecrets.ts --apply
  */
 import path from 'path';
 import dotenv from 'dotenv';
@@ -26,8 +27,19 @@ const EMAIL_SECRET_FIELDS = [
   'password',
 ] as const;
 
-function argFlag(flag: string): boolean {
-  return process.argv.includes(flag);
+const BATCH_SIZE = 50;
+
+export function wantsApply(argv: string[] = process.argv): boolean {
+  return argv.includes('--apply');
+}
+
+export function assertRotationKeys(env: NodeJS.ProcessEnv = process.env): void {
+  if (!env.ENCRYPTION_KEY?.trim()) {
+    throw new Error('ENCRYPTION_KEY is required before re-encryption');
+  }
+  if (!env.ENCRYPTION_KEY_PREVIOUS?.trim()) {
+    throw new Error('ENCRYPTION_KEY_PREVIOUS is required before re-encryption');
+  }
 }
 
 function reencryptField(value: unknown): { next: unknown; changed: boolean } {
@@ -81,6 +93,15 @@ function reencryptSettings(settings: Record<string, unknown>): {
   return { next, changed };
 }
 
+async function writeBatches<T>(
+  rows: T[],
+  writeBatch: (batch: T[]) => Promise<void>
+): Promise<void> {
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    await writeBatch(rows.slice(i, i + BATCH_SIZE));
+  }
+}
+
 async function main(): Promise<void> {
   if (!process.env.DATABASE_URL) {
     dotenv.config({ path: path.resolve(process.cwd(), '.env') });
@@ -90,14 +111,17 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const dryRun = argFlag('--dry-run');
+  assertRotationKeys();
+
+  const apply = wantsApply();
   const keyId = currentEncryptionKeyId();
   console.log(`Current encryption key id: ${keyId}`);
-  console.log(dryRun ? 'Dry run: no rows will be written.' : 'Writing re-encrypted values.');
+  console.log(apply ? 'Writing re-encrypted values.' : 'Dry run: no rows will be written.');
 
   const tenants = await prisma.tenant.findMany({ select: { id: true, settings: true } });
   let tenantFields = 0;
   let tenantsUpdated = 0;
+  const tenantWrites: Array<{ id: string; settings: string }> = [];
   for (const tenant of tenants) {
     let parsed: Record<string, unknown> = {};
     try {
@@ -110,56 +134,66 @@ async function main(): Promise<void> {
     if (!changed) continue;
     tenantFields += changed;
     tenantsUpdated += 1;
-    if (!dryRun) {
-      await prisma.tenant.update({
-        where: { id: tenant.id },
-        data: { settings: JSON.stringify(next) },
-      });
-    }
+    tenantWrites.push({ id: tenant.id, settings: JSON.stringify(next) });
   }
 
   const users = await prisma.user.findMany({
     where: { twoFactorSecret: { not: null } },
     select: { id: true, twoFactorSecret: true },
   });
-  let userSecrets = 0;
+  const userWrites: Array<{ id: string; twoFactorSecret: string }> = [];
   for (const user of users) {
     const result = reencryptField(user.twoFactorSecret);
     if (!result.changed) continue;
-    userSecrets += 1;
-    if (!dryRun) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { twoFactorSecret: String(result.next) },
-      });
-    }
+    userWrites.push({ id: user.id, twoFactorSecret: String(result.next) });
   }
 
-  const aiKeys = dryRun ? { updated: 0, skipped: 0 } : await rewrapTenantAiProviderKeys();
-  if (dryRun) {
-    const rows = await prisma.tenantAiProviderKey.findMany({
-      select: { wrappedDek: true, encryptionKeyId: true },
+  const aiKeys = await rewrapTenantAiProviderKeys({ dryRun: true, batchSize: BATCH_SIZE });
+
+  if (apply) {
+    await writeBatches(tenantWrites, async (batch) => {
+      await prisma.$transaction(
+        batch.map((row) =>
+          prisma.tenant.update({
+            where: { id: row.id },
+            data: { settings: row.settings },
+          })
+        )
+      );
     });
-    aiKeys.updated = rows.filter(
-      (row) => needsReencryption(row.wrappedDek) || row.encryptionKeyId !== keyId
-    ).length;
-    aiKeys.skipped = rows.length - aiKeys.updated;
+    await writeBatches(userWrites, async (batch) => {
+      await prisma.$transaction(
+        batch.map((row) =>
+          prisma.user.update({
+            where: { id: row.id },
+            data: { twoFactorSecret: row.twoFactorSecret },
+          })
+        )
+      );
+    });
+    await rewrapTenantAiProviderKeys({ dryRun: false, batchSize: BATCH_SIZE });
   }
 
   console.log(`Tenants scanned: ${tenants.length}`);
   console.log(
     `Tenant secret fields to rewrite: ${tenantFields} across ${tenantsUpdated} practices`
   );
-  console.log(`User two-factor secrets to rewrite: ${userSecrets}`);
+  console.log(`User two-factor secrets to rewrite: ${userWrites.length}`);
   console.log(`Firm AI keys to rewrap: ${aiKeys.updated} (already current: ${aiKeys.skipped})`);
 }
 
-main()
-  .catch((err: unknown) => {
-    const message = err instanceof Error ? err.message : 'Re-encryption could not complete';
-    console.error(message);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const invokedName = process.argv[1] ? path.basename(process.argv[1]) : '';
+const invokedDirectly =
+  invokedName === 'reencryptSecrets.ts' || invokedName === 'reencryptSecrets.js';
+
+if (invokedDirectly) {
+  main()
+    .catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Re-encryption could not complete';
+      console.error(message);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

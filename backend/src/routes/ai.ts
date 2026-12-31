@@ -31,7 +31,7 @@ import { chatCompletion } from '../services/ai/aiClient.js';
 import { dedupeLeadingGreetings } from '@uk-proposal-platform/shared';
 import { autoFitProposal, generateClientBrief } from '../services/ai/clientFitService.js';
 import { generateFollowUpEmail } from '../services/ai/lifecycleAiEmailService.js';
-import { checkAiTokenBudget, getAiStatusMeta } from '../services/ai/aiClient.js';
+import { checkAiTokenBudget, getAiStatusMetaForTenant } from '../services/ai/aiClient.js';
 import { AI_FEATURE_FLAGS } from '../config/featureFlags.js';
 import { getRegulatoryAlerts } from '../services/ai/regulatoryWatcherService.js';
 import { advisePricing, type PricingAdvisorLineInput } from '../services/regulatoryFitService.js';
@@ -70,7 +70,7 @@ router.use(authorize('ADMIN', 'PARTNER', 'MD', 'MANAGER', 'SENIOR'));
 router.get(
   '/status',
   asyncHandler(async (req, res) => {
-    const meta = getAiStatusMeta();
+    const meta = await getAiStatusMetaForTenant(req.user?.tenantId);
     res.json({
       success: true,
       data: {
@@ -218,10 +218,10 @@ router.post(
       })
       .parse(req.body);
 
-    if (!isAiConfigured()) {
+    if (!(await isAiConfigured(req.tenantId))) {
       throw new ApiError(
         'AI_NOT_CONFIGURED',
-        `${AI_COPILOT.name} is not available — preview requires AI to be configured`,
+        `${AI_COPILOT.name} is not available. Preview requires AI to be configured.`,
         503
       );
     }

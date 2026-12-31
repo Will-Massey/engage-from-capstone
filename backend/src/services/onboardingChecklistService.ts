@@ -101,13 +101,13 @@ async function aiChecklist(
   clientName: string,
   practiceName: string
 ): Promise<OnboardingChecklistItem[] | null> {
-  if (!isAiConfigured()) return null;
+  if (!(await isAiConfigured(tenantId))) return null;
 
   const tenant = await prisma.tenant.findUnique({
     where: { id: tenantId },
     select: { settings: true },
   });
-  if (!tenantUseAiEmails(tenant?.settings)) return null;
+  if (!(await tenantUseAiEmails(tenant?.settings, tenantId))) return null;
 
   const serviceList = services
     .map((s) => `- ${s.name}${s.description ? `: ${s.description}` : ''}`)

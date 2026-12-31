@@ -59,6 +59,36 @@ describe('versioned encryption', () => {
     expect(decrypt(rotated)).toBe('refresh-token');
   });
 
+  it('refuses an unknown key id instead of trying the rest of the key ring', async () => {
+    process.env.NODE_ENV = 'test';
+    process.env.ENCRYPTION_KEY = 'e'.repeat(32);
+    process.env.ENCRYPTION_KEY_ID = '1';
+    const first = await loadEncryption();
+    const versioned = first.encrypt('mailbox-secret');
+
+    jest.resetModules();
+    process.env.ENCRYPTION_KEY = 'f'.repeat(32);
+    process.env.ENCRYPTION_KEY_ID = '2';
+    delete process.env.ENCRYPTION_KEY_PREVIOUS;
+    const second = await loadEncryption();
+    expect(() => second.decrypt(versioned)).toThrow(/Could not decrypt data/);
+  });
+
+  it('still decrypts a versioned value written before key-id additional data', async () => {
+    process.env.NODE_ENV = 'test';
+    process.env.ENCRYPTION_KEY = 'g'.repeat(32);
+    process.env.ENCRYPTION_KEY_ID = '1';
+    const key = crypto.createHash('sha256').update(process.env.ENCRYPTION_KEY).digest();
+    const iv = crypto.randomBytes(16);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    let encrypted = cipher.update('pre-aad-secret', 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    const legacyVersioned = `enc:v1:1:${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${encrypted}`;
+
+    const { decrypt } = await loadEncryption();
+    expect(decrypt(legacyVersioned)).toBe('pre-aad-secret');
+  });
+
   it('returns legacy plain values unchanged', async () => {
     process.env.NODE_ENV = 'test';
     process.env.ENCRYPTION_KEY = 'd'.repeat(32);

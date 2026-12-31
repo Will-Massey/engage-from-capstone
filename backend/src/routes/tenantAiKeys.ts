@@ -17,14 +17,17 @@ router.use(authenticate);
 router.get(
   '/',
   asyncHandler(async (req, res) => {
+    const canManage = AI_KEY_ADMIN_ROLES.includes(
+      req.user!.role as (typeof AI_KEY_ADMIN_ROLES)[number]
+    );
     const status = await getTenantAiKeyStatus(req.user!.tenantId);
     res.json({
       success: true,
       data: {
-        ...status,
-        can_manage: AI_KEY_ADMIN_ROLES.includes(
-          req.user!.role as (typeof AI_KEY_ADMIN_ROLES)[number]
-        ),
+        keys: canManage ? status.keys : [],
+        usePlatformKey: status.usePlatformKey,
+        platformFallbackDefault: status.platformFallbackDefault,
+        can_manage: canManage,
       },
     });
   })

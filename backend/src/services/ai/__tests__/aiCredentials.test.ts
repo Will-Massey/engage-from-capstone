@@ -20,7 +20,7 @@ jest.mock('../../tenantAiKeys.js', () => ({
 }));
 
 import { listFirmProviders, loadFirmProviderSecret } from '../../tenantAiKeys.js';
-import { resolveAiCredentials } from '../aiCredentials';
+import { resolveAiCredentials, tenantHasAiCredentials } from '../aiCredentials';
 
 describe('AI credential fallback', () => {
   const ORIGINAL = { ...process.env };
@@ -52,6 +52,12 @@ describe('AI credential fallback', () => {
     expect(resolved.source).toBe('firm');
     expect(resolved.provider).toBe('openai');
     expect(resolved.apiKey).toBe('firm-openai-key-not-real');
+  });
+
+  it('treats a practice key as configured even when the platform key is absent', async () => {
+    delete process.env.XAI_API_KEY;
+    (listFirmProviders as jest.Mock).mockResolvedValue(['xai']);
+    await expect(tenantHasAiCredentials('tenant-1')).resolves.toBe(true);
   });
 
   it('does not use the platform key when the practice has switched fallback off', async () => {

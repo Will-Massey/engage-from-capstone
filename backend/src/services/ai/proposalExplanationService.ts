@@ -37,7 +37,7 @@ export async function generateProposalExplanation(
   userId: string | undefined,
   input: ProposalExplanationInput
 ): Promise<string> {
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(tenantId))) {
     throw new ApiError(
       'AI_NOT_CONFIGURED',
       `${AI_COPILOT.name} is not configured on this server`,

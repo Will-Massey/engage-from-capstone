@@ -265,7 +265,7 @@ async function generateSignalCoverLetter(
 ): Promise<{ coverLetter: string; ai: boolean }> {
   const fallback = buildFallbackCoverLetter(signal.client.name, signal, services);
 
-  if (!ctx.settings.useAiCoverLetter || !isAiConfigured()) {
+  if (!ctx.settings.useAiCoverLetter || !(await isAiConfigured(ctx.tenantId))) {
     return { coverLetter: fallback, ai: false };
   }
 
@@ -537,7 +537,7 @@ async function runClaraDraftingForTenantInner(
 
         const renewal = await createRenewalDraft(tenantId, original.createdById, original.id, {
           upliftPercent: settings.renewalUpliftPercent,
-          useAiCoverLetter: settings.useAiCoverLetter && isAiConfigured(),
+          useAiCoverLetter: settings.useAiCoverLetter && (await isAiConfigured(tenantId)),
           bulkRenewal: true,
           // Keep the accepted original live until a human approves the renewal
           // (deferred archive in routes/proposals/approvals.ts).

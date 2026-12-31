@@ -12,7 +12,7 @@ export interface Proposal {
 }
 
 export class AIEmailService {
-  isAvailable(): boolean {
+  async isAvailable(): Promise<boolean> {
     return isAiConfigured();
   }
 
@@ -38,7 +38,7 @@ export class AIEmailService {
     emailText: string,
     _goal: 'professional' | 'concise' | 'persuasive'
   ): Promise<string> {
-    if (!isAiConfigured()) {
+    if (!(await isAiConfigured())) {
       return emailText;
     }
     const { chatCompletion } = await import('./ai/aiClient.js');

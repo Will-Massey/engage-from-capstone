@@ -88,7 +88,7 @@ async function askClara(
   user: string,
   tenantId: string
 ): Promise<ChaseDraft | null> {
-  if (!isAiConfigured()) return null;
+  if (!(await isAiConfigured(tenantId))) return null;
   try {
     const result = await chatCompletion(
       [

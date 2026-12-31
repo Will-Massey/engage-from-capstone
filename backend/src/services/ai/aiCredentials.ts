@@ -125,7 +125,7 @@ export async function resolveAiCredentials(
   if (!platform) {
     throw new ApiError(
       'AI_NOT_CONFIGURED',
-      `${AI_COPILOT.name} is not available on this server — contact your administrator`,
+      `${AI_COPILOT.name} is not available on this server. Contact your administrator.`,
       503
     );
   }
@@ -133,8 +133,17 @@ export async function resolveAiCredentials(
 }
 
 export async function tenantHasAiCredentials(tenantId?: string): Promise<boolean> {
+  const id = tenantId || getAiTenantId();
+  if (id) {
+    try {
+      const providers = await listFirmProviders(id);
+      if (providers.length > 0) return true;
+    } catch {
+      /* fall through to the platform key */
+    }
+  }
   try {
-    await resolveAiCredentials(tenantId);
+    await resolveAiCredentials(id);
     return true;
   } catch {
     return false;

@@ -33,7 +33,7 @@ export async function draftProposalFromVoice(
   }
 
   // cheap basic structured draft for simple input (or when not configured)
-  if (!isAiConfigured() || transcript.length < 40) {
+  if (!(await isAiConfigured(tenantId)) || transcript.length < 40) {
     const basicTitle =
       transcript
         .split(/[.,\n]/)[0]

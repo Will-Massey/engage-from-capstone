@@ -10,6 +10,7 @@ import {
   platformAiProvider,
   redactProviderError,
   resolveAiCredentials,
+  tenantHasAiCredentials,
   type AiProvider,
   type ResolvedAiCredentials,
 } from './aiCredentials.js';
@@ -20,8 +21,8 @@ export function getAiProvider(): AiProvider | null {
   return platformAiProvider();
 }
 
-export function isAiConfigured(): boolean {
-  return getAiProvider() !== null;
+export async function isAiConfigured(tenantId?: string): Promise<boolean> {
+  return tenantHasAiCredentials(tenantId);
 }
 
 export function getAiModel(): string {
@@ -43,6 +44,16 @@ export function getAiStatusMeta(): {
     model: provider ? getAiModel() : '',
     configured: provider !== null,
   };
+}
+
+export async function getAiStatusMetaForTenant(tenantId?: string): Promise<{
+  provider: AiProvider | null;
+  model: string;
+  configured: boolean;
+}> {
+  const configured = await isAiConfigured(tenantId);
+  const meta = getAiStatusMeta();
+  return { ...meta, configured };
 }
 
 export interface ChatMessage {

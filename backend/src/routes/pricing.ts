@@ -96,7 +96,7 @@ router.post(
       })
       .parse(req.body);
 
-    if (!isAiConfigured()) {
+    if (!(await isAiConfigured(req.tenantId))) {
       throw new ApiError(
         'AI_NOT_CONFIGURED',
         `${AI_COPILOT.name} is not configured on this server`,

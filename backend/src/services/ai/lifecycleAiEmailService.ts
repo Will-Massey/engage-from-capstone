@@ -34,8 +34,11 @@ export interface LifecycleEmailDraft {
 }
 
 /** True when AI is configured and tenant has not opted out (useAiEmails !== false). */
-export function tenantUseAiEmails(tenantSettingsJson?: string | null): boolean {
-  if (!isAiConfigured()) return false;
+export async function tenantUseAiEmails(
+  tenantSettingsJson?: string | null,
+  tenantId?: string
+): Promise<boolean> {
+  if (!(await isAiConfigured(tenantId))) return false;
   try {
     const settings = JSON.parse(tenantSettingsJson || '{}');
     return settings.useAiEmails !== false;
@@ -381,7 +384,7 @@ export async function tryGenerateFollowUpEmail(
   tone: LifecycleEmailTone,
   tenantSettings?: string | null
 ): Promise<LifecycleEmailDraft | null> {
-  if (!tenantUseAiEmails(tenantSettings)) return null;
+  if (!(await tenantUseAiEmails(tenantSettings, tenantId))) return null;
   try {
     return await generateFollowUpEmail(tenantId, proposalId, tone);
   } catch {
@@ -396,7 +399,7 @@ export async function tryGenerateTouchpointEmail(
   context: Record<string, string | undefined>,
   tenantSettings?: string | null
 ): Promise<LifecycleEmailDraft | null> {
-  if (!tenantUseAiEmails(tenantSettings)) return null;
+  if (!(await tenantUseAiEmails(tenantSettings, tenantId))) return null;
   try {
     return await generateTouchpointEmail(tenantId, clientId, touchpointType, context);
   } catch {

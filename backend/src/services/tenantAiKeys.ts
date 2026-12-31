@@ -324,25 +324,41 @@ export async function setTenantPlatformKeyFallback(input: {
   return { usePlatformKey: input.usePlatformKey };
 }
 
-export async function rewrapTenantAiProviderKeys(): Promise<{ updated: number; skipped: number }> {
+export async function rewrapTenantAiProviderKeys(options?: {
+  dryRun?: boolean;
+  batchSize?: number;
+}): Promise<{ updated: number; skipped: number }> {
+  const dryRun = options?.dryRun !== false;
+  const batchSize = options?.batchSize ?? 50;
   const rows = await prisma.tenantAiProviderKey.findMany({
     select: { id: true, wrappedDek: true, encryptionKeyId: true },
   });
   let updated = 0;
   let skipped = 0;
+  const pending: Array<{ id: string; wrappedDek: string }> = [];
   for (const row of rows) {
     if (!needsReencryption(row.wrappedDek) && row.encryptionKeyId === currentEncryptionKeyId()) {
       skipped += 1;
       continue;
     }
-    await prisma.tenantAiProviderKey.update({
-      where: { id: row.id },
-      data: {
-        wrappedDek: reencrypt(row.wrappedDek),
-        encryptionKeyId: currentEncryptionKeyId(),
-      },
-    });
-    updated += 1;
+    pending.push({ id: row.id, wrappedDek: reencrypt(row.wrappedDek) });
+  }
+  updated = pending.length;
+  if (dryRun || pending.length === 0) return { updated, skipped };
+
+  for (let i = 0; i < pending.length; i += batchSize) {
+    const batch = pending.slice(i, i + batchSize);
+    await prisma.$transaction(
+      batch.map((row) =>
+        prisma.tenantAiProviderKey.update({
+          where: { id: row.id },
+          data: {
+            wrappedDek: row.wrappedDek,
+            encryptionKeyId: currentEncryptionKeyId(),
+          },
+        })
+      )
+    );
   }
   return { updated, skipped };
 }

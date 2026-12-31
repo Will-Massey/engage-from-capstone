@@ -106,16 +106,33 @@ function decryptWithMaterial(
   material: string,
   ivHex: string,
   tagHex: string,
-  cipherHex: string
+  cipherHex: string,
+  aad?: string
 ): string {
   const iv = Buffer.from(ivHex, 'hex');
   const authTag = Buffer.from(tagHex, 'hex');
   const key = deriveKey(material);
   const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
+  if (aad) decipher.setAAD(Buffer.from(aad, 'utf8'));
   decipher.setAuthTag(authTag);
   let decrypted = decipher.update(cipherHex, 'hex', 'utf8');
   decrypted += decipher.final('utf8');
   return decrypted;
+}
+
+function decryptVersioned(
+  material: string,
+  keyId: string,
+  ivHex: string,
+  tagHex: string,
+  cipherHex: string
+): string {
+  try {
+    return decryptWithMaterial(material, ivHex, tagHex, cipherHex, keyId);
+  } catch {
+    // Rows written before key-id AAD still decrypt with the named key only.
+    return decryptWithMaterial(material, ivHex, tagHex, cipherHex);
+  }
 }
 
 function tryDecryptWithRing(ivHex: string, tagHex: string, cipherHex: string): string {
@@ -162,6 +179,7 @@ export function encrypt(text: string): string {
     const iv = crypto.randomBytes(IV_LENGTH);
     const key = deriveKey(currentKeyMaterial);
     const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
+    cipher.setAAD(Buffer.from(currentKeyId, 'utf8'));
 
     let encrypted = cipher.update(text, 'utf8', 'hex');
     encrypted += cipher.final('hex');
@@ -197,10 +215,10 @@ export function decrypt(encryptedData: string): string {
       }
       const keyId = parts[2];
       const material = materialForId(keyId);
-      if (material) {
-        return decryptWithMaterial(material, parts[3], parts[4], parts[5]);
+      if (!material) {
+        throw new Error('Unknown encryption key id');
       }
-      return tryDecryptWithRing(parts[3], parts[4], parts[5]);
+      return decryptVersioned(material, keyId, parts[3], parts[4], parts[5]);
     }
 
     const parts = encryptedData.split(':');

@@ -313,7 +313,7 @@ export async function askPublicProposalQuestion(
   const ctx = buildPublicProposalContext(proposal);
   const trimmed = question.trim();
 
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(proposal.tenantId))) {
     return {
       answer: `${AI_COPILOT.name} isn't available right now. Please contact ${ctx.practice.name} directly with your question.`,
       source: 'unavailable' as const,
@@ -355,7 +355,7 @@ export async function askPublicProposalQuestion(
 export async function getPublicSigningSummary(proposal: PublicProposalRecord) {
   const ctx = buildPublicProposalContext(proposal);
 
-  if (!isAiConfigured()) {
+  if (!(await isAiConfigured(proposal.tenantId))) {
     const summary = ruleBasedSigningSummary(proposal);
     return { summary, source: 'rules' as const };
   }

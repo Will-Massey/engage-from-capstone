@@ -20,7 +20,7 @@ export async function classifyDeclineReasonText(
   tenantId?: string
 ): Promise<DeclineReason | null> {
   const trimmed = freeText.trim();
-  if (!trimmed || !isAiConfigured()) return null;
+  if (!trimmed || !(await isAiConfigured(tenantId))) return null;
 
   try {
     const { content: raw } = await chatCompletion(
