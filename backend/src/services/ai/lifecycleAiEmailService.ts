@@ -11,6 +11,12 @@ import { chatCompletion, isAiConfigured, parseJsonResponse } from './aiClient.js
 import { logAiUsage } from './proposalAiService.js';
 import { getFrontendUrl } from '../../config/urls.js';
 import { penceToPounds } from '../../utils/proposalPricing.js';
+import {
+  AML_PORTAL_PLACEHOLDER,
+  CLIENT_PORTAL_PLACEHOLDER,
+  PROPOSAL_LINK_PLACEHOLDER,
+  restorePlaceholder,
+} from './redactAiSecrets.js';
 
 function billingPeriodPhrase(frequency: string | null | undefined): string {
   const raw = String(frequency || 'MONTHLY');
@@ -112,6 +118,52 @@ function buildActivitySummary(
     .join('\n');
 }
 
+export function buildFollowUpPrompt(input: {
+  tone: LifecycleEmailTone;
+  practiceName: string;
+  senderName: string;
+  senderRole: string;
+  clientName: string;
+  contactName: string;
+  title: string;
+  reference: string;
+  totalPence: number;
+  status: string;
+  validUntil: Date;
+  daysUntilExpiry: number;
+  daysSinceSent: number | null;
+  services: string[];
+  viewHistory: string;
+  activitySummary: string;
+}): string {
+  return `Draft a follow-up email for an unsigned UK accountancy proposal.
+Tone: ${input.tone}
+Practice: ${input.practiceName}
+Sender: ${input.senderName} (${input.senderRole})
+Client: ${input.clientName} (${input.contactName})
+Proposal: ${input.title} (${input.reference})
+Total: ${formatGbp(penceToPounds(input.totalPence))}
+Status: ${input.status}
+Valid until: ${input.validUntil.toISOString().slice(0, 10)} (${input.daysUntilExpiry} days remaining)
+Days since sent: ${input.daysSinceSent ?? 'unknown'}
+Services: ${input.services.join(', ')}
+View history: ${input.viewHistory}
+Prior activity:
+${input.activitySummary}
+Proposal link: ${PROPOSAL_LINK_PLACEHOLDER}
+
+Reference view history naturally if the client has opened the proposal (e.g. "I noticed you reviewed…"). Do not invent views.
+Use ${PROPOSAL_LINK_PLACEHOLDER} if you mention the proposal link. Do not invent a URL.
+Return JSON only: { "subject": "...", "body": "plain text email body with paragraphs separated by blank lines" }
+Sign off as ${input.senderName} from ${input.practiceName}. UK English.`;
+}
+
+function insertProposalLink(text: string, viewLink: string): string {
+  const restored = restorePlaceholder(text, PROPOSAL_LINK_PLACEHOLDER, viewLink);
+  if (restored.includes(viewLink)) return restored;
+  return `${restored.trim()}\n\nView the proposal: ${viewLink}`;
+}
+
 /** Phase 2 — AI follow-up referencing proposal views and activity history */
 export async function generateFollowUpEmail(
   tenantId: string,
@@ -137,25 +189,24 @@ export async function generateFollowUpEmail(
       { role: 'system', content: UK_SYSTEM },
       {
         role: 'user',
-        content: `Draft a follow-up email for an unsigned UK accountancy proposal.
-Tone: ${tone}
-Practice: ${proposal.tenant.name}
-Sender: ${senderName} (${proposal.createdBy?.role || 'Partner'})
-Client: ${proposal.client.name} (${proposal.client.contactName || proposal.client.name})
-Proposal: ${proposal.title} (${proposal.reference})
-Total: ${formatGbp(penceToPounds(proposal.totalPence))}
-Status: ${proposal.status}
-Valid until: ${proposal.validUntil.toISOString().slice(0, 10)} (${daysUntilExpiry} days remaining)
-Days since sent: ${daysSinceSent ?? 'unknown'}
-Services: ${proposal.services.map((s) => s.name).join(', ')}
-View history: ${buildViewHistorySummary(proposal.views)}
-Prior activity:
-${buildActivitySummary(proposal.activityLogs)}
-Proposal link: ${viewLink}
-
-Reference view history naturally if the client has opened the proposal (e.g. "I noticed you reviewed…"). Do not invent views.
-Return JSON only: { "subject": "...", "body": "plain text email body with paragraphs separated by blank lines" }
-Sign off as ${senderName} from ${proposal.tenant.name}. UK English.`,
+        content: buildFollowUpPrompt({
+          tone,
+          practiceName: proposal.tenant.name,
+          senderName,
+          senderRole: proposal.createdBy?.role || 'Partner',
+          clientName: proposal.client.name,
+          contactName: proposal.client.contactName || proposal.client.name,
+          title: proposal.title,
+          reference: proposal.reference,
+          totalPence: proposal.totalPence,
+          status: proposal.status,
+          validUntil: proposal.validUntil,
+          daysUntilExpiry,
+          daysSinceSent,
+          services: proposal.services.map((s) => s.name),
+          viewHistory: buildViewHistorySummary(proposal.views),
+          activitySummary: buildActivitySummary(proposal.activityLogs),
+        }),
       },
     ],
     { jsonMode: true, temperature: 0.5, maxTokens: 900 }
@@ -164,10 +215,11 @@ Sign off as ${senderName} from ${proposal.tenant.name}. UK English.`,
   const draft = parseJsonResponse<{ subject: string; body: string }>(raw);
   await logAiUsage(tenantId, undefined, 'lifecycle_follow_up', { proposalId, tone });
 
+  const body = insertProposalLink(draft.body, viewLink);
   return {
     subject: draft.subject,
-    body: draft.body,
-    html: textToHtml(draft.body),
+    body,
+    html: textToHtml(body),
     source: 'ai',
   };
 }
@@ -343,8 +395,8 @@ Lifecycle stage: ${client.lifecycleStage}
 ${accepted ? `Accepted proposal: ${accepted.title} (${accepted.reference}), services: ${accepted.services.map((s) => s.name).join(', ')}` : 'No accepted proposal yet'}
 Next step hint: ${ctx.next_step || 'See email body'}
 Due date: ${ctx.due_date || 'not specified'}
-AML portal link: ${ctx.aml_portal_link || 'n/a'}
-Client portal link: ${ctx.portal_link || 'n/a'}
+AML portal link: ${ctx.aml_portal_link ? AML_PORTAL_PLACEHOLDER : 'n/a'}
+Client portal link: ${ctx.portal_link ? CLIENT_PORTAL_PLACEHOLDER : 'n/a'}
 Extra notes: ${ctx.notes || ''}
 
 Return JSON only: { "subject": "...", "body": "HTML email body using simple <p> and <br/> tags, no full document wrapper" }
@@ -361,7 +413,12 @@ Include merge placeholders only if links were provided above. UK English.`,
     touchpointType,
   });
 
-  const textBody = draft.body
+  const html = restorePlaceholder(
+    restorePlaceholder(draft.body, AML_PORTAL_PLACEHOLDER, ctx.aml_portal_link),
+    CLIENT_PORTAL_PLACEHOLDER,
+    ctx.portal_link
+  );
+  const textBody = html
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -369,7 +426,7 @@ Include merge placeholders only if links were provided above. UK English.`,
   return {
     subject: draft.subject,
     body: textBody,
-    html: draft.body,
+    html,
     source: 'ai',
   };
 }

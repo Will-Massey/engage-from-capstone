@@ -4,6 +4,7 @@
  * chase pack when AI is off or the model fails.
  */
 import { chatCompletion, isAiConfigured } from './ai/aiClient.js';
+import { redactSecretsFromAiText } from './ai/redactAiSecrets.js';
 import { getVoiceOfPracticePromptContext } from './voiceOfPracticeService.js';
 import { boardColumnLabel, getChasePack, renderChaseTemplate } from './chasePackService.js';
 
@@ -120,7 +121,7 @@ export async function draftJobChase(ctx: JobChaseContext): Promise<ChaseDraft> {
     voice;
 
   const user = ctx.previous
-    ? `Rewrite this chase in the firm's voice. Keep every fact; improve clarity and tone.\nFacts:\n${facts}\n\nCurrent subject: ${ctx.previous.subject}\nCurrent body HTML:\n${ctx.previous.bodyHtml}`
+    ? `Rewrite this chase in the firm's voice. Keep every fact; improve clarity and tone.\nFacts:\n${facts}\n\nCurrent subject: ${ctx.previous.subject}\nCurrent body HTML:\n${redactSecretsFromAiText(ctx.previous.bodyHtml)}`
     : `Draft a chase / progress email for this delivery job:\n${facts}`;
 
   return (await askClara(system, user)) || fallback;
@@ -142,7 +143,7 @@ export async function draftProposalChase(ctx: ProposalChaseContext): Promise<Cha
     voice;
 
   const user = ctx.previous
-    ? `Rewrite this unsigned-proposal chase in the firm's voice. Keep facts.\n${facts}\n\nCurrent subject: ${ctx.previous.subject}\nCurrent body HTML:\n${ctx.previous.bodyHtml}`
+    ? `Rewrite this unsigned-proposal chase in the firm's voice. Keep facts.\n${facts}\n\nCurrent subject: ${ctx.previous.subject}\nCurrent body HTML:\n${redactSecretsFromAiText(ctx.previous.bodyHtml)}`
     : `Draft a short follow-up asking the client to review and sign this proposal:\n${facts}`;
 
   return (await askClara(system, user)) || fallback;

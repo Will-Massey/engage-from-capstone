@@ -6,6 +6,7 @@ import { prisma } from '../../config/database.js';
 import { AI_COPILOT } from '../../config/aiCopilot.js';
 import logger from '../../config/logger.js';
 import { ApiError } from '../../middleware/errorHandler.js';
+import { redactSecretsFromAiMessages } from './redactAiSecrets.js';
 
 export type AiProvider = 'xai' | 'openai';
 
@@ -122,9 +123,10 @@ export async function chatCompletion(
   }
 
   const { apiKey, baseUrl, label } = providerConfig(provider);
+  const safeMessages = redactSecretsFromAiMessages(messages);
   const body: Record<string, unknown> = {
     model: getAiModel(),
-    messages,
+    messages: safeMessages,
     temperature: options?.temperature ?? 0.4,
     max_tokens: options?.maxTokens ?? 4096,
   };
@@ -191,9 +193,10 @@ export async function* chatCompletionStream(
   }
 
   const { apiKey, baseUrl, label } = providerConfig(provider);
+  const safeMessages = redactSecretsFromAiMessages(messages);
   const body: Record<string, unknown> = {
     model: getAiModel(),
-    messages,
+    messages: safeMessages,
     temperature: options?.temperature ?? 0.5,
     max_tokens: options?.maxTokens ?? 2000,
     stream: true,
