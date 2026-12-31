@@ -9,6 +9,7 @@ import logger from '../config/logger.js';
 import { getProposalSettings } from '../utils/tenantProposalSettings.js';
 import { penceToPounds } from '../utils/proposalPricing.js';
 import { isMonthlyActualHourly, isQuotedBillingFrequency } from '@uk-proposal-platform/shared';
+import { runWithTenant } from '../db/tenantContext.js';
 
 const DEFAULT_REMINDER_DAYS = 30;
 
@@ -72,23 +73,25 @@ async function findValidUntilRemindersDue() {
     const { renewalReminderDays } = getProposalSettings(tenant.settings);
     const { startOfDay, endOfDay } = reminderWindow(renewalReminderDays);
 
-    const proposals = await prisma.proposal.findMany({
-      where: {
-        tenantId: tenant.id,
-        status: { in: ['SENT', 'VIEWED'] },
-        validUntil: { gte: startOfDay, lte: endOfDay },
-      },
-      include: {
-        services: { select: { billingFrequency: true } },
-        client: { select: { name: true } },
-        createdBy: { select: { email: true } },
-        tenant: { select: { id: true, name: true } },
-        activityLogs: {
-          where: { action: VALID_UNTIL_REMINDER_ACTION },
-          take: 1,
+    const proposals = await runWithTenant(tenant.id, () =>
+      prisma.proposal.findMany({
+        where: {
+          tenantId: tenant.id,
+          status: { in: ['SENT', 'VIEWED'] },
+          validUntil: { gte: startOfDay, lte: endOfDay },
         },
-      },
-    });
+        include: {
+          services: { select: { billingFrequency: true } },
+          client: { select: { name: true } },
+          createdBy: { select: { email: true } },
+          tenant: { select: { id: true, name: true } },
+          activityLogs: {
+            where: { action: VALID_UNTIL_REMINDER_ACTION },
+            take: 1,
+          },
+        },
+      })
+    );
 
     results.push(
       ...proposals.filter((p) => p.activityLogs.length === 0 && proposalHasRecurringEngagement(p))
@@ -182,19 +185,21 @@ async function findRenewalsDue(): Promise<
     const { renewalReminderDays } = getProposalSettings(tenant.settings);
     const { startOfDay, endOfDay } = reminderWindow(renewalReminderDays);
 
-    const proposals = await prisma.proposal.findMany({
-      where: {
-        tenantId: tenant.id,
-        status: 'ACCEPTED',
-        renewalDate: { gte: startOfDay, lte: endOfDay },
-        renewalReminderSent: false,
-      },
-      include: {
-        client: { select: { name: true } },
-        createdBy: { select: { email: true } },
-        tenant: { select: { id: true, name: true } },
-      },
-    });
+    const proposals = await runWithTenant(tenant.id, () =>
+      prisma.proposal.findMany({
+        where: {
+          tenantId: tenant.id,
+          status: 'ACCEPTED',
+          renewalDate: { gte: startOfDay, lte: endOfDay },
+          renewalReminderSent: false,
+        },
+        include: {
+          client: { select: { name: true } },
+          createdBy: { select: { email: true } },
+          tenant: { select: { id: true, name: true } },
+        },
+      })
+    );
 
     for (const p of proposals) {
       all.push({ ...p, reminderDays: renewalReminderDays });
@@ -219,15 +224,23 @@ export function calculateRenewalDate(acceptedAt: Date): Date {
  * (migration for existing proposals)
  */
 async function updateMissingRenewalDates(): Promise<number> {
-  // Single set-based UPDATE (was a findMany + per-row update loop).
-  // Renewal is 12 months from acceptance, matching calculateRenewalDate().
-  const updated = await prisma.$executeRaw`
-    UPDATE "Proposal"
-    SET "renewalDate" = "acceptedAt" + interval '1 year'
-    WHERE "status" = 'ACCEPTED'
-      AND "renewalDate" IS NULL
-      AND "acceptedAt" IS NOT NULL
-  `;
+  // Per-practice UPDATE so RLS sees app.tenant_id. Renewal is 12 months from
+  // acceptance, matching calculateRenewalDate().
+  const tenants = await prisma.tenant.findMany({ select: { id: true } });
+  let updated = 0;
+  for (const tenant of tenants) {
+    updated += await runWithTenant(
+      tenant.id,
+      () => prisma.$executeRaw`
+      UPDATE "Proposal"
+      SET "renewalDate" = "acceptedAt" + interval '1 year'
+      WHERE "tenantId" = ${tenant.id}
+        AND "status" = 'ACCEPTED'
+        AND "renewalDate" IS NULL
+        AND "acceptedAt" IS NOT NULL
+    `
+    );
+  }
 
   if (updated > 0) {
     logger.info(`Updated ${updated} proposals with missing renewal dates`);
@@ -330,7 +343,7 @@ export async function runRenewalReminders(): Promise<{
 
     // Send reminders
     for (const proposal of renewalsDue) {
-      const success = await sendRenewalReminder(proposal);
+      const success = await runWithTenant(proposal.tenant.id, () => sendRenewalReminder(proposal));
       if (success) {
         stats.sent++;
       } else {
@@ -345,7 +358,7 @@ export async function runRenewalReminders(): Promise<{
       `Found ${expiryDue.length} proposals with valid-until in reminder window (recurring only)`
     );
     for (const proposal of expiryDue) {
-      const ok = await sendValidUntilReminder(proposal);
+      const ok = await runWithTenant(proposal.tenantId, () => sendValidUntilReminder(proposal));
       if (ok) {
         stats.expirySent++;
       } else {

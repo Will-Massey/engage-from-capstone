@@ -4,6 +4,7 @@ import logger from '../config/logger.js';
 import { lookupActiveGrokToken, parseScopes, touchGrokToken } from '../services/grok/grokKeys.js';
 import { handleGrokBody } from '../services/grok/grokProtocol.js';
 import type { GrokToolContext } from '../services/grok/grokTools.js';
+import { bindRequestTenant } from '../db/tenantContext.js';
 
 const router = Router();
 
@@ -56,6 +57,8 @@ router.post(
       });
       return;
     }
+    // Practice comes from the token row, never from the request.
+    bindRequestTenant(ctx.tenantId);
     const { status, payload } = await handleGrokBody(req.body, ctx);
     if (status === 202) {
       res.status(202).end();

@@ -7,6 +7,7 @@ import {
 } from '../services/ai/lifecycleAiEmailService.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import { runWithTenant } from '../db/tenantContext.js';
 
 /**
  * Email Automation Job
@@ -325,65 +326,77 @@ export async function runEmailAutomation(): Promise<{
     const now = new Date();
     const maxAge = new Date(now.getTime() - 35 * 24 * 60 * 60 * 1000);
 
-    const proposals = await prisma.proposal.findMany({
-      where: {
-        status: { in: ['SENT', 'VIEWED'] },
-        sentAt: {
-          gte: maxAge,
-          lte: now,
-        },
-        publicAccessEnabled: true,
-      },
-      include: {
-        client: true,
-        tenant: { select: { id: true, name: true, settings: true } },
-        services: true,
-        createdBy: {
-          select: {
-            firstName: true,
-            lastName: true,
-            role: true,
-            email: true,
-          },
-        },
-      },
-    });
+    const tenants = await prisma.tenant.findMany({ select: { id: true } });
+    const proposals = (
+      await Promise.all(
+        tenants.map((tenant) =>
+          runWithTenant(tenant.id, () =>
+            prisma.proposal.findMany({
+              where: {
+                tenantId: tenant.id,
+                status: { in: ['SENT', 'VIEWED'] },
+                sentAt: {
+                  gte: maxAge,
+                  lte: now,
+                },
+                publicAccessEnabled: true,
+              },
+              include: {
+                client: true,
+                tenant: { select: { id: true, name: true, settings: true } },
+                services: true,
+                createdBy: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    role: true,
+                    email: true,
+                  },
+                },
+              },
+            })
+          )
+        )
+      )
+    ).flat();
 
     logger.info(`Found ${proposals.length} proposals for potential follow-up`);
 
     for (const proposal of proposals) {
-      const followUpConfig = resolveReminderConfig(
-        {
-          status: proposal.status,
-          sentAt: proposal.sentAt,
-          viewedAt: proposal.viewedAt,
-          validUntil: proposal.validUntil,
-        },
-        now
-      );
+      await runWithTenant(proposal.tenantId, async () => {
+        const followUpConfig = resolveReminderConfig(
+          {
+            status: proposal.status,
+            sentAt: proposal.sentAt,
+            viewedAt: proposal.viewedAt,
+            validUntil: proposal.validUntil,
+          },
+          now
+        );
 
-      if (!followUpConfig) {
-        stats.skipped++;
-        continue;
-      }
+        if (!followUpConfig) {
+          stats.skipped++;
+          return;
+        }
 
-      const shouldSend = await shouldSendFollowUp(proposal.id, followUpConfig.actionTag);
+        const shouldSend = await shouldSendFollowUp(proposal.id, followUpConfig.actionTag);
 
-      if (!shouldSend) {
-        stats.skipped++;
-        continue;
-      }
+        if (!shouldSend) {
+          stats.skipped++;
+          return;
+        }
 
-      const sent = await sendFollowUp(proposal, followUpConfig);
+        const sent = await sendFollowUp(proposal, followUpConfig);
 
-      if (sent) {
-        stats.sent++;
-      } else {
-        stats.failed++;
-      }
+        if (sent) {
+          stats.sent++;
+        } else {
+          stats.failed++;
+        }
 
-      // Add small delay to avoid rate limiting
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+        // Add small delay to avoid rate limiting
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      });
     }
 
     logger.info(

@@ -16,6 +16,7 @@ import {
 } from '../../services/proposalRecurringStripe.js';
 import { isE2eTestRequest } from '../../utils/securityFlags.js';
 import logger from '../../config/logger.js';
+import { runWithLookup, runWithTenant } from '../../db/tenantContext.js';
 
 const router = Router();
 
@@ -28,10 +29,20 @@ async function fulfilProposalPayment(session: {
   const proposalId = session?.metadata?.proposalId;
   if (!proposalId) return;
 
-  const proposal = await prisma.proposal.findUnique({
-    where: { id: proposalId },
-    select: { id: true, paymentStatus: true, tenantId: true },
-  });
+  const metadataTenantId = session.metadata?.tenantId;
+  const proposal = metadataTenantId
+    ? await runWithTenant(metadataTenantId, () =>
+        prisma.proposal.findUnique({
+          where: { id: proposalId },
+          select: { id: true, paymentStatus: true, tenantId: true },
+        })
+      )
+    : await runWithLookup({ proposalIdLookup: proposalId }, () =>
+        prisma.proposal.findUnique({
+          where: { id: proposalId },
+          select: { id: true, paymentStatus: true, tenantId: true },
+        })
+      );
   if (!proposal || proposal.paymentStatus === 'PAID') return; // idempotent
 
   // Subscription-mode checkouts carry the subscription created for the
@@ -39,13 +50,15 @@ async function fulfilProposalPayment(session: {
   const subscriptionId =
     typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
 
-  await prisma.proposal.update({
-    where: { id: proposalId },
-    data: {
-      paymentStatus: 'PAID',
-      ...(subscriptionId ? { stripeSubscriptionId: subscriptionId } : {}),
-    },
-  });
+  await runWithTenant(proposal.tenantId, () =>
+    prisma.proposal.update({
+      where: { id: proposalId },
+      data: {
+        paymentStatus: 'PAID',
+        ...(subscriptionId ? { stripeSubscriptionId: subscriptionId } : {}),
+      },
+    })
+  );
 
   const tenantId = session.metadata?.tenantId || proposal.tenantId;
   try {

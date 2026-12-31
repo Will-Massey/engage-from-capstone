@@ -13,6 +13,7 @@
 import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
 import { getRegulatorySettings } from '../utils/tenantRegulatorySettings.js';
+import { runWithTenant } from '../db/tenantContext.js';
 import { evaluateClientRules, type RegulatoryRule } from '../services/regulatoryRules.js';
 import { getEngagedServicesByClient } from '../services/engagedServices.js';
 
@@ -197,7 +198,9 @@ export async function runRegulatoryScan(now: Date = new Date()): Promise<Regulat
 
   for (const tenant of tenants) {
     try {
-      const result = await scanTenantRegulatorySignals(tenant.id, tenant.settings, now);
+      const result = await runWithTenant(tenant.id, () =>
+        scanTenantRegulatorySignals(tenant.id, tenant.settings, now)
+      );
       totals.tenants += 1;
       totals.clientsEvaluated += result.clientsEvaluated;
       totals.raised += result.raised;

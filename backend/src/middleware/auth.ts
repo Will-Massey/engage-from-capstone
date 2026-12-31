@@ -11,6 +11,32 @@ import {
 } from '../utils/csrfStore.js';
 import { env } from '../config/env.js';
 import { isNativeBearerRequest } from '../utils/nativeClient.js';
+import { bindRequestTenant } from '../db/tenantContext.js';
+
+/** Read X-Tenant-Id. Arrays and non-strings are treated as a mismatch. */
+export function readTenantIdHeader(req: Request): string | null | 'invalid' {
+  const raw = req.headers['x-tenant-id'];
+  if (raw == null || raw === '') return null;
+  if (Array.isArray(raw) || typeof raw !== 'string') return 'invalid';
+  const trimmed = raw.trim();
+  return trimmed ? trimmed : null;
+}
+
+function rejectTenantHeaderMismatch(req: Request, res: Response, sessionTenantId: string): boolean {
+  const headerTenantId = readTenantIdHeader(req);
+  if (headerTenantId == null) return false;
+  if (headerTenantId === 'invalid' || headerTenantId !== sessionTenantId) {
+    res.status(403).json({
+      success: false,
+      error: {
+        code: 'TENANT_MISMATCH',
+        message: 'User does not belong to this tenant',
+      },
+    });
+    return true;
+  }
+  return false;
+}
 
 // Read the validated env (JWT_SECRET is guaranteed present, min 32 chars) so
 // these are typed `string`, not `string | undefined` from a raw process.env read.
@@ -169,20 +195,8 @@ export const authenticate = async (
       return;
     }
 
-    // Reject cross-tenant header injection (X-Tenant-Id must match JWT tenant)
-    const headerTenantId = req.headers['x-tenant-id'];
-    if (
-      typeof headerTenantId === 'string' &&
-      headerTenantId.trim() &&
-      headerTenantId.trim() !== user.tenantId
-    ) {
-      res.status(403).json({
-        success: false,
-        error: {
-          code: 'TENANT_MISMATCH',
-          message: 'User does not belong to this tenant',
-        },
-      });
+    // Practice always comes from the signed-in user. X-Tenant-Id cannot switch it.
+    if (rejectTenantHeaderMismatch(req, res, user.tenantId)) {
       return;
     }
 
@@ -196,6 +210,7 @@ export const authenticate = async (
       tenantId: user.tenantId,
     };
     req.tenantId = user.tenantId;
+    bindRequestTenant(user.tenantId);
 
     next();
   } catch (error) {
@@ -295,6 +310,11 @@ export const optionalAuth = async (
     });
 
     if (user) {
+      const headerTenantId = readTenantIdHeader(req);
+      if (headerTenantId === 'invalid' || (headerTenantId && headerTenantId !== user.tenantId)) {
+        next();
+        return;
+      }
       req.user = {
         id: user.id,
         email: user.email,
@@ -304,6 +324,7 @@ export const optionalAuth = async (
         tenantId: user.tenantId,
       };
       req.tenantId = user.tenantId;
+      bindRequestTenant(user.tenantId);
     }
 
     next();

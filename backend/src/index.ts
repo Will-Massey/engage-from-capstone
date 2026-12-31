@@ -45,6 +45,7 @@ import {
   scheduleMailboxSync,
 } from './app/jobs.js';
 import { registerProcessHandlers } from './app/shutdown.js';
+import { tenantContextMiddleware } from './db/tenantContext.js';
 
 // Imported (unmounted) in the original bootstrap; kept verbatim — TypeScript
 // elides unused imports, so these do not load at runtime, exactly as before.
@@ -62,6 +63,8 @@ import {
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+app.use(tenantContextMiddleware);
 
 // Trust the reverse-proxy chain (Cloudflare Worker -> Render) so `req.ip`
 // reflects the real client, not the upstream socket. Without this, all

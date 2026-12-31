@@ -287,7 +287,7 @@ model MailboxSyncState {
   lastSyncError      String?
   subscriptionId     String?   // Graph webhook subscription
   subscriptionExpiry DateTime?
-  clientState        String?   // Graph webhook validation token
+  clientState        String?   @unique // Graph webhook validation token
 
   tenantId String @unique
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)

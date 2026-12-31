@@ -10,6 +10,7 @@
 import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
 import { runAutomationRules } from '../services/automationRulesService.js';
+import { runWithTenant } from '../db/tenantContext.js';
 
 const COOLDOWN_DAYS = 3;
 
@@ -29,9 +30,11 @@ export async function runScheduledAutomations(): Promise<{
   let totalActed = 0;
   for (const tenant of tenants) {
     try {
-      const { results } = await runAutomationRules(tenant.id, {
-        cooldownDays: COOLDOWN_DAYS,
-      });
+      const { results } = await runWithTenant(tenant.id, () =>
+        runAutomationRules(tenant.id, {
+          cooldownDays: COOLDOWN_DAYS,
+        })
+      );
       const acted = results.reduce((s, r) => s + r.acted, 0);
       const skipped = results.reduce((s, r) => s + r.skippedCooldown, 0);
       totalActed += acted;

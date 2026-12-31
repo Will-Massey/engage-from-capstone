@@ -14,6 +14,7 @@ import { getProposalSettings } from '../utils/tenantProposalSettings.js';
 import { getFrontendUrl } from '../config/urls.js';
 import { penceToPounds } from '../utils/proposalPricing.js';
 import { proposalSubjectLine } from '@uk-proposal-platform/shared';
+import { runWithTenant } from '../db/tenantContext.js';
 
 export const PROPOSAL_CHASE_SENT_ACTION = 'PROPOSAL_CHASE_SENT';
 
@@ -114,12 +115,13 @@ async function nextChaseDayDue(
   return null;
 }
 
-async function loadChaseCandidates() {
+async function loadChaseCandidates(tenantId: string) {
   const now = new Date();
   const maxAge = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000);
 
   return prisma.proposal.findMany({
     where: {
+      tenantId,
       status: { in: ['SENT', 'VIEWED'] },
       sentAt: { not: null, gte: maxAge, lte: now },
       publicAccessEnabled: true,
@@ -259,45 +261,52 @@ export async function runProposalChaseJob(): Promise<{
   const now = new Date();
 
   try {
-    const proposals = await loadChaseCandidates();
+    const tenants = await prisma.tenant.findMany({ select: { id: true } });
+    const proposals = (
+      await Promise.all(
+        tenants.map((tenant) => runWithTenant(tenant.id, () => loadChaseCandidates(tenant.id)))
+      )
+    ).flat();
     logger.info(`Found ${proposals.length} unsigned proposals for chase evaluation`);
 
     for (const proposal of proposals) {
-      const settings = getProposalSettings(proposal.tenant.settings);
-      if (!settings.chaseSequenceEnabled) {
-        stats.skipped++;
-        continue;
-      }
+      await runWithTenant(proposal.tenantId, async () => {
+        const settings = getProposalSettings(proposal.tenant.settings);
+        if (!settings.chaseSequenceEnabled) {
+          stats.skipped++;
+          return;
+        }
 
-      const sequence = settings.chaseSequenceDays;
-      if (!sequence.length || !proposal.sentAt) {
-        stats.skipped++;
-        continue;
-      }
+        const sequence = settings.chaseSequenceDays;
+        if (!sequence.length || !proposal.sentAt) {
+          stats.skipped++;
+          return;
+        }
 
-      const daysSinceSent = Math.floor(
-        (now.getTime() - proposal.sentAt.getTime()) / (1000 * 60 * 60 * 24)
-      );
+        const daysSinceSent = Math.floor(
+          (now.getTime() - proposal.sentAt.getTime()) / (1000 * 60 * 60 * 24)
+        );
 
-      if (await alreadySentChaseToday(proposal.id)) {
-        stats.skipped++;
-        continue;
-      }
+        if (await alreadySentChaseToday(proposal.id)) {
+          stats.skipped++;
+          return;
+        }
 
-      const chaseDay = await nextChaseDayDue(proposal.id, daysSinceSent, sequence);
-      if (!chaseDay) {
-        stats.skipped++;
-        continue;
-      }
+        const chaseDay = await nextChaseDayDue(proposal.id, daysSinceSent, sequence);
+        if (!chaseDay) {
+          stats.skipped++;
+          return;
+        }
 
-      const ok = await sendChaseEmail(proposal, chaseDay, sequence);
-      if (ok) {
-        stats.sent++;
-      } else {
-        stats.failed++;
-      }
+        const ok = await sendChaseEmail(proposal, chaseDay, sequence);
+        if (ok) {
+          stats.sent++;
+        } else {
+          stats.failed++;
+        }
 
-      await new Promise((resolve) => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      });
     }
 
     logger.info(

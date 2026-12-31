@@ -20,12 +20,12 @@ describe('parseSubdomainFromHost', () => {
 });
 
 describe('resolveTenantForRequest', () => {
-  it('prefers X-Tenant-Id header over subdomain', async () => {
+  it('does not select a practice from the X-Tenant-Id header', async () => {
     const { prisma } = await import('../src/config/database.js');
-    const findSpy = jest.spyOn(prisma.tenant, 'findFirst').mockResolvedValueOnce({
-      id: 'tenant-uuid',
-      subdomain: 'acme',
-      name: 'Acme',
+    const findSpy = jest.spyOn(prisma.tenant, 'findFirst').mockResolvedValue({
+      id: 'other-tenant',
+      subdomain: 'other',
+      name: 'Other',
       isActive: true,
     } as any);
 
@@ -38,8 +38,13 @@ describe('resolveTenantForRequest', () => {
     } as unknown as Request;
 
     const tenant = await resolveTenantForRequest(req);
-    expect(tenant?.id).toBe('tenant-uuid');
+    expect(tenant?.id).toBe('other-tenant');
     expect(findSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { subdomain: 'other', isActive: true },
+      })
+    );
+    expect(findSpy).not.toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'tenant-uuid', isActive: true },
       })

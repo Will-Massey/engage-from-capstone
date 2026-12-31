@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { prisma } from '../../config/database.js';
+import { runWithLookup } from '../../db/tenantContext.js';
 
 export const MCP_TOKEN_PREFIX = 'eng_mcp_';
 export const DEFAULT_MCP_SCOPES = 'read,write_notes';
@@ -44,10 +45,12 @@ export function previewFromPrefix(prefix: string): string {
 export async function lookupActiveMcpKey(token: string) {
   const trimmed = token.trim();
   if (!trimmed.startsWith(MCP_TOKEN_PREFIX) || trimmed.length < 20) return null;
-  const key = await prisma.mcpApiKey.findUnique({
-    where: { keyHash: hashMcpToken(trimmed) },
-    include: { tenant: { select: { id: true, name: true, isActive: true } } },
-  });
+  const key = await runWithLookup({ mcpKeyHash: hashMcpToken(trimmed) }, () =>
+    prisma.mcpApiKey.findUnique({
+      where: { keyHash: hashMcpToken(trimmed) },
+      include: { tenant: { select: { id: true, name: true, isActive: true } } },
+    })
+  );
   if (!key || key.revokedAt || !key.tenant.isActive) return null;
   return key;
 }

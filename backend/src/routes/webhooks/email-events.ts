@@ -9,6 +9,7 @@ import logger from '../../config/logger.js';
 import { asyncHandler, ApiError } from '../../middleware/errorHandler.js';
 import { secureCompare } from '../../utils/secureCompare.js';
 import { isProduction } from '../../utils/securityFlags.js';
+import { runWithLookup, runWithTenant } from '../../db/tenantContext.js';
 
 const router = Router();
 
@@ -71,10 +72,12 @@ async function updateProposalEmailHistory(
   proposalId: string,
   patch: Record<string, unknown>
 ): Promise<string | null> {
-  const proposal = await prisma.proposal.findUnique({
-    where: { id: proposalId },
-    select: { tenantId: true, emailHistory: true },
-  });
+  const proposal = await runWithLookup({ proposalIdLookup: proposalId }, () =>
+    prisma.proposal.findUnique({
+      where: { id: proposalId },
+      select: { tenantId: true, emailHistory: true },
+    })
+  );
   if (!proposal) return null;
 
   let history: Array<Record<string, unknown>> = [];
@@ -101,10 +104,12 @@ async function updateProposalEmailHistory(
     history.push({ ...patch, recordedAt: new Date().toISOString() });
   }
 
-  await prisma.proposal.update({
-    where: { id: proposalId },
-    data: { emailHistory: JSON.stringify(history) },
-  });
+  await runWithTenant(proposal.tenantId, () =>
+    prisma.proposal.update({
+      where: { id: proposalId },
+      data: { emailHistory: JSON.stringify(history) },
+    })
+  );
 
   return proposal.tenantId;
 }

@@ -14,6 +14,12 @@
 import { stripe } from '../config/stripe.js';
 import { prisma } from '../config/database.js';
 import logger from '../config/logger.js';
+import { runWithTenant } from '../db/tenantContext.js';
+
+async function withChargeTenant<T>(tenantId: string | undefined, fn: () => Promise<T>): Promise<T> {
+  if (tenantId) return runWithTenant(tenantId, fn);
+  return fn();
+}
 
 type MetaBag = Record<string, string> | null | undefined;
 
@@ -91,7 +97,7 @@ export async function handleChargeDisputed(dispute: DisputeLike): Promise<void> 
     logger.warn(`Connect dispute ${dispute.id}: no proposalId on charge ${chargeId}`);
     return;
   }
-  const proposal = await findProposal(proposalId);
+  const proposal = await withChargeTenant(tenantId, () => findProposal(proposalId));
   if (!proposal || proposal.paymentStatus === 'DISPUTED') return; // idempotent
 
   const transferId = transferIdOf(charge);
@@ -123,7 +129,9 @@ export async function handleChargeDisputed(dispute: DisputeLike): Promise<void> 
     }
   }
 
-  await prisma.proposal.update({ where: { id: proposalId }, data: { paymentStatus: 'DISPUTED' } });
+  await withChargeTenant(tenantId || proposal.tenantId, () =>
+    prisma.proposal.update({ where: { id: proposalId }, data: { paymentStatus: 'DISPUTED' } })
+  );
   await logPaymentEvent(tenantId || proposal.tenantId, proposalId, 'PAYMENT_DISPUTED', {
     disputeId: dispute.id,
     chargeId,
@@ -143,7 +151,7 @@ export async function handleChargeDisputeClosed(dispute: DisputeLike): Promise<v
   })) as ChargeLike;
   const { proposalId, tenantId } = metaFromCharge(charge);
   if (!proposalId) return;
-  const proposal = await findProposal(proposalId);
+  const proposal = await withChargeTenant(tenantId, () => findProposal(proposalId));
   if (!proposal || proposal.paymentStatus !== 'DISPUTED') return; // only act on an open dispute
 
   // warning_closed = an inquiry resolved without becoming a chargeback: the
@@ -183,7 +191,9 @@ export async function handleChargeDisputeClosed(dispute: DisputeLike): Promise<v
         throw err;
       }
     }
-    await prisma.proposal.update({ where: { id: proposalId }, data: { paymentStatus: 'PAID' } });
+    await withChargeTenant(tenantId || proposal.tenantId, () =>
+      prisma.proposal.update({ where: { id: proposalId }, data: { paymentStatus: 'PAID' } })
+    );
     await logPaymentEvent(tenantId || proposal.tenantId, proposalId, 'PAYMENT_DISPUTE_WON', {
       disputeId: dispute.id,
       chargeId,
@@ -191,10 +201,12 @@ export async function handleChargeDisputeClosed(dispute: DisputeLike): Promise<v
       status: dispute.status,
     });
   } else {
-    await prisma.proposal.update({
-      where: { id: proposalId },
-      data: { paymentStatus: 'DISPUTE_LOST' },
-    });
+    await withChargeTenant(tenantId || proposal.tenantId, () =>
+      prisma.proposal.update({
+        where: { id: proposalId },
+        data: { paymentStatus: 'DISPUTE_LOST' },
+      })
+    );
     await logPaymentEvent(tenantId || proposal.tenantId, proposalId, 'PAYMENT_DISPUTE_LOST', {
       disputeId: dispute.id,
       chargeId,
@@ -207,7 +219,7 @@ export async function handleChargeDisputeClosed(dispute: DisputeLike): Promise<v
 export async function handleChargeRefunded(charge: ChargeLike): Promise<void> {
   const { proposalId, tenantId } = metaFromCharge(charge);
   if (!proposalId) return;
-  const proposal = await findProposal(proposalId);
+  const proposal = await withChargeTenant(tenantId, () => findProposal(proposalId));
   if (!proposal || proposal.paymentStatus === 'REFUNDED') return; // idempotent
 
   // charge.refunded also fires on partial refunds — only a full refund flips
@@ -225,7 +237,9 @@ export async function handleChargeRefunded(charge: ChargeLike): Promise<void> {
     return;
   }
 
-  await prisma.proposal.update({ where: { id: proposalId }, data: { paymentStatus: 'REFUNDED' } });
+  await withChargeTenant(tenantId || proposal.tenantId, () =>
+    prisma.proposal.update({ where: { id: proposalId }, data: { paymentStatus: 'REFUNDED' } })
+  );
   await logPaymentEvent(tenantId || proposal.tenantId, proposalId, 'PAYMENT_REFUNDED', {
     chargeId: charge.id,
     amountRefunded: charge.amount_refunded,

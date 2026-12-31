@@ -97,14 +97,9 @@ async function loadDefaultTenant(): Promise<Tenant | null> {
  * Resolve tenant for the current request (used by middleware and tests).
  */
 export async function resolveTenantForRequest(req: Request): Promise<Tenant | null> {
-  const tenantIdHeader = req.headers['x-tenant-id'];
-  if (typeof tenantIdHeader === 'string' && tenantIdHeader.trim()) {
-    const tenant = await prisma.tenant.findFirst({
-      where: { id: tenantIdHeader.trim(), isActive: true },
-    });
-    if (tenant) return tenant;
-  }
-
+  // X-Tenant-Id is never used to choose a practice. A signed-in session takes
+  // the practice from the JWT user record (see authenticate). Unauthenticated
+  // login still resolves by body tenantId, subdomain, or email.
   const subdomain = getSubdomainFromRequest(req);
   if (subdomain) {
     const tenant = await loadTenantBySubdomain(subdomain);
